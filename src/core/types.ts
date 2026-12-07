@@ -1,0 +1,103 @@
+export type AppId =
+  | "files"
+  | "browser"
+  | "code"
+  | "notes"
+  | "terminal"
+  | "music"
+  | "photos"
+  | "calendar"
+  | "calculator"
+  | "tasks"
+  | "pixelid"
+  | "settings"
+  | "arcade"
+  | "study"
+  | "ai"
+  | "mail"
+  | "store"
+  | "welcome";
+export type VFile = {
+  id: string;
+  name: string;
+  parent: string | null;
+  kind: "folder" | "file";
+  content: string;
+  mime: string;
+  modified: number;
+  trash?: boolean;
+  star?: boolean;
+};
+export type Win = {
+  id: string;
+  app: AppId;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  z: number;
+  min: boolean;
+  max: boolean;
+  desk: number;
+  payload?: string;
+};
+export type Note = {
+  id: string;
+  title: string;
+  body: string;
+  folder: string;
+  pinned: boolean;
+  modified: number;
+};
+export type Task = {
+  id: string;
+  title: string;
+  done: boolean;
+  priority: "low" | "medium" | "high";
+  due: string;
+  category: string;
+};
+export type CalEvent = {
+  allDay?: boolean;
+  endDate?: string;
+  endTime?: string;
+  description?: string;
+  location?: string;
+  sourceUid?: string;
+  occurrenceKey?: string;
+  timeZone?: string;
+  startUtc?: string;
+  endUtc?: string;
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  color: string;
+  reminded?: boolean;
+};
+export type Notice = {
+  id: string;
+  app: string;
+  title: string;
+  body: string;
+  time: number;
+  action?: AppId;
+};
+export type Settings = {
+  theme: "dark" | "light" | "oled" | "glass";
+  accent: string;
+  wallpaper: string;
+  customWallpaper: string;
+  motion: boolean;
+  blur: number;
+  transparency: number;
+  dockSize: number;
+  dockPosition: "bottom" | "left" | "right";
+  autoHide: boolean;
+  iconSize: number;
+  dnd: boolean;
+  notifications: boolean;
+  volume: number;
+  name: string;
+  widgets: boolean;
+};

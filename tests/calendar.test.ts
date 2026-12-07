@@ -1,0 +1,21 @@
+import { it, expect } from 'vitest';
+import { importCalendar, mergeCalendar, eventsOn, exportCalendar } from '../src/calendar/ical';
+const opts={from:'2026-01-01',to:'2027-12-31',color:'#aabbcc'};
+const wrap=(s:string)=>`BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${s}\r\nEND:VCALENDAR`;
+const event=(s='')=>`BEGIN:VEVENT\r\nUID:one\r\nDTSTART:20261130T050000Z\r\nDTEND:20261130T060000Z\r\nSUMMARY:Training\r\n${s}\r\nEND:VEVENT`;
+it('reads UTC, escaped descriptions and locations',()=>{expect(importCalendar(wrap(event('LOCATION:Park\\, Sydney\r\nDESCRIPTION:One\\nTwo')),opts).events[0]).toMatchObject({startUtc:'2026-11-30T05:00:00.000Z',location:'Park, Sydney',description:'One\nTwo'});});
+it('expands weekly recurrence and exclusions',()=>{expect(importCalendar(wrap(event('RRULE:FREQ=WEEKLY;COUNT=3\r\nEXDATE:20261207T050000Z')),opts).events).toHaveLength(2);});
+it('preserves exclusive all-day end dates',()=>{const r=importCalendar(wrap('BEGIN:VEVENT\r\nUID:day\r\nDTSTART;VALUE=DATE:20261205\r\nDTEND;VALUE=DATE:20261207\r\nSUMMARY:Break\r\nEND:VEVENT'),opts);expect(eventsOn(r.events,'2026-12-06')).toHaveLength(1);expect(eventsOn(r.events,'2026-12-07')).toHaveLength(0);});
+it('uses IANA timezone conversion',()=>{const s=event().replace('DTSTART:20261130T050000Z','DTSTART;TZID=Australia/Sydney:20261130T160000').replace('DTEND:20261130T060000Z','DTEND;TZID=Australia/Sydney:20261130T170000');expect(importCalendar(wrap(s),opts).events[0].startUtc).toBe('2026-11-30T05:00:00.000Z');});
+it('skips unknown zones with a warning',()=>{const r=importCalendar(wrap(event().replace('DTSTART:20261130T050000Z','DTSTART;TZID=Invalid/Zone:20261130T160000')),opts);expect(r.events).toHaveLength(0);expect(r.warnings.join()).toContain('timezone');});
+it('deduplicates imported occurrences without overwriting edits',()=>{const a=importCalendar(wrap(event()),opts).events;const r=mergeCalendar([{...a[0],title:'Edited'}],importCalendar(wrap(event()),opts).events);expect(r.duplicates).toBe(1);expect(r.events[0].title).toBe('Edited');});
+it('round trips ICS export',()=>{const a=importCalendar(wrap(event()),opts).events;expect(importCalendar(exportCalendar(a),opts).events[0]).toMatchObject({title:'Training',startUtc:a[0].startUtc});});
+it('rejects malformed and oversized input',()=>{expect(()=>importCalendar('bad',opts)).toThrow();expect(()=>importCalendar('x'.repeat(2097153),opts)).toThrow();});
+it('limits date ranges and excludes cancelled events',()=>{expect(()=>importCalendar(wrap(event()),{...opts,to:'2030-01-01'})).toThrow();expect(importCalendar(wrap(event('STATUS:CANCELLED')),opts).events).toHaveLength(0);});
+it('matches recurrence exceptions only to their own series UID',()=>{
+ const a=event('RRULE:FREQ=WEEKLY;COUNT=2');
+ const b=a.replace('UID:one','UID:two');
+ const override='BEGIN:VEVENT\r\nUID:one\r\nRECURRENCE-ID:20261207T050000Z\r\nDTSTART:20261207T070000Z\r\nDTEND:20261207T080000Z\r\nSUMMARY:Moved\r\nEND:VEVENT';
+ const r=importCalendar(wrap([a,b,override].join('\r\n')),opts);
+ expect(r.events).toHaveLength(4);expect(r.events.filter(e=>e.title==='Moved')).toHaveLength(1);
+});

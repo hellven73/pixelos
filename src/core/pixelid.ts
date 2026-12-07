@@ -1,0 +1,19 @@
+import { createClient } from "@supabase/supabase-js";
+// Public project configuration; this is not a service-role credential.
+const env = (import.meta as ImportMeta & { env: Record<string, string> }).env;
+export const pixelIDPortal =
+  "https://hellven73.github.io/pixelid/";
+export const pixelID = createClient(
+  env.VITE_PIXELID_URL || "https://lgnlijjtpwkqoavkddhb.supabase.co",
+  env.VITE_PIXELID_PUBLISHABLE_KEY ||
+    "sb_publishable_jZ0usWSUj9FTHBfkAht7TQ_jkFdSkmS",
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      flowType: "pkce",
+      detectSessionInUrl: false,
+      storageKey: "pixelid-session",
+    },
+  },
+);

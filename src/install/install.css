@@ -1,0 +1,313 @@
+.install-entry {
+  gap: 9px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.install-overlay {
+  --bg: #1c1824;
+  --panel: #272030;
+  --text: #f2eafa;
+  --muted: #b4a5c4;
+  --line: #ffffff16;
+  --hover: #ffffff0a;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #0e0817b8;
+  backdrop-filter: blur(18px);
+  color: var(--text);
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+.install-overlay.theme-light {
+  --bg: #faf7ff;
+  --panel: #eee8f5;
+  --text: #30243e;
+  --muted: #75667f;
+  --line: #30243e20;
+  --hover: #30243e09;
+}
+.install-dialog {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 33px;
+  width: 480px;
+  max-width: 100%;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  position: relative;
+  box-shadow: 0 30px 100px #0005;
+  animation: install-enter 0.22s ease;
+}
+.install-close {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  color: var(--muted);
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: var(--hover);
+}
+.install-logo {
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #906bac35, #b69aff0c);
+  border: 1px solid #b69aff40;
+  border-radius: 20px;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+.install-eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.17em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.install-dialog h1 {
+  font-size: 31px;
+  font-weight: 450;
+  line-height: 1.15;
+  margin: 12px 0 15px;
+  letter-spacing: -0.055em;
+  max-width: 330px;
+}
+.install-dialog > p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 22px;
+}
+.install-benefits {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 23px;
+  flex-wrap: wrap;
+}
+.install-benefits > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.install-benefits svg {
+  color: var(--accent);
+}
+.install-native {
+  width: 100%;
+  min-height: 47px;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+.install-instructions {
+  padding: 19px 20px;
+  border: 1px solid var(--line);
+  background: var(--hover);
+  border-radius: 13px;
+}
+.install-instructions h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  font-weight: 550;
+}
+.install-instructions ol {
+  padding-left: 19px;
+  margin: 0;
+  display: grid;
+  gap: 11px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.install-instructions strong {
+  font-weight: 550;
+  color: var(--text);
+}
+.install-instructions .install-browser-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 17px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  line-height: 1.7;
+}
+.install-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.install-links > * {
+  min-height: 43px;
+  font-size: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  justify-content: center;
+}
+.install-links > .primary {
+  width: 100%;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.install-links > button,
+.install-links > a:last-child {
+  flex: 1;
+}
+.install-address {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 20px;
+}
+.install-address > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.install-address > input {
+  width: 100%;
+  padding: 10px;
+  font-size: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+}
+.install-status {
+  padding: 13px;
+  background: var(--panel);
+  border-radius: 7px;
+  margin-top: 14px;
+  color: var(--accent) !important;
+  font-size: 13px !important;
+  line-height: 1.6;
+}
+.install-footnote {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 19px;
+}
+.install-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--hover);
+  border-radius: 10px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.phone-install-banner {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 14px 17px !important;
+  background: color-mix(in srgb, var(--accent), transparent 89%);
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 75%);
+  border-radius: 13px;
+  color: var(--accent);
+  margin-bottom: 14px;
+  font-size: 14px !important;
+}
+.settings-install-intro {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  padding: 23px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 13px;
+  margin-bottom: 20px;
+}
+.settings-install-intro > svg {
+  color: var(--accent);
+}
+.settings-install-intro h3 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+.settings-install-intro p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.7;
+}
+.settings-install-copy {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .install-overlay {
+    align-items: flex-end;
+    padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  }
+  .install-dialog {
+    border-radius: 23px;
+    padding: 26px 24px;
+    max-height: calc(100dvh - 30px - env(safe-area-inset-top));
+    width: 100%;
+  }
+  .install-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 17px;
+    margin-bottom: 20px;
+  }
+  .install-logo svg {
+    width: 33px;
+  }
+  .install-dialog h1 {
+    font-size: 30px;
+    max-width: 290px;
+  }
+  .install-dialog > p {
+    font-size: 14px;
+  }
+  .install-instructions {
+    padding: 17px;
+  }
+  .install-instructions ol {
+    font-size: 14px;
+  }
+  .install-benefits {
+    gap: 17px;
+  }
+  .install-benefits > span {
+    font-size: 12px;
+  }
+  .install-address > input {
+    font-size: 16px;
+  }
+  .install-footnote {
+    font-size: 11px;
+  }
+}
+@keyframes install-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-dialog {
+    animation: none;
+  }
+}
