@@ -10,6 +10,8 @@
 - Live PixelStudy: direct asset/API denial (401), incorrect password (401), correct unlock (200), protected asset access (200), available Gemini and Groq models, live Gemini Flash-Lite generation (200), logout (200) and revoked-session denial (401). Rate limiting, expiry, identity binding and missing configuration are covered by server tests.
 - Live PixelID backend: anonymous private profiles/workspaces denied (401), missing session denied (401), untrusted origin denied (403). Supabase security check completed with no findings.
 - Browser checked the live main OS desktop and its existing phone mode; app library, connected-app windows, actual PixelMail login UI and external fallback were present. PixelStudy retains its existing ChatGPT sign-in before the additional shared-password gate.
+- Browser loaded the migrated Hextris game, started play and exercised left/right controls; the active canvas rendered correctly.
+- The existing PixelMail Supabase advisor reports leaked-password protection disabled; no paid security feature was enabled. Review https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection when configuring hosted Auth.
 - Static asset check: 138 arcade HTML asset references and 5 OS entry references checked; no missing local assets found.
 - Main OS, dedicated Arcade and PixelMail GitHub Actions deployments succeeded. Live OS title and scoped PWA worker were confirmed. The dedicated Arcade and PixelAI URLs and the existing gaming custom domain returned HTTP 200.
 
