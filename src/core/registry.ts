@@ -270,7 +270,7 @@ const manifests: AppManifest[] = [
 ];
 const services: Partial<Record<AppId, { url: string; authentication: string[]; notifications?: boolean }>> = {
   arcade: {url:"https://hellven73.github.io/pixel-arcade/", authentication:["Optional PixelArcade account"]},
-  study: {url:"https://pixelstudy-william.heapedankle2.chatgpt.site/", authentication:["Existing PixelStudy account", "Shared access password"]},
+  study: {url:"https://hellven73.github.io/pixelstudy/", authentication:["Existing PixelStudy account", "Shared access password"]},
   mail: {url:"https://hellven73.github.io/pixelmail/", authentication:["PixelMail account"], notifications:true},
   ai: {url:"https://hellven73.github.io/pixel-arcade/ai/", authentication:["Existing AI service access"]},
   pixelid: {url:"https://pixelid-account.heapedankle2.chatgpt.site/", authentication:["PixelID account"]},

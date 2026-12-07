@@ -20,15 +20,15 @@ describe("Phone home pagination", () => {
   });
 });
 describe("GitHub launch destinations and browser fallback", () => {
-  it("keeps existing ecosystem apps on GitHub and Study on its protected backend", () => {
+  it("keeps ecosystem applications on their GitHub Pages destinations", () => {
     expect(
       [ecosystemUrls.arcade, ecosystemUrls.ai, ecosystemUrls.mail].every(
         (u) => new URL(u!).hostname === "hellven73.github.io",
       ),
     ).toBe(true);
   });
-  it("launches PixelStudy through its protected backend", () => {
-    expect(ecosystemUrls.study).toBe("https://pixelstudy-william.heapedankle2.chatgpt.site/");
+  it("launches PixelStudy through its dedicated GitHub Pages repository", () => {
+    expect(ecosystemUrls.study).toBe("https://hellven73.github.io/pixelstudy/");
   });
   it("migrates existing domain shortcuts while preserving paths, query and fragment", () =>
     expect(
