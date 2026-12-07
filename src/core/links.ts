@@ -4,6 +4,10 @@ export const ecosystemUrls = Object.fromEntries(apps.filter(app => app.launchUrl
 export function githubLaunchUrl(value: string) {
   try {
     const u = new URL(value);
+    if (u.hostname.endsWith(".chatgpt.site")) {
+      const app = u.hostname.startsWith("pixelid-") ? "pixelid" : u.hostname.startsWith("pixelstudy-") ? "pixelstudy" : "pixel";
+      return "https://hellven73.github.io/" + app + "/";
+    }
     if (
       [
         "pixelarcade.com.au",

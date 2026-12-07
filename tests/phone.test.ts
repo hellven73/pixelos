@@ -77,3 +77,7 @@ describe("Phone gesture recognition", () => {
   it("ignores diagonal movement to avoid accidental activation", () =>
     expect(swipeDirection({ x: 0, y: 0 }, { x: 100, y: 100 })).toBeNull());
 });
+
+it("migrates a retired hosting bookmark to the GitHub workspace", () => {
+  expect(githubLaunchUrl("https://legacy.chatgpt.site/old-path")).toBe("https://hellven73.github.io/pixel/");
+});
