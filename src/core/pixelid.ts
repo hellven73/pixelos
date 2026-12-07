@@ -1,8 +1,8 @@
+import {appById} from "./registry";
 import { createClient } from "@supabase/supabase-js";
 // Public project configuration; this is not a service-role credential.
 const env = (import.meta as ImportMeta & { env: Record<string, string> }).env;
-export const pixelIDPortal =
-  "https://hellven73.github.io/pixelid/";
+export const pixelIDPortal = appById("pixelid").launchUrl!;
 export const pixelID = createClient(
   env.VITE_PIXELID_URL || "https://lgnlijjtpwkqoavkddhb.supabase.co",
   env.VITE_PIXELID_PUBLISHABLE_KEY ||

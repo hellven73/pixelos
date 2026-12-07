@@ -22,6 +22,8 @@ PixelStudy requires `PIXELSTUDY_ACCESS_PASSWORD` server-side, persistent hashed 
 
 PixelID and OS share the existing publishable project configuration and same-origin storage key. No tokens are put in URLs or copied into games. Existing separate Arcade and Mail account systems are preserved; cross-provider SSO/account merging is not enabled.
 
+The native PixelID account panel remains functional through the existing backend. Its external account-management link uses the existing live PixelID portal until Pages is enabled for the new repository; update the central registry URL when that deployment is verified.
+
 ## Required manual configuration
 
 The available GitHub connection cannot manage Pages settings and the browser has no signed-in GitHub session. Enable **Settings → Pages → Source: GitHub Actions** for `pixelos`, `pixelid` and `pixelstudy`, then rerun their deployment workflows. `pixel` and `pixel-arcade` already have Pages enabled.

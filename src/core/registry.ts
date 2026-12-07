@@ -273,7 +273,7 @@ const services: Partial<Record<AppId, { url: string; authentication: string[]; n
   study: {url:"https://pixelstudy-william.heapedankle2.chatgpt.site/", authentication:["Existing PixelStudy account", "Shared access password"]},
   mail: {url:"https://hellven73.github.io/pixelmail/", authentication:["PixelMail account"], notifications:true},
   ai: {url:"https://hellven73.github.io/pixel-arcade/ai/", authentication:["Existing AI service access"]},
-  pixelid: {url:"https://hellven73.github.io/pixelid/", authentication:["PixelID account"]},
+  pixelid: {url:"https://pixelid-account.heapedankle2.chatgpt.site/", authentication:["PixelID account"]},
 };
 export const apps: AppManifest[] = manifests.map(app => ({
   ...app, launchUrl: services[app.id]?.url || "?app="+app.id,
