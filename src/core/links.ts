@@ -1,6 +1,6 @@
 import type { AppId } from "./types";
 import { apps } from "./registry";
-export const ecosystemUrls = Object.fromEntries(apps.filter(app => app.launchUrl).map(app => [app.id, app.launchUrl])) as Partial<Record<AppId, string>>;
+export const ecosystemUrls = Object.fromEntries(apps.filter(app => app.launchUrl?.startsWith("https://")).map(app => [app.id, app.launchUrl])) as Partial<Record<AppId, string>>;
 export function githubLaunchUrl(value: string) {
   try {
     const u = new URL(value);

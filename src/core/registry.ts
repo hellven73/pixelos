@@ -276,7 +276,7 @@ const services: Partial<Record<AppId, { url: string; authentication: string[]; n
   pixelid: {url:"https://hellven73.github.io/pixelid/", authentication:["PixelID account"]},
 };
 export const apps: AppManifest[] = manifests.map(app => ({
-  ...app, launchUrl: services[app.id]?.url,
+  ...app, launchUrl: services[app.id]?.url || "?app="+app.id,
   authentication: services[app.id]?.authentication || [],
   launchModes: ["window", "fullscreen", ...(services[app.id] ? ["external" as const] : [])],
   mobileCompatible: true, notificationSupport: services[app.id]?.notifications || false,
