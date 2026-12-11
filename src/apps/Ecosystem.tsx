@@ -37,7 +37,9 @@ export default function Ecosystem({ app }: { app: AppId }) {
       <div className="embed-notice">
         <Shield size={14} />
         <span>
-          {app === "study"
+          {app === "trip"
+            ? "PixelTrip · guest trip planning. AI, routing and cloud storage depend on connected services. Open externally for PixelID sign-in."
+            : app === "study"
             ? "PixelStudy · additional server-verified access password required. Open externally to complete account sign-in if embedding is restricted."
             : app === "mail"
             ? "Original PixelMail · internal messages only · separate PixelMail account."

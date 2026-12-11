@@ -1,5 +1,6 @@
 import {
   ShieldCheck,
+  Navigation,
   Folder,
   Globe,
   Code2,
@@ -242,6 +243,18 @@ const manifests: AppManifest[] = [
     version: "1.0",
   },
   {
+    id: "trip",
+    name: "PixelTrip",
+    short: "Trip",
+    icon: Navigation,
+    color: "#a885f4",
+    category: "Travel",
+    description: "Plan itineraries, routes and budgets. Guest planning with optional PixelID sign-in.",
+    offline: false,
+    permissions: ["trip.pixelarcade.com.au", "Optional location and PixelID"],
+    version: "1.0",
+  },
+  {
     id: "store",
     name: "PixelStore",
     short: "Store",
@@ -269,6 +282,7 @@ const manifests: AppManifest[] = [
   },
 ];
 const services: Partial<Record<AppId, { url: string; authentication: string[]; notifications?: boolean }>> = {
+  trip: {url:"https://trip.pixelarcade.com.au/", authentication:["Guest access", "Optional PixelID OAuth"]},
   arcade: {url:"https://hellven73.github.io/pixel-arcade/", authentication:["Optional PixelArcade account"]},
   study: {url:"https://hellven73.github.io/pixelstudy/", authentication:["Existing PixelStudy account", "Shared access password"]},
   mail: {url:"https://hellven73.github.io/pixelmail/", authentication:["PixelMail account"], notifications:true},
