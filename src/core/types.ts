@@ -14,6 +14,7 @@ export type AppId =
   | "arcade"
   | "study"
   | "ai"
+  | "trip"
   | "mail"
   | "store"
   | "welcome";
