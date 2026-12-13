@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
 export type WidgetKind =
   "clock" | "calendar" | "tasks" | "notes" | "photo" | "system" | "custom";
 export type DesktopWidget = {
@@ -174,6 +174,29 @@ export const useExperience = create<
     }),
     {
       name: "pixelos-experience-v3",
+      storage: createJSONStorage(() => ({
+        getItem: (key) => {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        },
+        setItem: (key, value) => {
+          try {
+            localStorage.setItem(key, value);
+          } catch {
+            dispatchEvent(new Event("pixelos-storage-error"));
+          }
+        },
+        removeItem: (key) => {
+          try {
+            localStorage.removeItem(key);
+          } catch {
+            dispatchEvent(new Event("pixelos-storage-error"));
+          }
+        },
+      })),
       merge: (p, current) => ({ ...current, ...validateExperience(p) }),
     },
   ),

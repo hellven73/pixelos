@@ -8,6 +8,8 @@ import {
   HardDrive,
   ChevronRight,
   X,
+  Image,
+  LayoutGrid,
 } from "lucide-react";
 import { apps } from "../core/registry";
 import { AppIcon } from "../core/Icon";
@@ -73,6 +75,9 @@ export default function Store() {
         {[
           "All apps",
           "Installed",
+          "Wallpapers",
+          "Themes",
+          "Widgets",
           "Productivity",
           "Create",
           "Internet",
@@ -92,6 +97,67 @@ export default function Store() {
           </button>
         ))}
       </div>
+      {category === "Wallpapers" && (
+        <div className="store-personalisation">
+          {["aurora", "midnight", "dawn", "grid"]
+            .filter((w) => w.includes(q.toLowerCase()) || !q)
+            .map((w) => (
+              <button key={w} onClick={() => s.pref({ wallpaper: w })}>
+                <span className={"wallpaper-thumb wallpaper-" + w} />
+                <strong>
+                  {w === "aurora" ? "Orbit" : w[0].toUpperCase() + w.slice(1)}
+                </strong>
+                <small>
+                  {s.settings.wallpaper === w ? "Applied" : "Apply wallpaper"}
+                </small>
+              </button>
+            ))}
+          <button onClick={() => s.open("settings", "Wallpapers")}>
+            <Image size={30} />
+            <strong>Your own wallpaper</strong>
+            <small>Upload in Settings</small>
+          </button>
+        </div>
+      )}
+      {category === "Themes" && (
+        <div className="store-personalisation">
+          {(["dark", "light", "oled", "glass"] as const).map((t) => (
+            <button key={t} onClick={() => s.pref({ theme: t })}>
+              <span className={"store-theme-preview theme-" + t}>
+                <span />
+                <span />
+                <span />
+              </span>
+              <strong>
+                {t === "oled" ? "AMOLED" : t[0].toUpperCase() + t.slice(1)}
+              </strong>
+              <small>
+                {s.settings.theme === t ? "Applied" : "Apply theme"}
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
+      {category === "Widgets" && (
+        <div className="store-widget-feature">
+          <LayoutGrid size={45} />
+          <h2>A desktop made by you.</h2>
+          <p>
+            Build from a clock, daily intention or breathing template. Import a
+            widget shared with you, review its source, and save it to your
+            desktop.
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              s.install("studio", true);
+              s.open("studio");
+            }}
+          >
+            Open PixelStudio
+          </button>
+        </div>
+      )}
       <div className="store-grid">
         {apps
           .filter(

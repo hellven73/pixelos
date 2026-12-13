@@ -95,6 +95,7 @@ export type State = {
   settings: Settings;
   installed: AppId[];
   flowAdded: boolean;
+  experienceVersion: number;
   dock: AppId[];
   desktop: number;
   icons: Record<string, { x: number; y: number }>;
@@ -124,7 +125,11 @@ export type State = {
 const storage = {
   getItem: async (name: string) => {
     try {
-      const raw = await get<string>(name);
+      let journal: string | null = null;
+      try {
+        journal = localStorage.getItem(name + "-pending");
+      } catch {}
+      const raw = journal || (await get<string>(name));
       if (!raw) return null;
       try {
         const value = JSON.parse(raw);
@@ -142,13 +147,27 @@ const storage = {
   },
   setItem: async (name: string, value: string) => {
     try {
-      pendingStorage = set(name, value);
+      try {
+        if (value.length < 2000000)
+          localStorage.setItem(name + "-pending", value);
+        else localStorage.removeItem(name + "-pending");
+      } catch {}
+      pendingStorage = pendingStorage
+        .catch(() => {})
+        .then(() => set(name, value));
       await pendingStorage;
+      try {
+        if (localStorage.getItem(name + "-pending") === value)
+          localStorage.removeItem(name + "-pending");
+      } catch {}
     } catch {
       dispatchEvent(new Event("pixelos-storage-error"));
     }
   },
   removeItem: async (name: string) => {
+    try {
+      localStorage.removeItem(name + "-pending");
+    } catch {}
     await del(name);
   },
 };
@@ -171,6 +190,7 @@ export const useOS = create<State>()(
       windows: [],
       settings: defaults,
       flowAdded: true,
+      experienceVersion: 3,
       installed: [
         "studio",
         "clock",
@@ -444,15 +464,20 @@ export const useOS = create<State>()(
               "arcade",
               "ai",
               "pixelid",
-              "trip",
-              "studio",
-              "clock",
-              "websites",
-              "entertainment",
-              "console",
-              "weather",
+              ...((p.experienceVersion || 0) < 3
+                ? ([
+                    "trip",
+                    "studio",
+                    "clock",
+                    "websites",
+                    "entertainment",
+                    "console",
+                    "weather",
+                  ] as AppId[])
+                : []),
             ]),
           ],
+          experienceVersion: 3,
           flowAdded: true,
           bookmarks: safe.bookmarks.map(githubLaunchUrl),
           windows,

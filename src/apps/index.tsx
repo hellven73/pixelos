@@ -38,7 +38,7 @@ export function Application({ win }: { win: Win }) {
         ) : app === "clock" ? (
           <Clock />
         ) : app === "websites" ? (
-          <Websites payload={win.payload} />
+          <Websites />
         ) : app === "entertainment" ? (
           <Entertainment />
         ) : app === "console" ? (

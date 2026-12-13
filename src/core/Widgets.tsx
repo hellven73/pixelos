@@ -173,6 +173,8 @@ export function DesktopWidgets() {
     e.preventDefault();
     const node = e.currentTarget as HTMLElement;
     node.setPointerCapture(e.pointerId);
+    const el = node.closest(".desktop-widget") as HTMLElement;
+    const origin = { x: el.offsetLeft, y: el.offsetTop };
     const start = { x: e.clientX, y: e.clientY };
     let patch: Partial<DesktopWidget> = {};
     const onMove = (p: globalThis.PointerEvent) => {
@@ -184,12 +186,18 @@ export function DesktopWidgets() {
             h: Math.max(140, Math.min(800, w.h + dy)),
           }
         : {
-            x: Math.max(0, Math.min(innerWidth - 100, w.x + dx)),
-            y: Math.max(44, Math.min(innerHeight - 130, w.y + dy)),
+            x: Math.max(0, Math.min(innerWidth - w.w - 16, origin.x + dx)),
+            y: Math.max(44, Math.min(innerHeight - 130, origin.y + dy)),
           };
-      x.widget(w.id, patch);
+      if (resize) {
+        el.style.width = patch.w + "px";
+        el.style.height = patch.h + "px";
+      } else
+        el.style.transform = `translate3d(${(patch.x ?? origin.x) - origin.x}px,${(patch.y ?? origin.y) - origin.y}px,0)`;
     };
     const end = () => {
+      x.widget(w.id, patch);
+      el.style.transform = "";
       node.removeEventListener("pointermove", onMove);
       node.removeEventListener("pointerup", end);
       node.removeEventListener("pointercancel", end);

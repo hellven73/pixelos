@@ -1732,3 +1732,119 @@
     transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
     visibility 0s 0.4s;
 }
+
+.desktop-signature {
+  flex-direction: column;
+}
+.store-personalisation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+}
+.store-personalisation > button {
+  padding: 12px;
+  min-height: 170px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--panel);
+  text-align: left;
+  gap: 12px;
+}
+.store-personalisation strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.store-personalisation small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.store-personalisation .wallpaper-thumb {
+  height: 130px;
+  border-radius: 10px;
+  width: 100%;
+}
+.store-personalisation > button > svg {
+  margin: 25px auto;
+}
+.store-theme-preview {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  height: 130px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 10px;
+}
+.store-theme-preview > span {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  flex: 1;
+  height: 75%;
+}
+.store-theme-preview > span:nth-child(2) {
+  height: 55%;
+}
+.store-theme-preview > span:nth-child(3) {
+  height: 35%;
+}
+.store-theme-preview.theme-light {
+  background: #eeeef3;
+}
+.store-theme-preview.theme-light > span {
+  background: #fff;
+  border-color: #ddd;
+}
+.store-theme-preview.theme-oled {
+  background: #000;
+}
+.store-theme-preview.theme-oled > span {
+  background: #19191c;
+}
+.store-theme-preview.theme-glass {
+  background: #312638;
+}
+.store-theme-preview.theme-glass > span {
+  background: #a68cbb22;
+}
+.store-widget-feature {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 35px;
+  max-width: 650px;
+}
+.store-widget-feature > svg {
+  color: var(--accent);
+  margin-bottom: 25px;
+}
+.store-widget-feature p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.store-widget-feature button {
+  font-size: 12px;
+  border-radius: 22px;
+  padding: 12px 22px;
+}
+.os-window {
+  transform-origin: center center;
+}
+.os-window.minimised {
+  transform: translate3d(var(--dock-x, 0px), var(--dock-y, 30vh), 0) scale(0.08);
+}
+@keyframes window-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--dock-x, 0px), var(--dock-y, 10vh), 0)
+      scale(0.14);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

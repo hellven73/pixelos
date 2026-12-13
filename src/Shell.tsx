@@ -471,6 +471,7 @@ export default function Shell() {
           .map((id, i) => (
             <button
               key={id}
+              data-dock-app={id}
               className={
                 "desktop-icon " + (selected.includes(id) ? "selected" : "")
               }
@@ -609,6 +610,7 @@ export default function Shell() {
           {[...new Set([...s.dock, ...wins.map((w) => w.app)])].map((id) => (
             <button
               key={id}
+              data-dock-app={id}
               className={
                 "dock-item " + (wins.some((w) => w.app === id) ? "running" : "")
               }

@@ -101,3 +101,19 @@ describe("PixelOS experience data", () => {
     expect(doc).toContain("<\\/script>");
   });
 });
+
+it("keeps uninstalled optional apps removed after the version-three migration", () => {
+  const current = useOS.getInitialState();
+  const installed = current.installed.filter((a) => a !== "clock");
+  const merge = useOS.persist.getOptions().merge!;
+  const upgraded = merge(
+    { ...current, experienceVersion: 0, installed },
+    current,
+  ) as typeof current;
+  expect(upgraded.installed).toContain("clock");
+  const returning = merge(
+    { ...current, experienceVersion: 3, installed },
+    current,
+  ) as typeof current;
+  expect(returning.installed).not.toContain("clock");
+});

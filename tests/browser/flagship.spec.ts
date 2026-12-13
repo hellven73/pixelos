@@ -1,4 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  page.on("pageerror", (e) => console.log("PAGE ERROR:", e.message));
+});
 async function launch(page: Page, app: string) {
   await page.goto("/?app=" + app);
   await page.locator(".boot-screen").waitFor({ state: "hidden" });
@@ -33,11 +36,9 @@ test("Studio widget persists, runs in an opaque sandbox and supports local-only 
     await page
       .getByRole("button", { name: "Close PixelStudio", exact: true })
       .click();
-    const widget = page
-      .locator(".desktop-widget")
-      .filter({
-        has: page.locator("header", { hasText: "Persistence widget" }),
-      });
+    const widget = page.locator(".desktop-widget").filter({
+      has: page.locator("header", { hasText: "Persistence widget" }),
+    });
     await expect(widget).toBeVisible();
     const before = await widget.boundingBox();
     const header = widget.locator("header");
@@ -221,7 +222,9 @@ test("desktop controls, windows, lock keyboard and mobile appearance retain thei
     .getByRole("button", { name: "Control centre", exact: true })
     .click();
   await page.getByLabel("Interface brightness", { exact: true }).press("Home");
-  await page.getByLabel("Interface brightness", { exact: true }).press("ArrowRight");
+  await page
+    .getByLabel("Interface brightness", { exact: true })
+    .press("ArrowRight");
   await expect(page.getByTestId("desktop")).toHaveAttribute(
     "style",
     /--brightness: 0.36/,

@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ExternalLink, Globe, Plus, Trash2 } from "lucide-react";
 import { useExperience, websiteUrl } from "../core/experience";
 import { uid } from "../core/store";
-export default function Websites({ payload }: { payload?: string }) {
+export default function Websites() {
   const x = useExperience();
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
-  const [active, setActive] = useState(payload || "");
   const [message, setMessage] = useState("");
-  const app = x.websites.find((a) => a.id === active);
   return (
     <div className="websites-app premium-app">
       <span className="eyebrow">YOUR WEB, CONNECTED</span>
@@ -39,7 +37,6 @@ export default function Websites({ payload }: { payload?: string }) {
               },
             ],
           });
-          setActive(id);
           setName("");
           setUrl("");
           setMessage("Added to your application library.");

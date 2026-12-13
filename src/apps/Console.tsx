@@ -14,6 +14,8 @@ export default function Console() {
   const [pad, setPad] = useState("");
   const [active, setActive] = useState(0);
   const actions = useRef<HTMLButtonElement[]>([]);
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const [embedded, setEmbedded] = useState(false);
   useEffect(() => {
     let id = 0;
@@ -21,7 +23,12 @@ export default function Console() {
     const tick = (now: number) => {
       const p = Array.from(navigator.getGamepads?.() || []).find(Boolean);
       setPad(p?.id || "");
-      if (p && now - last > 240) {
+      if (
+        p &&
+        now - last > 240 &&
+        root.current &&
+        getComputedStyle(root.current).visibility !== "hidden"
+      ) {
         const left = p.buttons[14]?.pressed || p.axes[0] < -0.5;
         const right = p.buttons[15]?.pressed || p.axes[0] > 0.5;
         if (left || right) {
@@ -33,7 +40,7 @@ export default function Console() {
           last = now;
         }
         if (p.buttons[0]?.pressed) {
-          actions.current[active]?.click();
+          actions.current[activeRef.current]?.click();
           last = now;
         }
         if (p.buttons[1]?.pressed) {
@@ -45,7 +52,7 @@ export default function Console() {
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [active]);
+  }, []);
   return (
     <div className="console-app" ref={root}>
       <header>
