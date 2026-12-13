@@ -1,3 +1,4 @@
+import { validateExperience, type ExperienceData } from "./experience";
 import { githubLaunchUrl } from "./links";
 import { apps } from "./registry";
 import { defaults, type State } from "./store";
@@ -13,7 +14,7 @@ export type Backup = Pick<
   | "icons"
   | "code"
   | "bookmarks"
->;
+> & { experience?: ExperienceData };
 const str = (v: unknown, max = 10000000): v is string =>
   typeof v === "string" && v.length <= max;
 const num = (v: unknown): v is number =>
@@ -178,6 +179,7 @@ export function parseBackup(input: unknown): Backup {
           y: Math.max(44, Math.min(2000, pos.y)),
         };
   return {
+    ...(p.experience ? { experience: validateExperience(p.experience) } : {}),
     files: p.files,
     notes: p.notes,
     tasks: p.tasks,

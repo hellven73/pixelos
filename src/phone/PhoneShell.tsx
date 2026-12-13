@@ -1,3 +1,5 @@
+import { useExperience } from "../core/experience";
+import { ActivityIsland } from "../core/Activity";
 import { InstallButton } from "../install/InstallProvider";
 import {
   useEffect,
@@ -27,6 +29,7 @@ import {
   Check,
   Settings,
   RefreshCw,
+  Globe,
 } from "lucide-react";
 import { useOS } from "../core/store";
 import { apps, appById } from "../core/registry";
@@ -62,8 +65,14 @@ export default function PhoneShell({
   update,
 }: Props) {
   const s = useOS();
-  const [active, setActive] = useState<string | null>(() =>
-    sessionStorage.getItem("pixelos-phone-active"),
+  const experience = useExperience();
+  const [active, setActive] = useState<string | null>(
+    () =>
+      sessionStorage.getItem("pixelos-phone-active") ||
+      (new URLSearchParams(location.search).has("app") ||
+      location.hash.startsWith("#app=")
+        ? [...useOS.getState().windows].sort((a, b) => b.z - a.z)[0]?.id || null
+        : null),
   );
   const [page, setPage] = useState(0);
   const [panel, setPanel] = useState<
@@ -158,6 +167,14 @@ export default function PhoneShell({
     }
     setPanel(null);
   }
+  useEffect(() => {
+    const activate = (e: Event) => {
+      setActive((e as CustomEvent<string>).detail);
+      setPanel(null);
+    };
+    addEventListener("pixelos-activate", activate);
+    return () => removeEventListener("pixelos-activate", activate);
+  }, []);
   const goHome = () => {
     setActive(null);
     setPage(0);
@@ -196,6 +213,7 @@ export default function PhoneShell({
     }
   }
   const rootStyle = {
+    "--brightness": experience.brightness / 100,
     "--accent": s.settings.accent,
     "--blur": s.settings.blur + "px",
     "--opacity": s.settings.transparency / 100,
@@ -216,6 +234,7 @@ export default function PhoneShell({
         }
       />
       <div className="wallpaper-grain" />
+      <ActivityIsland />
       <header
         className="phone-statusbar"
         onPointerDown={(e) => {
@@ -642,6 +661,22 @@ export default function PhoneShell({
             />
           </label>
           <div className="phone-library-grid">
+            {experience.websites
+              .filter((a) => a.name.toLowerCase().includes(query.toLowerCase()))
+              .map((a) => (
+                <button
+                  key={a.id}
+                  aria-label={"Open " + a.name}
+                  onClick={() =>
+                    window.open(a.url, "_blank", "noopener,noreferrer")
+                  }
+                >
+                  <span className="website-app-icon">
+                    <Globe size={25} />
+                  </span>
+                  <span>{a.name}</span>
+                </button>
+              ))}
             {apps
               .filter(
                 (a) =>
@@ -798,6 +833,20 @@ export default function PhoneShell({
             </button>
           </div>
           <label className="phone-volume">
+            <Sun size={19} />
+            <span>Interface brightness</span>
+            <input
+              aria-label="Interface brightness"
+              type="range"
+              min="35"
+              max="100"
+              value={experience.brightness}
+              onChange={(e) =>
+                experience.patch({ brightness: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label className="phone-volume">
             <Volume2 size={19} />
             <span>PixelMusic volume</span>
             <input
@@ -951,7 +1000,7 @@ export default function PhoneShell({
       )}
       {locked && (
         <div
-          className="phone-lock"
+          className={"phone-lock lock-font-" + experience.lockFont}
           onPointerDown={(e) => {
             lockGesture.current = { x: e.clientX, y: e.clientY };
           }}
@@ -996,7 +1045,11 @@ export default function PhoneShell({
           aria-label="Skip PixelOS startup"
           onClick={finishBoot}
         >
-          <Command size={52} />
+          <div className="pixel-assembly" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} style={{ animationDelay: i * 35 + "ms" }} />
+            ))}
+          </div>
           <h1>
             pixel<span>os</span>
           </h1>

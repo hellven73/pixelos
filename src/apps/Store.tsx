@@ -23,9 +23,9 @@ export default function Store() {
     <div className="store-app">
       <header className="store-header">
         <div>
-          <span className="eyebrow">SMALL APPS. BIG POSSIBILITIES.</span>
-          <h1>Make room for more.</h1>
-          <p>Thoughtful tools for your digital world.</p>
+          <span className="eyebrow">PIXEL STORE</span>
+          <h1>Everything, in your orbit.</h1>
+          <p>Apps for a world that moves with you.</p>
         </div>
         <label className="search-field">
           <Search size={17} />
@@ -45,12 +45,12 @@ export default function Store() {
             to something real.
           </h2>
           <p>
-            Meet PixelCode. Your own little creative studio,
+            Meet PixelStudio. Make your own desktop widgets,
             <br />
             right here in your desktop.
           </p>
-          <button onClick={() => setDetail("code")}>
-            Explore PixelCode <ChevronRight size={15} />
+          <button onClick={() => setDetail("studio")}>
+            Explore PixelStudio <ChevronRight size={15} />
           </button>
         </div>
         <div className="store-code-art">
@@ -78,6 +78,8 @@ export default function Store() {
           "Internet",
           "Entertainment",
           "Utilities",
+          "Education",
+          "Travel",
           "Developer",
           "System",
         ].map((c) => (
@@ -137,7 +139,7 @@ export default function Store() {
         Curated built-in apps. No third-party executable packages are accepted
         in this version.
         <span className="spacer" />
-        All installed apps are on v1.0.
+        Versions and permissions are listed in each app.
       </footer>
       {app && (
         <div className="app-modal">

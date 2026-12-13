@@ -25,6 +25,7 @@ import {
   X,
   Battery,
   HardDrive,
+  Globe,
 } from "lucide-react";
 import { useOS, uid } from "./core/store";
 import { apps, appById } from "./core/registry";
@@ -35,7 +36,11 @@ import { Application } from "./apps";
 import type { AppId } from "./core/types";
 import PhoneShell from "./phone/PhoneShell";
 import { usePhoneLayout } from "./phone/layout";
+import { DesktopWidgets } from "./core/Widgets";
+import { ActivityIsland } from "./core/Activity";
+import { useExperience } from "./core/experience";
 export default function Shell() {
+  const experience = useExperience();
   const s = useOS();
   const phone = usePhoneLayout();
   const [clock, setClock] = useState(new Date());
@@ -74,10 +79,11 @@ export default function Shell() {
     "arcade",
     "study",
     "mail",
-    "ai",
+    "trip",
     "store",
   ];
   const style = {
+    "--brightness": experience.brightness / 100,
     "--accent": s.settings.accent,
     "--blur": s.settings.blur + "px",
     "--opacity": s.settings.transparency / 100,
@@ -93,7 +99,7 @@ export default function Shell() {
     const t = setTimeout(() => {
       setBoot(false);
       sessionStorage.setItem("pixelos-booted", "1");
-    }, 1600);
+    }, 650);
     return () => clearTimeout(t);
   }, [boot]);
   useEffect(() => {
@@ -153,6 +159,11 @@ export default function Shell() {
         setPanel(null);
         setContext(null);
         setOverview(false);
+        if (locked) setLocked(false);
+      }
+      if (locked && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        setLocked(false);
       }
       if (e.altKey && e.key === "Tab") {
         e.preventDefault();
@@ -188,7 +199,7 @@ export default function Shell() {
       removeEventListener("pixelos-overview", over);
       removeEventListener("keydown", key);
     };
-  }, [wins, s.desktop]);
+  }, [wins, s.desktop, locked]);
   useEffect(() => {
     const n = s.notices[0];
     if (n && !s.settings.dnd && s.settings.notifications) {
@@ -252,7 +263,10 @@ export default function Shell() {
       };
       setSelection(rect);
       const ids = desktopApps.filter((id, i) => {
-        const pos = s.icons[id] || { x: 26, y: 62 + i * 96 };
+        const pos = s.icons[id] || {
+          x: 20 + Math.floor(i / 5) * 96,
+          y: 70 + (i % 5) * 100,
+        };
         return (
           pos.x >= rect.x - 55 &&
           pos.x <= rect.x + rect.w &&
@@ -339,6 +353,7 @@ export default function Shell() {
         }
       />
       <div className="wallpaper-grain" />
+      <ActivityIsland />
       <header className="menubar">
         <div className="menu-left">
           <button
@@ -460,8 +475,8 @@ export default function Shell() {
                 "desktop-icon " + (selected.includes(id) ? "selected" : "")
               }
               style={{
-                left: s.icons[id]?.x ?? 26,
-                top: s.icons[id]?.y ?? 62 + i * 96,
+                left: s.icons[id]?.x ?? 20 + Math.floor(i / 5) * 96,
+                top: s.icons[id]?.y ?? 70 + (i % 5) * 100,
               }}
               onPointerDown={(e) => moveIcon(e, id)}
               onDoubleClick={() => s.open(id)}
@@ -485,51 +500,15 @@ export default function Shell() {
               <span>{appById(id).name}</span>
             </button>
           ))}
-        {s.settings.widgets && (
-          <div className="desktop-widgets">
-            <div className="clock-widget">
-              <span className="eyebrow">A LITTLE TIME FOR YOU</span>
-              <div>
-                {clock.toLocaleTimeString(undefined, {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                })}
-              </div>
-              <p>
-                {clock.toLocaleDateString(undefined, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}
-              </p>
-            </div>
-            <button
-              className="focus-widget"
-              onClick={() => s.pref({ dnd: !s.settings.dnd })}
-            >
-              <Focus size={19} />
-              <div>
-                <strong>
-                  {s.settings.dnd ? "In your own world" : "Space to focus"}
-                </strong>
-                <small>
-                  {s.settings.dnd
-                    ? "Focus mode is on"
-                    : "A quieter desktop, one click away"}
-                </small>
-              </div>
-              <span className={"mini-switch " + (s.settings.dnd ? "on" : "")} />
-            </button>
-          </div>
-        )}
+        {s.settings.widgets && <DesktopWidgets />}
         <div className="desktop-signature">
           <Command size={16} />
           <strong>
             pixel<span>os</span>
+            <sup>3</sup>
           </strong>
           <span className="signature-line" />
-          <small>Your entire digital world. One desktop.</small>
+          <small>One account. Every app. Everything connected.</small>
         </div>
       </main>
       {selection && (
@@ -694,7 +673,7 @@ export default function Shell() {
       {panel === "menu" && (
         <div className="system-menu floating-panel">
           <strong>
-            PixelOS <span className="muted">1.0 local</span>
+            PixelOS <span className="muted">3.0</span>
           </strong>
           <button
             onClick={() => {
@@ -800,6 +779,20 @@ export default function Shell() {
               <small>{s.settings.motion ? "Fluid" : "Reduced"}</small>
             </button>
           </div>
+          <label className="volume-control">
+            <Sun size={18} />
+            <span>Interface brightness</span>
+            <input
+              aria-label="Interface brightness"
+              type="range"
+              min="35"
+              max="100"
+              value={experience.brightness}
+              onChange={(e) =>
+                experience.patch({ brightness: Number(e.target.value) })
+              }
+            />
+          </label>
           <label className="volume-control">
             <Volume2 size={18} />
             <span>PixelMusic volume</span>
@@ -919,6 +912,25 @@ export default function Shell() {
             />
           </label>
           <div className="launcher-grid">
+            {experience.websites
+              .filter((a) =>
+                a.name.toLowerCase().includes(launcherQ.toLowerCase()),
+              )
+              .map((a) => (
+                <button
+                  key={a.id}
+                  onClick={() => {
+                    window.open(a.url, "_blank", "noopener,noreferrer");
+                    setPanel(null);
+                  }}
+                >
+                  <span className="website-app-icon">
+                    <Globe size={26} />
+                  </span>
+                  <strong>{a.name}</strong>
+                  <small>Website app</small>
+                </button>
+              ))}
             {apps
               .filter(
                 (a) =>
@@ -940,7 +952,10 @@ export default function Shell() {
               ))}
           </div>
           <footer>
-            <span>{s.installed.length} apps in your workspace</span>
+            <span>
+              {s.installed.length + experience.websites.length} apps in your
+              workspace
+            </span>
             <button
               onClick={() => {
                 s.open("store");
@@ -1079,7 +1094,19 @@ export default function Shell() {
         </div>
       )}
       {locked && (
-        <div className="lock-screen">
+        <div
+          className={"lock-screen lock-font-" + experience.lockFont}
+          onPointerDown={(e) => {
+            const start = e.clientY;
+            const el = e.currentTarget;
+            el.setPointerCapture(e.pointerId);
+            const up = (p: globalThis.PointerEvent) => {
+              if (start - p.clientY > 60) setLocked(false);
+              el.removeEventListener("pointerup", up);
+            };
+            el.addEventListener("pointerup", up);
+          }}
+        >
           <div className="lock-clock">
             {clock.toLocaleTimeString(undefined, {
               hour: "2-digit",
@@ -1102,7 +1129,7 @@ export default function Shell() {
               Return to your desktop
             </button>
             <small>
-              Visual privacy screen. This does not encrypt or secure guest data.
+              Visual privacy screen · Press Enter or swipe up to return
             </small>
           </div>
         </div>
@@ -1115,11 +1142,15 @@ export default function Shell() {
             sessionStorage.setItem("pixelos-booted", "1");
           }}
         >
-          <Command size={56} strokeWidth={1.4} />
+          <div className="pixel-assembly" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} style={{ animationDelay: i * 35 + "ms" }} />
+            ))}
+          </div>
           <h1>
             pixel<span>os</span>
           </h1>
-          <p>Your entire digital world. One desktop.</p>
+          <p>One account. Every app. Everything connected.</p>
           <div className="boot-progress">
             <span />
           </div>

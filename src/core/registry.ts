@@ -1,5 +1,10 @@
 import {
   ShieldCheck,
+  PanelsTopLeft,
+  Timer,
+  Tv,
+  CloudSun,
+  Globe2,
   Navigation,
   Folder,
   Globe,
@@ -212,10 +217,17 @@ const manifests: AppManifest[] = [
     version: "1.0",
   },
   {
-    id: "study", name: "PixelStudy", short: "Study", icon: GraduationCap,
-    color: "#b99af4", category: "Education",
-    description: "OC and Selective preparation, reading and AI practice. Additional access password required.",
-    offline: false, permissions: ["PixelStudy access session"], version: "1.0",
+    id: "study",
+    name: "PixelStudy",
+    short: "Study",
+    icon: GraduationCap,
+    color: "#b99af4",
+    category: "Education",
+    description:
+      "OC and Selective preparation, reading and AI practice. Additional access password required.",
+    offline: false,
+    permissions: ["PixelStudy access session"],
+    version: "1.0",
   },
   {
     id: "ai",
@@ -249,9 +261,13 @@ const manifests: AppManifest[] = [
     icon: Navigation,
     color: "#a885f4",
     category: "Travel",
-    description: "Plan itineraries, routes and budgets. Guest planning with optional PixelID sign-in.",
+    description:
+      "Plan itineraries, routes and budgets. Guest planning with optional PixelID sign-in.",
     offline: false,
-    permissions: ["hellven73.github.io/pixeltrip", "Optional location and PixelID"],
+    permissions: [
+      "hellven73.github.io/pixeltrip",
+      "Optional location and PixelID",
+    ],
     version: "1.0",
   },
   {
@@ -280,19 +296,126 @@ const manifests: AppManifest[] = [
     version: "1.0",
     core: true,
   },
+  {
+    id: "studio",
+    name: "PixelStudio",
+    short: "Studio",
+    icon: PanelsTopLeft,
+    color: "#bca4f5",
+    category: "Create",
+    description:
+      "Build sandboxed desktop widgets with HTML, CSS and JavaScript. Live preview, templates and import/export.",
+    offline: true,
+    permissions: ["Desktop widgets", "Sandboxed scripts"],
+    version: "3.0",
+  },
+  {
+    id: "clock",
+    name: "PixelClock",
+    short: "Clock",
+    icon: Timer,
+    color: "#e7b47f",
+    category: "Utilities",
+    description:
+      "Persistent focus timers, live activity controls and world clocks.",
+    offline: true,
+    permissions: ["Timer state"],
+    version: "3.0",
+  },
+  {
+    id: "websites",
+    name: "Website Apps",
+    short: "Web apps",
+    icon: Globe2,
+    color: "#80b5d6",
+    category: "Internet",
+    description: "Install and manage your own HTTPS website shortcuts.",
+    offline: true,
+    permissions: ["Website shortcuts"],
+    version: "3.0",
+  },
+  {
+    id: "entertainment",
+    name: "PixelEntertainment",
+    short: "Watch",
+    icon: Tv,
+    color: "#e083aa",
+    category: "Entertainment",
+    description:
+      "Discover television, keep a local watchlist and explore episode information. Playback is provided by external services.",
+    offline: false,
+    permissions: ["Public TVMaze catalogue", "Local watchlist"],
+    version: "3.0",
+  },
+  {
+    id: "console",
+    name: "PixelX",
+    short: "PixelX",
+    icon: Gamepad2,
+    color: "#b39af5",
+    category: "Entertainment",
+    description:
+      "A controller-friendly console launcher connected to your existing PixelArcade library.",
+    offline: false,
+    permissions: ["Gamepad API", "PixelArcade"],
+    version: "3.0",
+  },
+  {
+    id: "weather",
+    name: "PixelWeather",
+    short: "Weather",
+    icon: CloudSun,
+    color: "#e8c17a",
+    category: "Utilities",
+    description:
+      "Current weather and a five-day forecast from Open-Meteo. Search a city or share your location.",
+    offline: false,
+    permissions: ["Open-Meteo weather", "Optional location"],
+    version: "3.0",
+  },
 ];
-const services: Partial<Record<AppId, { url: string; authentication: string[]; notifications?: boolean }>> = {
-  trip: {url:"https://hellven73.github.io/pixeltrip/", authentication:["Guest access", "Optional PixelID OAuth"]},
-  arcade: {url:"https://hellven73.github.io/pixel-arcade/", authentication:["Optional PixelArcade account"]},
-  study: {url:"https://hellven73.github.io/pixelstudy/", authentication:["Existing PixelStudy account", "Shared access password"]},
-  mail: {url:"https://hellven73.github.io/pixelmail/", authentication:["PixelMail account"], notifications:true},
-  ai: {url:"https://hellven73.github.io/pixel-arcade/ai/", authentication:["Existing AI service access"]},
-  pixelid: {url:"https://hellven73.github.io/pixelid/", authentication:["PixelID account"]},
+const services: Partial<
+  Record<
+    AppId,
+    { url: string; authentication: string[]; notifications?: boolean }
+  >
+> = {
+  trip: {
+    url: "https://hellven73.github.io/pixeltrip/",
+    authentication: ["Guest access", "Optional PixelID OAuth"],
+  },
+  arcade: {
+    url: "https://hellven73.github.io/pixel-arcade/",
+    authentication: ["Optional PixelArcade account"],
+  },
+  study: {
+    url: "https://hellven73.github.io/pixelstudy/",
+    authentication: ["Existing PixelStudy account", "Shared access password"],
+  },
+  mail: {
+    url: "https://hellven73.github.io/pixelmail/",
+    authentication: ["PixelMail account"],
+    notifications: true,
+  },
+  ai: {
+    url: "https://hellven73.github.io/pixel-arcade/ai/",
+    authentication: ["Existing AI service access"],
+  },
+  pixelid: {
+    url: "https://hellven73.github.io/pixelid/",
+    authentication: ["PixelID account"],
+  },
 };
-export const apps: AppManifest[] = manifests.map(app => ({
-  ...app, launchUrl: services[app.id]?.url || "?app="+app.id,
+export const apps: AppManifest[] = manifests.map((app) => ({
+  ...app,
+  launchUrl: services[app.id]?.url || "?app=" + app.id,
   authentication: services[app.id]?.authentication || [],
-  launchModes: ["window", "fullscreen", ...(services[app.id] ? ["external" as const] : [])],
-  mobileCompatible: true, notificationSupport: services[app.id]?.notifications || false,
+  launchModes: [
+    "window",
+    "fullscreen",
+    ...(services[app.id] ? ["external" as const] : []),
+  ],
+  mobileCompatible: true,
+  notificationSupport: services[app.id]?.notifications || false,
 }));
 export const appById = (id: AppId) => apps.find((a) => a.id === id)!;

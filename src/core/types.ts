@@ -1,4 +1,10 @@
 export type AppId =
+  | "studio"
+  | "clock"
+  | "websites"
+  | "entertainment"
+  | "console"
+  | "weather"
   | "files"
   | "browser"
   | "code"

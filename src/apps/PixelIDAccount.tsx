@@ -1,3 +1,4 @@
+import { useExperience } from "../core/experience";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -100,6 +101,7 @@ export default function PixelIDAccount() {
     if (direction === "save") {
       const s = useOS.getState();
       const payload = {
+        experience: useExperience.getState(),
         files: s.files,
         notes: s.notes,
         tasks: s.tasks,
@@ -113,13 +115,11 @@ export default function PixelIDAccount() {
       };
       if (new Blob([JSON.stringify(payload)]).size > 8 * 1024 * 1024)
         throw Error("Cloud backup limit is 8 MB. Export larger files locally.");
-      const r = await pixelID
-        .from("pixelos_workspaces")
-        .upsert({
-          user_id: user.id,
-          payload,
-          updated_at: new Date().toISOString(),
-        });
+      const r = await pixelID.from("pixelos_workspaces").upsert({
+        user_id: user.id,
+        payload,
+        updated_at: new Date().toISOString(),
+      });
       if (r.error) throw r.error;
       setStatus("Private PixelOS backup saved to your PixelID account.");
     } else {
@@ -137,7 +137,9 @@ export default function PixelIDAccount() {
           "Replace this local workspace with your PixelID backup? Export a local backup in Settings → Storage first.",
         )
       ) {
-        useOS.setState({ ...restored, windows: [] });
+        const { experience, ...workspace } = restored;
+        useOS.setState({ ...workspace, windows: [] });
+        if (experience) useExperience.getState().patch(experience);
         setStatus("Your cloud workspace was restored.");
       }
     }

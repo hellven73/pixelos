@@ -1,6 +1,12 @@
 import { lazy, Suspense } from "react";
 import type { Win } from "../core/types";
 import { ErrorBoundary } from "../core/ErrorBoundary";
+const Studio = lazy(() => import("./Studio"));
+const Clock = lazy(() => import("./Clock"));
+const Websites = lazy(() => import("./Websites"));
+const Entertainment = lazy(() => import("./Entertainment"));
+const Console = lazy(() => import("./Console"));
+const Weather = lazy(() => import("./Weather"));
 const Welcome = lazy(() => import("./Welcome"));
 const Files = lazy(() => import("./Files"));
 const Notes = lazy(() => import("./Notes"));
@@ -27,7 +33,19 @@ export function Application({ win }: { win: Win }) {
           </div>
         }
       >
-        {app === "welcome" ? (
+        {app === "studio" ? (
+          <Studio />
+        ) : app === "clock" ? (
+          <Clock />
+        ) : app === "websites" ? (
+          <Websites payload={win.payload} />
+        ) : app === "entertainment" ? (
+          <Entertainment />
+        ) : app === "console" ? (
+          <Console />
+        ) : app === "weather" ? (
+          <Weather />
+        ) : app === "welcome" ? (
           <Welcome />
         ) : app === "files" ? (
           <Files payload={win.payload} />

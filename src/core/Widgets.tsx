@@ -1,0 +1,309 @@
+import { useEffect, useMemo, useState, type PointerEvent } from "react";
+import {
+  Plus,
+  X,
+  GripHorizontal,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  Image,
+  Cpu,
+} from "lucide-react";
+import {
+  useExperience,
+  sandboxDocument,
+  type DesktopWidget,
+  type WidgetKind,
+} from "./experience";
+import { useOS, uid } from "./store";
+function WidgetBody({ w, now }: { w: DesktopWidget; now: Date }) {
+  const s = useOS();
+  const doc = useMemo(
+    () => sandboxDocument(w.html || "", w.css, w.js),
+    [w.html, w.css, w.js],
+  );
+  if (w.kind === "custom")
+    return (
+      <iframe
+        title={w.title + " widget"}
+        sandbox="allow-scripts"
+        srcDoc={doc}
+      />
+    );
+  if (w.kind === "clock")
+    return (
+      <button className="widget-clock" onClick={() => s.open("clock")}>
+        <span>
+          {now.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </span>
+        <small>
+          {now.toLocaleDateString([], {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          })}
+        </small>
+      </button>
+    );
+  if (w.kind === "calendar") {
+    const today = now.toLocaleDateString("en-CA");
+    const events = s.events
+      .filter((e) => e.date >= today)
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+      .slice(0, 3);
+    return (
+      <div className="widget-agenda">
+        <div className="widget-date">
+          <b>{now.getDate()}</b>
+          <span>
+            {now.toLocaleDateString([], { weekday: "long" })}
+            <small>
+              {now.toLocaleDateString([], { month: "long", year: "numeric" })}
+            </small>
+          </span>
+        </div>
+        {events.length ? (
+          events.map((e) => (
+            <button key={e.id} onClick={() => s.open("calendar")}>
+              <span className="event-mark" style={{ background: e.color }} />
+              <span>
+                {e.title}
+                <small>{e.date === today ? e.time || "All day" : e.date}</small>
+              </span>
+            </button>
+          ))
+        ) : (
+          <button className="widget-empty" onClick={() => s.open("calendar")}>
+            <CalendarDays size={18} />
+            <span>
+              A little space in your day.<small>Add a calendar event</small>
+            </span>
+            <ArrowUpRight size={14} />
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (w.kind === "tasks")
+    return (
+      <div className="widget-list">
+        {s.tasks
+          .filter((t) => !t.done)
+          .slice(0, 4)
+          .map((t) => (
+            <button
+              key={t.id}
+              onClick={() =>
+                s.setTasks(
+                  s.tasks.map((a) =>
+                    a.id === t.id ? { ...a, done: true } : a,
+                  ),
+                )
+              }
+            >
+              <span className="task-check">
+                <Check size={10} />
+              </span>
+              {t.title}
+            </button>
+          ))}
+        <button onClick={() => s.open("tasks")}>
+          <Plus size={15} />
+          Open tasks
+        </button>
+      </div>
+    );
+  if (w.kind === "notes")
+    return (
+      <div className="widget-note">
+        {s.notes.slice(0, 3).map((n) => (
+          <button key={n.id} onClick={() => s.open("notes", n.id)}>
+            <strong>{n.title}</strong>
+            <small>{n.body.replace(/[#*\[\]]/g, "").slice(0, 90)}</small>
+          </button>
+        ))}
+        <button onClick={() => s.open("notes")}>
+          <Plus size={15} />
+          Open notes
+        </button>
+      </div>
+    );
+  if (w.kind === "photo") {
+    const file = s.files.find((f) => !f.trash && f.mime.startsWith("image/"));
+    return (
+      <button className="widget-photo" onClick={() => s.open("photos")}>
+        {file ? (
+          <img src={file.content} alt={file.name} />
+        ) : (
+          <>
+            <Image size={26} />
+            <span>Import a photo in PixelPhotos</span>
+          </>
+        )}
+      </button>
+    );
+  }
+  return (
+    <div className="widget-system">
+      <Cpu size={22} />
+      <strong>{navigator.onLine ? "Connected" : "Offline"}</strong>
+      <small>
+        {s.windows.length} open windows ·{" "}
+        {s.files.filter((f) => !f.trash).length} local files
+      </small>
+      <small>{Intl.DateTimeFormat().resolvedOptions().timeZone}</small>
+    </div>
+  );
+}
+export function DesktopWidgets() {
+  const x = useExperience();
+  const s = useOS();
+  const [now, setNow] = useState(new Date());
+  const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  function move(e: PointerEvent, w: DesktopWidget, resize = false) {
+    if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    const node = e.currentTarget as HTMLElement;
+    node.setPointerCapture(e.pointerId);
+    const start = { x: e.clientX, y: e.clientY };
+    let patch: Partial<DesktopWidget> = {};
+    const onMove = (p: globalThis.PointerEvent) => {
+      const dx = p.clientX - start.x,
+        dy = p.clientY - start.y;
+      patch = resize
+        ? {
+            w: Math.max(200, Math.min(900, w.w + dx)),
+            h: Math.max(140, Math.min(800, w.h + dy)),
+          }
+        : {
+            x: Math.max(0, Math.min(innerWidth - 100, w.x + dx)),
+            y: Math.max(44, Math.min(innerHeight - 130, w.y + dy)),
+          };
+      x.widget(w.id, patch);
+    };
+    const end = () => {
+      node.removeEventListener("pointermove", onMove);
+      node.removeEventListener("pointerup", end);
+      node.removeEventListener("pointercancel", end);
+    };
+    node.addEventListener("pointermove", onMove);
+    node.addEventListener("pointerup", end);
+    node.addEventListener("pointercancel", end);
+  }
+  return (
+    <>
+      <div className="widget-board">
+        {x.widgets
+          .filter((w) => w.desk === s.desktop)
+          .map((w) => (
+            <section
+              className={`desktop-widget widget-${w.kind}`}
+              key={w.id}
+              style={{
+                left: Math.min(w.x, Math.max(0, innerWidth - w.w - 16)),
+                top: w.y,
+                width: w.w,
+                height: w.h,
+              }}
+            >
+              <header onPointerDown={(e) => move(e, w)}>
+                <GripHorizontal size={12} />
+                <span>{w.title}</span>
+                <button
+                  aria-label={`Remove ${w.title} widget`}
+                  onClick={() =>
+                    x.patch({ widgets: x.widgets.filter((v) => v.id !== w.id) })
+                  }
+                >
+                  <X size={12} />
+                </button>
+              </header>
+              <div className="widget-body">
+                <WidgetBody w={w} now={now} />
+              </div>
+              <div
+                className="widget-resize"
+                role="separator"
+                aria-label={`Resize ${w.title} widget`}
+                onPointerDown={(e) => move(e, w, true)}
+              />
+            </section>
+          ))}
+      </div>
+      <button
+        className="widget-add"
+        onClick={() => setAdding(!adding)}
+        aria-label="Add desktop widget"
+      >
+        <Plus size={15} />
+        Widgets
+      </button>
+      {adding && (
+        <div className="widget-picker floating-panel">
+          <header>
+            <strong>Add a widget</strong>
+            <button
+              aria-label="Close widget picker"
+              onClick={() => setAdding(false)}
+            >
+              <X size={15} />
+            </button>
+          </header>
+          {(
+            [
+              "clock",
+              "calendar",
+              "tasks",
+              "notes",
+              "photo",
+              "system",
+            ] as WidgetKind[]
+          ).map((kind) => (
+            <button
+              key={kind}
+              onClick={() => {
+                x.patch({
+                  widgets: [
+                    ...x.widgets,
+                    {
+                      id: uid(),
+                      kind,
+                      title: kind[0].toUpperCase() + kind.slice(1),
+                      x: 480,
+                      y: 86,
+                      w: 280,
+                      h: kind === "calendar" ? 212 : 190,
+                      desk: s.desktop,
+                    },
+                  ],
+                });
+                setAdding(false);
+              }}
+            >
+              <Plus size={15} />
+              {kind[0].toUpperCase() + kind.slice(1)}
+            </button>
+          ))}
+          <hr />
+          <button
+            onClick={() => {
+              s.open("studio");
+              setAdding(false);
+            }}
+          >
+            Create in PixelStudio
+            <ArrowUpRight size={15} />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

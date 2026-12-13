@@ -172,6 +172,13 @@ export const useOS = create<State>()(
       settings: defaults,
       flowAdded: true,
       installed: [
+        "studio",
+        "clock",
+        "websites",
+        "entertainment",
+        "console",
+        "weather",
+        "trip",
         "pixelid",
         "welcome",
         "files",
@@ -224,8 +231,12 @@ export const useOS = create<State>()(
         if (existing && !newInstance && !payload) {
           s.patchWindow(existing.id, { min: false });
           s.focus(existing.id);
+          dispatchEvent(
+            new CustomEvent("pixelos-activate", { detail: existing.id }),
+          );
           return;
         }
+        const id = uid();
         const count = s.windows.length;
         const width = Math.min(
           980,
@@ -239,7 +250,7 @@ export const useOS = create<State>()(
           windows: [
             ...s.windows,
             {
-              id: uid(),
+              id,
               app,
               x: Math.max(12, (innerWidth - width) / 2 + (count % 4) * 22 - 30),
               y: Math.max(50, 70 + (count % 4) * 24),
@@ -253,6 +264,7 @@ export const useOS = create<State>()(
             },
           ],
         });
+        dispatchEvent(new CustomEvent("pixelos-activate", { detail: id }));
       },
       patchWindow: (id, patch) =>
         put((s) => ({
@@ -427,8 +439,18 @@ export const useOS = create<State>()(
           installed: [
             ...new Set<AppId>([
               ...safe.installed,
-              "study", "mail", "arcade", "ai",
+              "study",
+              "mail",
+              "arcade",
+              "ai",
               "pixelid",
+              "trip",
+              "studio",
+              "clock",
+              "websites",
+              "entertainment",
+              "console",
+              "weather",
             ]),
           ],
           flowAdded: true,

@@ -5,6 +5,7 @@ import { InstallProvider } from "./install/InstallProvider";
 import { useOS, recoveredCorruptData } from "./core/store";
 import { ErrorBoundary } from "./core/ErrorBoundary";
 import "./style.css";
+import "./pixelui.css";
 async function start() {
   await useOS.persist.rehydrate();
   const s = useOS.getState();
