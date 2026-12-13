@@ -1,4 +1,10 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import {
   Minus,
   Maximize2,
@@ -23,6 +29,21 @@ export function Window({
   const ref = useRef<HTMLElement>(null);
   const [snap, setSnap] = useState<"left" | "right" | "max" | null>(null);
   const a = appById(win.app);
+  useLayoutEffect(() => {
+    const target = document.querySelector(`.dock [data-dock-app="${win.app}"]`);
+    if (!ref.current || !target) return;
+    const icon = target.getBoundingClientRect();
+    const cx = win.max ? innerWidth / 2 : win.x + win.w / 2;
+    const cy = win.max ? (innerHeight + 38) / 2 : win.y + win.h / 2;
+    ref.current.style.setProperty(
+      "--dock-x",
+      `${icon.x + icon.width / 2 - cx}px`,
+    );
+    ref.current.style.setProperty(
+      "--dock-y",
+      `${icon.y + icon.height / 2 - cy}px`,
+    );
+  }, [win.x, win.y, win.w, win.h, win.max, win.min, win.app]);
   if (!a) return null;
   function pointer(e: PointerEvent, edge = "move") {
     if (e.button !== 0) return;

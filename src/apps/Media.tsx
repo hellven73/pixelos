@@ -62,6 +62,34 @@ export default function Media({ kind }: { kind: "music" | "photos" }) {
   useEffect(() => {
     if (audio.current) audio.current.volume = s.settings.volume;
   }, [s.settings.volume]);
+  useEffect(() => {
+    if (!isMusic) return;
+    dispatchEvent(
+      new CustomEvent("pixelos-media", {
+        detail: current ? { title: current.name, playing } : null,
+      }),
+    );
+  }, [current?.name, playing, isMusic]);
+  useEffect(() => {
+    if (!isMusic) return;
+    const toggle = () => {
+      if (!audio.current) return;
+      if (audio.current.paused)
+        void audio.current
+          .play()
+          .then(() => setPlaying(true))
+          .catch(() => {});
+      else {
+        audio.current.pause();
+        setPlaying(false);
+      }
+    };
+    addEventListener("pixelos-media-toggle", toggle);
+    return () => {
+      removeEventListener("pixelos-media-toggle", toggle);
+      dispatchEvent(new CustomEvent("pixelos-media", { detail: null }));
+    };
+  }, [isMusic]);
   const next = (direction = 1) => {
     const list = visible.length ? visible : media;
     if (!list.length) return;

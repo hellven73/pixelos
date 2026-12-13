@@ -1,7 +1,7 @@
 {
   "name": "PixelOS",
   "short_name": "PixelOS",
-  "description": "Your entire digital world. One desktop.",
+  "description": "One account. Every app. Everything connected.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

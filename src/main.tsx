@@ -4,14 +4,21 @@ import Shell from "./Shell";
 import { InstallProvider } from "./install/InstallProvider";
 import { useOS, recoveredCorruptData } from "./core/store";
 import { ErrorBoundary } from "./core/ErrorBoundary";
+import { apps } from "./core/registry";
 import "./style.css";
+import "./pixelui.css";
 async function start() {
   await useOS.persist.rehydrate();
   const s = useOS.getState();
-  const launch = new URLSearchParams(location.search).get("app") || location.hash.match(/^#app=([a-z]+)/)?.[1];
-  const { apps } = await import("./core/registry");
-  if (launch && apps.some(app => app.id === launch)) s.open(launch as import("./core/types").AppId);
-  if (!s.windows.length && !localStorage.getItem("pixelos-welcomed")) {
+  const launch =
+    new URLSearchParams(location.search).get("app") ||
+    location.hash.match(/^#app=([a-z]+)/)?.[1];
+  if (launch && apps.some((app) => app.id === launch))
+    s.open(launch as import("./core/types").AppId);
+  if (
+    !useOS.getState().windows.length &&
+    !localStorage.getItem("pixelos-welcomed")
+  ) {
     s.open("welcome");
     localStorage.setItem("pixelos-welcomed", "1");
   }

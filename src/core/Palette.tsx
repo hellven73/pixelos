@@ -1,3 +1,4 @@
+import { useExperience } from "./experience";
 import { useEffect, useState, useRef } from "react";
 import {
   Search,
@@ -14,6 +15,7 @@ import { calculate } from "./math";
 import { AppIcon } from "./Icon";
 export function Palette({ close }: { close: () => void }) {
   const s = useOS();
+  const experience = useExperience();
   const [q, setQ] = useState("");
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -21,11 +23,43 @@ export function Palette({ close }: { close: () => void }) {
     input.current?.focus();
   }, []);
   const lower = q.toLowerCase();
+  const record = () => {
+    if (q.trim())
+      experience.patch({
+        recent: [
+          q.trim(),
+          ...experience.recent.filter((v) => v !== q.trim()),
+        ].slice(0, 8),
+      });
+  };
   let result: number | undefined;
   try {
     if (q.trim() && /[0-9]/.test(q)) result = calculate(q);
   } catch {}
   const results = [
+    ...experience.websites
+      .filter((a) => (a.name + " " + a.url).toLowerCase().includes(lower))
+      .map((a) => ({
+        key: "web-" + a.id,
+        title: a.name,
+        sub: a.url,
+        icon: <Search />,
+        action: () => window.open(a.url, "_blank", "noopener,noreferrer"),
+      })),
+    ...(q
+      ? s.events
+          .filter((e) =>
+            (e.title + " " + (e.location || "")).toLowerCase().includes(lower),
+          )
+          .slice(0, 5)
+          .map((e) => ({
+            key: "event-" + e.id,
+            title: e.title,
+            sub: "Calendar · " + e.date,
+            icon: <FileText />,
+            action: () => s.open("calendar"),
+          }))
+      : []),
     ...apps
       .filter(
         (a) =>
@@ -97,7 +131,23 @@ export function Palette({ close }: { close: () => void }) {
         action: () => dispatchEvent(new Event("pixelos-overview")),
       },
     ].filter((t) => q && t.title.toLowerCase().includes(lower)),
-  ];
+    ...(q
+      ? [
+          {
+            key: "web-search",
+            title: "Search the web for “" + q + "”",
+            sub: "Opens results in your browser",
+            icon: <Search />,
+            action: () =>
+              window.open(
+                "https://www.google.com/search?q=" + encodeURIComponent(q),
+                "_blank",
+                "noopener,noreferrer",
+              ),
+          },
+        ]
+      : []),
+  ].slice(0, 25);
   return (
     <div
       className="overlay"
@@ -134,6 +184,7 @@ export function Palette({ close }: { close: () => void }) {
                 );
               }
               if (e.key === "Enter") {
+                record();
                 results[index]?.action();
                 close();
               }
@@ -157,6 +208,21 @@ export function Palette({ close }: { close: () => void }) {
             </button>
           </div>
         )}
+        {!q && experience.recent.length > 0 && (
+          <div className="search-recents">
+            {experience.recent.map((v) => (
+              <button
+                key={v}
+                onClick={() => {
+                  setQ(v);
+                  setIndex(0);
+                }}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="palette-label">
           {q ? "RESULTS" : "YOUR APPLICATIONS"}
         </div>
@@ -169,6 +235,7 @@ export function Palette({ close }: { close: () => void }) {
               className={index === i ? "selected" : ""}
               onMouseEnter={() => setIndex(i)}
               onClick={() => {
+                record();
                 r.action();
                 close();
               }}

@@ -1,3 +1,4 @@
+import { useExperience } from "../core/experience";
 import PixelIDAccount from "./PixelIDAccount";
 import { InstallButton } from "../install/InstallProvider";
 import { useState, useEffect, useRef } from "react";
@@ -45,6 +46,7 @@ const sections = [
 ];
 export default function Settings({ initial }: { initial?: string }) {
   const s = useOS();
+  const experience = useExperience();
   const [section, setSection] = useState(initial || "Appearance");
   const [storage, setStorage] = useState<StorageEstimate>({});
   const [status, setStatus] = useState("");
@@ -119,7 +121,8 @@ export default function Settings({ initial }: { initial?: string }) {
       "pixelos-backup-" + new Date().toISOString().slice(0, 10) + ".json",
       JSON.stringify(
         {
-          version: 1,
+          version: 3,
+          experience: useExperience.getState(),
           files,
           notes,
           tasks,
@@ -193,6 +196,53 @@ export default function Settings({ initial }: { initial?: string }) {
         </p>
         {section === "Appearance" && (
           <>
+            <div className="experience-controls">
+              <label>
+                Interface
+                <select
+                  aria-label="Interface mode"
+                  value={experience.interface}
+                  onChange={(e) =>
+                    experience.patch({
+                      interface: e.target.value as typeof experience.interface,
+                    })
+                  }
+                >
+                  <option value="auto">Automatic</option>
+                  <option value="desktop">Desktop</option>
+                  <option value="phone">Phone</option>
+                </select>
+              </label>
+              <label>
+                Lock screen clock
+                <select
+                  aria-label="Lock screen clock font"
+                  value={experience.lockFont}
+                  onChange={(e) =>
+                    experience.patch({
+                      lockFont: e.target.value as typeof experience.lockFont,
+                    })
+                  }
+                >
+                  <option value="sans">Minimal</option>
+                  <option value="mono">Monospace</option>
+                  <option value="serif">Editorial</option>
+                </select>
+              </label>
+              <label>
+                Interface brightness
+                <input
+                  aria-label="Settings brightness"
+                  type="range"
+                  min="35"
+                  max="100"
+                  value={experience.brightness}
+                  onChange={(e) =>
+                    experience.patch({ brightness: Number(e.target.value) })
+                  }
+                />
+              </label>
+            </div>
             <h3>Choose your atmosphere</h3>
             <div className="theme-choices">
               {[
@@ -563,6 +613,8 @@ export default function Settings({ initial }: { initial?: string }) {
                     throw Error("Backup is too large.");
                   const value = parseBackup(JSON.parse(await file.text()));
                   if (confirm("Replace your local data with this backup?")) {
+                    if (value.experience)
+                      useExperience.getState().patch(value.experience);
                     const {
                       files,
                       notes,

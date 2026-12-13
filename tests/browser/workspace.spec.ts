@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-test.beforeEach(async ({}, testInfo) => {
+test.beforeEach(async ({ page }, testInfo) => {
+  page.on("pageerror", (e) => console.log("PAGE ERROR:", e.message));
   test.skip(
     testInfo.project.name === "mobile",
     "Dedicated phone flows are covered by phone.spec.ts",

@@ -1,3 +1,19 @@
+# PixelOS 3.0 validation — 13 December 2026
+
+The current release runs 78 unit tests and a TypeScript/Vite production build. Both pass locally and in GitHub Actions. Playwright runs the production build in desktop Chrome and an emulated Pixel 7; three redundant desktop-only tests are intentionally skipped in the phone project.
+
+The browser suite covers Files/Notes/theme reload persistence, calculator output, offline reload plus lazy application loading, phone home/recents/control centre and width containment, old-domain migration, widget source isolation and drag persistence, timer deadline restore and Island pause, website registration/search, weather forecast rendering, television watchlists/episodes, desktop snap/minimise/restore, lock-screen keyboard controls, interface brightness and simulated controller A/B input. Network catalogue and forecast tests use deterministic API responses; this does not certify third-party production availability.
+
+Browser runs exposed and drove fixes for app-link startup showing Welcome over the requested app, asynchronous save loss during immediate reload and static cache matching during offline imports. The final run and screenshots are attached to [pull request 2](https://github.com/hellven73/pixelos/pull/2). The workflow gates Pages publication on successful tests.
+
+Visual review inspected actual desktop/phone Studio, universal search and Control centre screenshots. The existing PixelOS, Arcade, Study, Mail, Trip and ID Pages URLs returned HTTP 200. This validates their destinations, not their authenticated or playback workflows.
+
+Remaining verification: live PixelID sign-in/MFA and two-user cloud isolation; physical Android/iOS installation and gestures; real controller hardware; Safari/Firefox; real entertainment playback and cross-origin sign-in; measured animation frame rates and large-file reload durability. The lock screen remains decorative, cloud sync remains explicit snapshots, and no unsupported hardware controls or fabricated ecosystem progress are included.
+
+---
+
+Historical verification records follow.
+
 # Installation update verification — 28 November 2026
 
 For 0.2.1, actual rendered preview checks confirmed: the phone Control centre opens the installation guide, copying its URL shows a copied confirmation, closing restores the prior controls/focus, and entering youtube.com shows an external Open website link with zero embedded frames. The guide uses the current origin and project subpath, so local preview links correctly point to localhost while production links use the hosted origin.

@@ -8,6 +8,8 @@ import {
   HardDrive,
   ChevronRight,
   X,
+  Image,
+  LayoutGrid,
 } from "lucide-react";
 import { apps } from "../core/registry";
 import { AppIcon } from "../core/Icon";
@@ -23,9 +25,9 @@ export default function Store() {
     <div className="store-app">
       <header className="store-header">
         <div>
-          <span className="eyebrow">SMALL APPS. BIG POSSIBILITIES.</span>
-          <h1>Make room for more.</h1>
-          <p>Thoughtful tools for your digital world.</p>
+          <span className="eyebrow">PIXEL STORE</span>
+          <h1>Everything, in your orbit.</h1>
+          <p>Apps for a world that moves with you.</p>
         </div>
         <label className="search-field">
           <Search size={17} />
@@ -45,12 +47,12 @@ export default function Store() {
             to something real.
           </h2>
           <p>
-            Meet PixelCode. Your own little creative studio,
+            Meet PixelStudio. Make your own desktop widgets,
             <br />
             right here in your desktop.
           </p>
-          <button onClick={() => setDetail("code")}>
-            Explore PixelCode <ChevronRight size={15} />
+          <button onClick={() => setDetail("studio")}>
+            Explore PixelStudio <ChevronRight size={15} />
           </button>
         </div>
         <div className="store-code-art">
@@ -73,11 +75,16 @@ export default function Store() {
         {[
           "All apps",
           "Installed",
+          "Wallpapers",
+          "Themes",
+          "Widgets",
           "Productivity",
           "Create",
           "Internet",
           "Entertainment",
           "Utilities",
+          "Education",
+          "Travel",
           "Developer",
           "System",
         ].map((c) => (
@@ -90,6 +97,67 @@ export default function Store() {
           </button>
         ))}
       </div>
+      {category === "Wallpapers" && (
+        <div className="store-personalisation">
+          {["aurora", "midnight", "dawn", "grid"]
+            .filter((w) => w.includes(q.toLowerCase()) || !q)
+            .map((w) => (
+              <button key={w} onClick={() => s.pref({ wallpaper: w })}>
+                <span className={"wallpaper-thumb wallpaper-" + w} />
+                <strong>
+                  {w === "aurora" ? "Orbit" : w[0].toUpperCase() + w.slice(1)}
+                </strong>
+                <small>
+                  {s.settings.wallpaper === w ? "Applied" : "Apply wallpaper"}
+                </small>
+              </button>
+            ))}
+          <button onClick={() => s.open("settings", "Wallpapers")}>
+            <Image size={30} />
+            <strong>Your own wallpaper</strong>
+            <small>Upload in Settings</small>
+          </button>
+        </div>
+      )}
+      {category === "Themes" && (
+        <div className="store-personalisation">
+          {(["dark", "light", "oled", "glass"] as const).map((t) => (
+            <button key={t} onClick={() => s.pref({ theme: t })}>
+              <span className={"store-theme-preview theme-" + t}>
+                <span />
+                <span />
+                <span />
+              </span>
+              <strong>
+                {t === "oled" ? "AMOLED" : t[0].toUpperCase() + t.slice(1)}
+              </strong>
+              <small>
+                {s.settings.theme === t ? "Applied" : "Apply theme"}
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
+      {category === "Widgets" && (
+        <div className="store-widget-feature">
+          <LayoutGrid size={45} />
+          <h2>A desktop made by you.</h2>
+          <p>
+            Build from a clock, daily intention or breathing template. Import a
+            widget shared with you, review its source, and save it to your
+            desktop.
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              s.install("studio", true);
+              s.open("studio");
+            }}
+          >
+            Open PixelStudio
+          </button>
+        </div>
+      )}
       <div className="store-grid">
         {apps
           .filter(
@@ -137,7 +205,7 @@ export default function Store() {
         Curated built-in apps. No third-party executable packages are accepted
         in this version.
         <span className="spacer" />
-        All installed apps are on v1.0.
+        Versions and permissions are listed in each app.
       </footer>
       {app && (
         <div className="app-modal">

@@ -6,28 +6,19 @@ The static build has no required backend and runs in local guest mode. Do not po
 
 ## GitHub Pages
 
-The requested repository must exist and be accessible to the connected GitHub app. The connector in this session cannot create repositories, and browser GitHub sign-in was declined; `hellven73/pixelos` was not created. Do not claim its URL is live.
+The existing deployment uses `hellven73/pixelos` and `.github/workflows/pages.yml`. Changes are tested on a pull request before merging to `main`. The workflow installs Chromium and runs unit tests, the production build and Playwright desktop/mobile/offline flows before publishing the Pages artifact. Browser failure stops deployment.
 
-Once an empty repository exists:
-
-```sh
-git remote add github https://github.com/hellven73/pixelos.git
-git push -u github main
-```
-
-Keep the existing source remote if present. Use the independent `github` remote above. In repository Settings → Pages select **GitHub Actions**. The supplied workflow runs unit tests, build and Playwright desktop/mobile/offline tests before deployment. It cannot deploy until those checks pass. The expected project URL would be `https://hellven73.github.io/pixelos/`, but that address is not verified or active from this build.
+The existing application URL is `https://hellven73.github.io/pixelos/` (HTTP 200 verified during the 3.0 upgrade). The release status is recorded in the pull request and Actions run.
 
 Vite uses relative asset paths (`base: './'`), so deployment works at a project subpath. No server API or history-router fallback is required. Upload only `dist/` to another static host.
 
-## Optional dedicated Supabase project
+## PixelID workspace backups
 
-1. Choose a dedicated free project; do not use another app's private database.
-2. Apply `supabase/schema.sql` once. It creates one owner-only JSON workspace row per authenticated user.
-3. Set the public project URL and anon/publishable key in `.env.local` (local) or repository variables `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (Pages workflow). Never use a service-role key.
-4. Configure exact site and redirect URLs in Supabase Auth, email confirmations and a supported email sender.
-5. Rebuild; Settings → Account will show the real account UI. Without both variables it stays guest-only.
-6. Add/verify a complete password-recovery UI before offering recovery in production. The current interface requests a reset email; it does not implement the final change-password step.
-7. Follow the two-account RLS checklist before accepting user files. Cloud sync is manual backup/restore, not an automatic merge. Binary media shares the 8 MB snapshot cap; a storage bucket/incremental protocol is future work.
+The application retains the existing PixelID Supabase project, PKCE session storage and optional MFA handling in `src/core/pixelid.ts` and `src/apps/PixelIDAccount.tsx`. Public publishable project configuration is not a server credential. Never add a service-role key to the static build.
+
+The `pixelos_workspaces` table stores one JSON payload per owner. Existing owner-only RLS definitions are in `supabase/schema.sql`; this release does not apply production database changes. Local and explicit cloud snapshots now also contain validated widget layouts/source, website shortcuts, timer preferences, watchlist and interface settings. Restore validates the payload before replacing local state. Live authenticated and two-user isolation checks remain unverified without account sessions.
+
+Optional legacy `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` configuration remains supported by the existing code. It is separate from the PixelID integration and is not configured by this release.
 
 ## Free-tier capacity
 

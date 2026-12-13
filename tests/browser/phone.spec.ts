@@ -49,9 +49,9 @@ test("GitHub launch target replaces the old domain", async ({ page }) => {
   await page.getByLabel("New tab search", { exact: true }).press("Enter");
   await expect(
     page.locator('iframe[title="Embedded website"]'),
-  ).toHaveAttribute("src", "https://hellven73.github.io/pixel/");
+  ).toHaveAttribute("src", "https://hellven73.github.io/pixel-arcade/");
   await expect(page.getByLabel("Address bar", { exact: true })).toHaveValue(
-    "https://hellven73.github.io/pixel/",
+    "https://hellven73.github.io/pixel-arcade/",
   );
 });
 test("mobile apps stay within the screen width", async ({ page }) => {
@@ -62,9 +62,9 @@ test("mobile apps stay within the screen width", async ({ page }) => {
     "PixelSettings",
     "PixelCode",
   ]) {
-    await page
-      .getByRole("button", { name: "Open " + app, exact: true })
-      .click();
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByPlaceholder("Search your digital world…").fill(app);
+    await page.getByPlaceholder("Search your digital world…").press("Enter");
     await expect(
       page.getByRole("region", { name: app + " window" }),
     ).toBeVisible();
