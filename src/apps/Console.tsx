@@ -27,16 +27,15 @@ export default function Console() {
         p &&
         now - last > 240 &&
         root.current &&
+        root.current.getClientRects().length > 0 &&
         getComputedStyle(root.current).visibility !== "hidden"
       ) {
         const left = p.buttons[14]?.pressed || p.axes[0] < -0.5;
         const right = p.buttons[15]?.pressed || p.axes[0] > 0.5;
         if (left || right) {
-          setActive((a) => {
-            const v = (a + (right ? 1 : -1) + 3) % 3;
-            actions.current[v]?.focus();
-            return v;
-          });
+          const v = (activeRef.current + (right ? 1 : -1) + 3) % 3;
+          setActive(v);
+          actions.current[v]?.focus();
           last = now;
         }
         if (p.buttons[0]?.pressed) {
@@ -62,6 +61,7 @@ export default function Console() {
         </strong>
         <span>{pad ? "Controller connected" : "Keyboard / touch"}</span>
         <button
+          aria-label="Toggle console fullscreen"
           onClick={() => {
             if (document.fullscreenElement) void document.exitFullscreen();
             else

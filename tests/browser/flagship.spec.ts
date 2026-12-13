@@ -92,7 +92,7 @@ test("website apps validate URLs and register with universal search", async ({
     .getByPlaceholder("Search your digital world…")
     .fill("Test website");
   await expect(
-    page.getByRole("option", { name: /Test website/ }),
+    page.getByRole("option", { name: /^Test website https:\/\/example\.com/ }),
   ).toBeVisible();
 });
 test("weather has real result and forecast states with API failures handled", async ({
@@ -231,4 +231,43 @@ test("desktop controls, windows, lock keyboard and mobile appearance retain thei
   );
   expect(errors).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("control-centre.png") });
+});
+
+test("PixelX responds to simulated controller input and retains its Arcade launch target", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const state = {
+      id: "Test controller",
+      axes: [0, 0],
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })),
+    };
+    (
+      window as typeof window & { testController: typeof state }
+    ).testController = state;
+    Object.defineProperty(navigator, "getGamepads", { value: () => [state] });
+  });
+  await page.route("https://hellven73.github.io/pixel-arcade/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><h1>Arcade test integration</h1>",
+    }),
+  );
+  await launch(page, "console");
+  await expect(
+    page.getByText("Controller connected", { exact: true }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    (window as any).testController.buttons[0].pressed = true;
+  });
+  await expect(
+    page.locator('iframe[title="PixelArcade console"]'),
+  ).toHaveAttribute("src", "https://hellven73.github.io/pixel-arcade/");
+  await page.evaluate(() => {
+    (window as any).testController.buttons[0].pressed = false;
+    (window as any).testController.buttons[1].pressed = true;
+  });
+  await expect(
+    page.getByRole("button", { name: "Enter the arcade Play in PixelX" }),
+  ).toBeVisible();
 });

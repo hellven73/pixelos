@@ -222,7 +222,47 @@ export function DesktopWidgets() {
                 height: w.h,
               }}
             >
-              <header onPointerDown={(e) => move(e, w)}>
+              <header
+                tabIndex={0}
+                aria-label={"Move " + w.title + " widget with arrow keys"}
+                onKeyDown={(e) => {
+                  if (
+                    ![
+                      "ArrowLeft",
+                      "ArrowRight",
+                      "ArrowUp",
+                      "ArrowDown",
+                    ].includes(e.key) ||
+                    (e.target as HTMLElement).closest("button")
+                  )
+                    return;
+                  e.preventDefault();
+                  x.widget(w.id, {
+                    x: Math.max(
+                      0,
+                      Math.min(
+                        innerWidth - w.w - 16,
+                        w.x +
+                          (e.key === "ArrowRight"
+                            ? 10
+                            : e.key === "ArrowLeft"
+                              ? -10
+                              : 0),
+                      ),
+                    ),
+                    y: Math.max(
+                      44,
+                      w.y +
+                        (e.key === "ArrowDown"
+                          ? 10
+                          : e.key === "ArrowUp"
+                            ? -10
+                            : 0),
+                    ),
+                  });
+                }}
+                onPointerDown={(e) => move(e, w)}
+              >
                 <GripHorizontal size={12} />
                 <span>{w.title}</span>
                 <button
@@ -240,6 +280,45 @@ export function DesktopWidgets() {
               <div
                 className="widget-resize"
                 role="separator"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (
+                    ![
+                      "ArrowLeft",
+                      "ArrowRight",
+                      "ArrowUp",
+                      "ArrowDown",
+                    ].includes(e.key)
+                  )
+                    return;
+                  e.preventDefault();
+                  x.widget(w.id, {
+                    w: Math.max(
+                      200,
+                      Math.min(
+                        900,
+                        w.w +
+                          (e.key === "ArrowRight"
+                            ? 10
+                            : e.key === "ArrowLeft"
+                              ? -10
+                              : 0),
+                      ),
+                    ),
+                    h: Math.max(
+                      140,
+                      Math.min(
+                        800,
+                        w.h +
+                          (e.key === "ArrowDown"
+                            ? 10
+                            : e.key === "ArrowUp"
+                              ? -10
+                              : 0),
+                      ),
+                    ),
+                  });
+                }}
                 aria-label={`Resize ${w.title} widget`}
                 onPointerDown={(e) => move(e, w, true)}
               />

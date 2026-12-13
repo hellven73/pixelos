@@ -85,6 +85,7 @@ export function ActivityIsland() {
           ) : (
             <>
               <button
+                aria-label={music?.playing ? "Pause music" : "Play music"}
                 onClick={() => dispatchEvent(new Event("pixelos-media-toggle"))}
               >
                 {music?.playing ? <Pause size={16} /> : <Play size={16} />}

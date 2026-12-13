@@ -30,7 +30,7 @@ export function Window({
   const [snap, setSnap] = useState<"left" | "right" | "max" | null>(null);
   const a = appById(win.app);
   useLayoutEffect(() => {
-    const target = document.querySelector(`[data-dock-app="${win.app}"]`);
+    const target = document.querySelector(`.dock [data-dock-app="${win.app}"]`);
     if (!ref.current || !target) return;
     const icon = target.getBoundingClientRect();
     const cx = win.max ? innerWidth / 2 : win.x + win.w / 2;
