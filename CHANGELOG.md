@@ -1,3 +1,13 @@
+# 3.0.0 — 13 December 2026
+
+- New Orbit desktop, unified glass UI, refined dock, window motion, boot and phone treatments.
+- Persistent draggable/resizable widgets, sandboxed PixelStudio, focus timers and live activity controls.
+- Registered website applications, search history/calendar/web actions, live city weather, television discovery/watchlists and PixelX controller launcher.
+- Store wallpaper/theme galleries and widget entry point; interface brightness and mode selection.
+- Preserve existing PixelID and workspace data; include new experience data in explicit snapshots.
+- Protect small pending saves during reload, sequence IndexedDB writes and match versioned offline assets across response Vary headers.
+- Gate Pages releases on desktop/phone browser checks; retain existing deployment infrastructure.
+
 # Changelog
 
 ## 0.3.1 — 2026-11-29

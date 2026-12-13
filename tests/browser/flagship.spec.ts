@@ -32,6 +32,11 @@ test("Studio widget persists, runs in an opaque sandbox and supports local-only 
     });
   expect(canReadParent).toBe(false);
   await page.reload();
+  await expect(
+    page
+      .frameLocator('iframe[title="Widget preview"]')
+      .getByRole("heading", { level: 1 }),
+  ).toHaveText(/\d{1,2}:\d{2}/);
   if (info.project.name === "desktop") {
     await page
       .getByRole("button", { name: "Close PixelStudio", exact: true })
@@ -41,6 +46,9 @@ test("Studio widget persists, runs in an opaque sandbox and supports local-only 
     });
     await expect(widget).toBeVisible();
     const before = await widget.boundingBox();
+    const beforeLeft = await widget.evaluate((el) =>
+      parseFloat((el as HTMLElement).style.left),
+    );
     const header = widget.locator("header");
     const box = await header.boundingBox();
     await page.mouse.move(box!.x + 50, box!.y + 15);
@@ -53,8 +61,14 @@ test("Studio widget persists, runs in an opaque sandbox and supports local-only 
     await page.reload();
     await expect(widget).toBeVisible();
     await expect
-      .poll(async () => Math.round((await widget.boundingBox())!.x))
-      .toBe(Math.round(before!.x + 80));
+      .poll(async () =>
+        Math.round(
+          await widget.evaluate((el) =>
+            parseFloat((el as HTMLElement).style.left),
+          ),
+        ),
+      )
+      .toBe(Math.round(beforeLeft + 80));
   }
   await page.screenshot({ path: test.info().outputPath("studio-widget.png") });
 });

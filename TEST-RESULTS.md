@@ -1,3 +1,11 @@
+# PixelOS 3.0
+
+Current verification and release limitations are in [docs/TESTING.md](docs/TESTING.md). The CI workflow gates deployment on unit, build and desktop/phone browser tests. Full feature coverage is in [docs/PIXELUI-3.md](docs/PIXELUI-3.md).
+
+---
+
+Historical records follow.
+
 # Migration verification · 7 December 2026
 
 ## Passing
