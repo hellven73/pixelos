@@ -30,6 +30,7 @@ import {
   Settings,
   RefreshCw,
   Globe,
+  ExternalLink,
 } from "lucide-react";
 import { useOS } from "../core/store";
 import { apps, appById } from "../core/registry";
@@ -222,7 +223,7 @@ export default function PhoneShell({
   return (
     <div
       data-testid="desktop"
-      className={`pixelos phone-os theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${current ? "phone-in-app" : ""} ${!s.settings.motion ? "reduce-motion" : ""} ${viewport.keyboard ? "keyboard-open" : ""} ${viewport.height < 640 ? "compact-home" : ""}`}
+      className={`pixelos phone-os theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${current ? "phone-in-app" : ""} ${current?.app === "maps" && !panel ? "phone-maps-active" : ""} ${!s.settings.motion ? "reduce-motion" : ""} ${viewport.keyboard ? "keyboard-open" : ""} ${viewport.height < 640 ? "compact-home" : ""}`}
       style={rootStyle}
     >
       <div
@@ -562,7 +563,7 @@ export default function PhoneShell({
       {s.windows.map((win) => (
         <section
           key={win.id}
-          className="phone-application"
+          className={"phone-application" + (win.app === "maps" ? " phone-maps-window" : "")}
           inert={!!panel}
           hidden={win.id !== active || panel === "recent"}
           aria-label={appById(win.app).name + " window"}
@@ -573,6 +574,7 @@ export default function PhoneShell({
               <span>Home</span>
             </button>
             <span className="phone-app-title">{appById(win.app).name}</span>
+            {win.app === "maps" && <a className="phone-maps-external" href="https://hellven73.github.io/pixelmaps/" target="_blank" rel="noopener noreferrer" aria-label="Open PixelMaps standalone" title="Open PixelMaps standalone"><ExternalLink size={18} /></a>}
             <button
               aria-label={"Close " + appById(win.app).name}
               onClick={() => {

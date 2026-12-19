@@ -18,10 +18,10 @@ export default function Ecosystem({ app }: { app: AppId }) {
   const url = urls[app]!;
   const a = appById(app);
   return (
-    <div className="ecosystem-app">
-      <div className="app-toolbar">
-        <a.icon size={17} />
-        <strong>{a.name}</strong>
+    <div className={"ecosystem-app" + (app === "maps" ? " maps-embed" : "")}>
+      <div className="app-toolbar" style={app === "maps" ? { minHeight: 34, height: 34, flexShrink: 0 } : undefined}>
+        {app !== "maps" && <><a.icon size={17} />
+        <strong>{a.name}</strong></>}
         <span className="spacer" />
         <button
           title="Reload connected application"
@@ -31,15 +31,13 @@ export default function Ecosystem({ app }: { app: AppId }) {
         </button>
         <a href={url} target="_blank" rel="noopener noreferrer">
           <ExternalLink size={15} />
-          Open externally
+          {app === "maps" ? "Open standalone" : "Open externally"}
         </a>
       </div>
-      <div className="embed-notice">
+      {app !== "maps" && <div className="embed-notice">
         <Shield size={14} />
         <span>
-          {app === "maps"
-            ? "PixelMaps · guest mapping, scenic routes and local saved places. Open externally for the best GPS and voice experience."
-            : app === "trip"
+          {app === "trip"
             ? "PixelTrip · guest trip planning. AI, routing and cloud storage depend on connected services. Open externally for PixelID sign-in."
             : app === "study"
             ? "PixelStudy · additional server-verified access password required. Open externally to complete account sign-in if embedding is restricted."
@@ -50,13 +48,13 @@ export default function Ecosystem({ app }: { app: AppId }) {
               : "Original PixelArcade library · favourites and recent games are managed by PixelArcade."}{" "}
           If embedding or sign-in is blocked, open externally.
         </span>
-      </div>
+      </div>}
       {navigator.onLine ? (
         <iframe
           ref={frame}
           key={revision}
           title={a.name + " integration"}
-          src={url}
+          src={app === "maps" ? url + "?embed=pixelos" : url}
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
           allow={app === "maps" ? "fullscreen; autoplay; geolocation" : "fullscreen; autoplay"}
           referrerPolicy="strict-origin-when-cross-origin"
