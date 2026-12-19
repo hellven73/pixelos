@@ -54,7 +54,7 @@ export default function Ecosystem({ app }: { app: AppId }) {
           ref={frame}
           key={revision}
           title={a.name + " integration"}
-          src={app === "maps" ? url + "?embed=pixelos&v=10" : url}
+          src={app === "maps" ? url + "?embed=pixelos&v=101" : url}
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
           allow={app === "maps" ? "fullscreen; autoplay; geolocation" : "fullscreen; autoplay"}
           referrerPolicy="strict-origin-when-cross-origin"
