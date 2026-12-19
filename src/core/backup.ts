@@ -160,6 +160,8 @@ export function parseBackup(input: unknown): Backup {
     "notifications",
     "widgets",
     "autoHide",
+    "ambientSounds",
+    "keyboardSounds",
   ] as const)
     if (typeof t[key] === "boolean") settings[key] = t[key];
   for (const [key, min, max] of [
@@ -168,6 +170,8 @@ export function parseBackup(input: unknown): Backup {
     ["dockSize", 36, 64],
     ["iconSize", 36, 72],
     ["volume", 0, 1],
+    ["ambientVolume", 0, 100],
+    ["keyboardVolume", 0, 100],
   ] as const)
     if (num(t[key])) settings[key] = Math.max(min, Math.min(max, t[key]));
   const icons: Backup["icons"] = {};

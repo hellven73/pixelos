@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import Shell from "./Shell";
+import { initSystemSounds } from "./core/systemSounds";
 import { InstallProvider } from "./install/InstallProvider";
 import { useOS, recoveredCorruptData } from "./core/store";
 import { ErrorBoundary } from "./core/ErrorBoundary";
@@ -9,6 +10,7 @@ import "./style.css";
 import "./pixelui.css";
 async function start() {
   await useOS.persist.rehydrate();
+  initSystemSounds();
   const s = useOS.getState();
   const launch =
     new URLSearchParams(location.search).get("app") ||

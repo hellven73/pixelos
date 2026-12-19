@@ -35,6 +35,10 @@ export const defaults: Settings = {
   dnd: false,
   notifications: true,
   volume: 0.7,
+  ambientSounds: false,
+  ambientVolume: 25,
+  keyboardSounds: false,
+  keyboardVolume: 35,
   name: "Guest",
   widgets: true,
 };

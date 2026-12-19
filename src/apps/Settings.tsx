@@ -30,11 +30,13 @@ import {
 import { useOS, defaults, download } from "../core/store";
 import { apps } from "../core/registry";
 import { parseBackup } from "../core/backup";
+import { previewKeyboard } from "../core/systemSounds";
 const sections = [
   { id: "Appearance", icon: Palette },
   { id: "Wallpapers", icon: Image },
   { id: "Dock", icon: PanelBottom },
   { id: "Accessibility", icon: Accessibility },
+  { id: "Sound", icon: Volume2 },
   { id: "Notifications", icon: Bell },
   { id: "Install app", icon: Download },
   { id: "Account", icon: UserRound },
@@ -433,6 +435,34 @@ export default function Settings({ initial }: { initial?: string }) {
               <Eye size={20} />
             </div>
           </div>
+        )}
+        {section === "Sound" && (
+          <>
+            <div className="settings-group">
+              {toggle("Ambient sound", s.settings.ambientSounds,
+                () => s.pref({ ambientSounds: !s.settings.ambientSounds }),
+                "A soft, evolving synth pad while PixelOS is visible.")}
+              {range("Ambient volume", s.settings.ambientVolume, 0, 100,
+                (v) => s.pref({ ambientVolume: v }))}
+              {toggle("Keyboard sounds", s.settings.keyboardSounds,
+                () => s.pref({ keyboardSounds: !s.settings.keyboardSounds }),
+                "Soft mechanical clicks when you type in PixelOS.")}
+              {range("Keyboard volume", s.settings.keyboardVolume, 0, 100,
+                (v) => s.pref({ keyboardVolume: v }))}
+              <div className="setting-row">
+                <div>
+                  <strong>Try the keyboard</strong>
+                  <small>Preview the sound at your selected volume.</small>
+                </div>
+                <button onClick={() => void previewKeyboard()}>Play sample</button>
+              </div>
+              <label className="setting-row">
+                <strong>Typing test</strong>
+                <input type="text" placeholder="Type something…" aria-label="Typing sound test" />
+              </label>
+            </div>
+            <p className="muted">Sounds are generated locally, pause when this tab is hidden, and do not play in external embedded sites. PixelMusic has its own volume control.</p>
+          </>
         )}
         {section === "Notifications" && (
           <div className="settings-group">

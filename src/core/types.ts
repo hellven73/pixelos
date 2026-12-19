@@ -106,6 +106,10 @@ export type Settings = {
   dnd: boolean;
   notifications: boolean;
   volume: number;
+  ambientSounds: boolean;
+  ambientVolume: number;
+  keyboardSounds: boolean;
+  keyboardVolume: number;
   name: string;
   widgets: boolean;
 };
