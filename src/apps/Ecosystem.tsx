@@ -37,7 +37,9 @@ export default function Ecosystem({ app }: { app: AppId }) {
       <div className="embed-notice">
         <Shield size={14} />
         <span>
-          {app === "trip"
+          {app === "maps"
+            ? "PixelMaps · guest mapping, scenic routes and local saved places. Open externally for the best GPS and voice experience."
+            : app === "trip"
             ? "PixelTrip · guest trip planning. AI, routing and cloud storage depend on connected services. Open externally for PixelID sign-in."
             : app === "study"
             ? "PixelStudy · additional server-verified access password required. Open externally to complete account sign-in if embedding is restricted."
@@ -56,7 +58,7 @@ export default function Ecosystem({ app }: { app: AppId }) {
           title={a.name + " integration"}
           src={url}
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
-          allow="fullscreen; autoplay"
+          allow={app === "maps" ? "fullscreen; autoplay; geolocation" : "fullscreen; autoplay"}
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : (

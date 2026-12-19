@@ -255,6 +255,18 @@ const manifests: AppManifest[] = [
     version: "1.0",
   },
   {
+    id: "maps",
+    name: "PixelMaps",
+    short: "Maps",
+    icon: Globe2,
+    color: "#9270ea",
+    category: "Travel",
+    description: "Explore real maps, scenic routes, directions and private saved places. No account required.",
+    offline: false,
+    permissions: ["Optional browser location for navigation"],
+    version: "8.0",
+  },
+  {
     id: "trip",
     name: "PixelTrip",
     short: "Trip",
@@ -380,6 +392,10 @@ const services: Partial<
     { url: string; authentication: string[]; notifications?: boolean }
   >
 > = {
+  maps: {
+    url: "https://hellven73.github.io/pixelmaps/",
+    authentication: ["Guest access"],
+  },
   trip: {
     url: "https://hellven73.github.io/pixeltrip/",
     authentication: ["Guest access", "Optional PixelID OAuth"],

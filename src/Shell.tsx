@@ -80,6 +80,7 @@ export default function Shell() {
     "study",
     "mail",
     "trip",
+    "maps",
     "store",
   ];
   const style = {

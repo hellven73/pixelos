@@ -21,6 +21,7 @@ export type AppId =
   | "study"
   | "ai"
   | "trip"
+  | "maps"
   | "mail"
   | "store"
   | "welcome";

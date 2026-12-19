@@ -199,6 +199,7 @@ export const useOS = create<State>()(
         "console",
         "weather",
         "trip",
+        "maps",
         "pixelid",
         "welcome",
         "files",
@@ -464,6 +465,7 @@ export const useOS = create<State>()(
               "arcade",
               "ai",
               "pixelid",
+              "maps",
               ...((p.experienceVersion || 0) < 3
                 ? ([
                     "trip",
