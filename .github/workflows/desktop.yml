@@ -41,7 +41,8 @@ jobs:
         with:
           node-version: '24'
       - run: node --test desktop/policy.test.cjs desktop/view-policy.test.cjs
-      - run: |
+      - shell: bash
+        run: |
           for file in desktop/*.cjs desktop/*.js; do node --check "$file"; done
       - run: node scripts/brand-icons.mjs --desktop
       - name: Package verified Electron distribution
