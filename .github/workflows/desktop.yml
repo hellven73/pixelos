@@ -1,4 +1,4 @@
-name: PixelOS Desktop preview
+name: PixelOS Desktop V2
 on:
   pull_request:
     paths:
@@ -27,7 +27,7 @@ jobs:
             asset: PixelOS-macOS-AppleSilicon.zip
           - platform: win32
             arch: x64
-            runner: ubuntu-latest
+            runner: windows-latest
             asset: PixelOS-Windows-x64.zip
     runs-on: ${{ matrix.runner }}
     env:
@@ -40,9 +40,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test desktop/policy.test.cjs
+      - run: node --test desktop/policy.test.cjs desktop/view-policy.test.cjs
       - run: |
           for file in desktop/*.cjs desktop/*.js; do node --check "$file"; done
+      - run: node scripts/brand-icons.mjs --desktop
       - name: Package verified Electron distribution
         shell: bash
         run: |
@@ -53,8 +54,8 @@ jobs:
           zipname="electron-v${ELECTRON_VERSION}-${PLATFORM}-${ARCH}.zip"
           curl --fail --location --retry 3 "$base/$zipname" --output "$zipname"
           curl --fail --location --retry 3 "$base/SHASUMS256.txt" --output SHASUMS256.txt
-          awk -v file="$zipname" '$2 == file || $2 == ("*" file) { print $1 "  " file; found++ } END { if (found != 1) exit 1 }' SHASUMS256.txt | shasum -a 256 -c -
-          unzip -q "$zipname" -d runtime
+          node -e 'const fs=require("fs"),c=require("crypto"),n=process.argv[1],m=fs.readFileSync("SHASUMS256.txt","utf8").split(/\r?\n/).map(l=>l.trim().split(/\s+/)).filter(l=>l[1]?.replace(/^\*/,"")===n);if(m.length!==1||c.createHash("sha256").update(fs.readFileSync(n)).digest("hex")!==m[0][0])process.exit(1)' "$zipname"
+          if [[ "$PLATFORM" == darwin ]]; then unzip -q "$zipname" -d runtime; else python -m zipfile -e "$zipname" runtime; fi
           if [[ "$PLATFORM" == darwin ]]; then
             mv runtime/Electron.app runtime/PixelOS.app
             resources="runtime/PixelOS.app/Contents/Resources"
@@ -63,6 +64,8 @@ jobs:
             rm -f "$resources/app/policy.test.cjs" "$resources/default_app.asar"
             /usr/libexec/PlistBuddy -c 'Set :CFBundleName PixelOS' runtime/PixelOS.app/Contents/Info.plist
             /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier au.com.pixelarcade.pixelos.desktop' runtime/PixelOS.app/Contents/Info.plist
+            iconutil -c icns PixelOS.iconset -o "$resources/PixelOS.icns"
+            /usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile PixelOS.icns' runtime/PixelOS.app/Contents/Info.plist || /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string PixelOS.icns' runtime/PixelOS.app/Contents/Info.plist
             codesign --force --deep --sign - runtime/PixelOS.app
             codesign --verify --deep --strict runtime/PixelOS.app
             (cd runtime && ditto -c -k --sequesterRsrc --keepParent PixelOS.app "../output/$ASSET")
@@ -71,10 +74,12 @@ jobs:
             cp -R ../desktop/. runtime/resources/app/
             rm -f runtime/resources/app/policy.test.cjs runtime/resources/default_app.asar
             mv runtime/electron.exe runtime/PixelOS.exe
-            (cd runtime && zip -q -r "../output/$ASSET" .)
+            curl --fail --location --retry 3 https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe --output rcedit.exe
+            ./rcedit.exe runtime/PixelOS.exe --set-icon PixelOS.ico --set-version-string ProductName PixelOS --set-version-string FileDescription "PixelOS Desktop"
+            (cd runtime && python -m zipfile -c "../output/$ASSET" *)
           fi
-          unzip -t "output/$ASSET" >/dev/null
-          (cd output && shasum -a 256 "$ASSET" > "$ASSET.sha256")
+          python -m zipfile -t "output/$ASSET"
+          (cd output && node -e 'const fs=require("fs"),c=require("crypto"),n=process.argv[1];fs.writeFileSync(n+".sha256",c.createHash("sha256").update(fs.readFileSync(n)).digest("hex")+"  "+n+"\n")' "$ASSET")
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}
@@ -97,4 +102,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           tag="pixelos-desktop-${GITHUB_SHA:0:12}"
-          gh release create "$tag" desktop-release/* --target "$GITHUB_SHA" --title "PixelOS Desktop Preview" --prerelease --notes "Experimental Electron desktop client. Requires internet for the PixelOS workspace. Includes separate native Pixel GX viewer. Not commercially signed or notarized; respect OS and organization installation policies. macOS Apple Silicon and Windows x64 only. No automatic updates. Download checksums are provided."
+          gh release create "$tag" desktop-release/* --target "$GITHUB_SHA" --title "PixelOS Desktop V2" --prerelease --notes "Experimental Electron desktop client. Requires internet for the PixelOS workspace. Integrated native Pixel GX tabs and original PixelOS icons. Not commercially signed or notarized; respect OS and organization installation policies. macOS Apple Silicon and Windows x64 only. No automatic updates. Download checksums are provided."

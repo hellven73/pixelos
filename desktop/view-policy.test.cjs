@@ -1,0 +1,2 @@
+const test=require("node:test"),assert=require("node:assert/strict");const{viewId,viewBounds}=require("./view-policy.cjs");
+test("only bounded valid native views",()=>{assert.deepEqual(viewBounds({x:10,y:20,width:100,height:200},800,600,2),{x:20,y:40,width:200,height:400});for(const b of [null,{x:-1,y:20,width:100,height:100},{x:750,y:0,width:100,height:100},{x:0,y:0,width:NaN,height:100},{x:0,y:0,width:1,height:100}])assert.equal(viewBounds(b,800,600),null);assert.equal(viewId("tab:1:2"),true);assert.equal(viewId("../path"),false);});

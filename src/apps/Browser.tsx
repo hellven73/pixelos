@@ -6,9 +6,10 @@ import { apps } from "../core/registry";
 import { searchWeb, type WebResult, type InstantAnswer } from "../core/gxSearch";
 import { youtubeEmbedUrl } from "../core/tube";
 import { searchTube, tubeThumbnail, type TubeVideo } from "../core/tubeFeed";
+import {NativePage,integratedGX,type NativeState} from "../core/gxNative";
 import "./gx.css";
 
-declare global { interface Window { pixelGXDesktop?: {open:(url:string)=>Promise<boolean>} } }
+
 const DESKTOP_RELEASES = "https://github.com/hellven73/pixelos/releases";
 const shortcuts = [
   {name:"PixelArcade", url:"https://hellven73.github.io/pixel-arcade/", icon:Gamepad2, text:"Play your favourite games", color:"#a78bfa"},
@@ -20,6 +21,8 @@ type Group = typeof groups[number];
 type Tab = {id:string; group:Group; stack:GXRoute[]; index:number; rev:number};
 const newTab = (group:Group):Tab => ({id:uid(),group,stack:[gxRoute("")],index:0,rev:0});
 const current = (t:Tab) => t.stack[t.index];
+const nativeKey=(t:Tab)=>`${t.id}:${t.index}:${t.rev}`;
+const isNative=(t:Tab)=>integratedGX()&&current(t).kind==="unavailable"&&current(t).url.startsWith("https://");
 type WikiItem = {title:string;pageid:number};
 type ReaderData = {title:string;extract:string};
 function useLocal<T,>(key:string, fallback:T, valid:(value:unknown)=>value is T) {
@@ -126,11 +129,11 @@ function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(
   const [secondaryInput,setSecondaryInput]=useState("");
   const [desktopError,setDesktopError]=useState(false);
   const nativeAvailable=Boolean(window.pixelGXDesktop);
-  const openNative=()=>{setDesktopError(false);window.pixelGXDesktop?.open(route.url).then(ok=>{if(!ok)setDesktopError(true);}).catch(()=>setDesktopError(true));};
+  const openNative=()=>{setDesktopError(false);window.pixelGXDesktop?.open?.(route.url).then(ok=>{if(!ok)setDesktopError(true);}).catch(()=>setDesktopError(true));};
   if(route.kind==="home")return <div className="gx-home gx-scroll">
     <div className="gx-hero"><div className="gx-hero-art" aria-hidden="true"/><div className="gx-hero-body"><p className="gx-kicker"><Radio size={14}/> GAMING WORKSPACE</p><h1>Gear up.<br/>Game on.</h1><p>Search, play and explore. All inside PixelOS.</p>
     <form className="gx-search gx-start-search" onSubmit={e=>{e.preventDefault();go(active?input:secondaryInput);}}><Search size={20}/><input aria-label={active?"New tab search":"Split tab search"} value={active?input:secondaryInput} onChange={e=>active?setInput(e.target.value):setSecondaryInput(e.target.value)} placeholder="Search Pixel GX or enter an address"/><button type="submit">Go</button></form></div></div>
-    {!nativeAvailable&&<p className="gx-muted">Want native website browsing? <a href={DESKTOP_RELEASES} target="_blank" rel="noopener noreferrer">PixelOS Desktop downloads</a></p>}{nativeAvailable&&<p className="gx-muted">Desktop preview · regular HTTPS sites open in the native Pixel GX window.</p>}
+    {!nativeAvailable&&<p className="gx-muted">Want native website browsing? <a href={DESKTOP_RELEASES} target="_blank" rel="noopener noreferrer">PixelOS Desktop downloads</a></p>}{nativeAvailable&&<p className="gx-muted">Desktop · regular HTTPS websites open in Pixel GX.</p>}
     <h2>Quick launch</h2><div className="gx-shortcuts">{shortcuts.map(s=><button key={s.name} style={{"--tile":s.color} as CSSProperties} onClick={()=>go(s.url)}><s.icon size={27}/><strong>{s.name}</strong><small>{s.text}</small></button>)}</div>
     <h2>Saved shortcuts</h2><div className="gx-shortcuts">{bookmarks.length?bookmarks.map(u=><button key={u} onClick={()=>go(u)}><Bookmark size={20}/><strong>{gxRoute(u).title}</strong><small>{u}</small></button>):<p className="gx-muted">Star an address to save it here.</p>}</div>
   </div>;
@@ -147,6 +150,8 @@ export default function Browser() {
   const [tabs,setTabs]=useState<Tab[]>(()=>[newTab("Gaming")]);
   const [selected,setSelected]=useState(()=>tabs[0].id);
   const [input,setInput]=useState("");
+  const [nativeStates,setNativeStates]=useState<Record<string,NativeState>>({});
+  useEffect(()=>window.pixelGXDesktop?.subscribe?.(state=>{setNativeStates(old=>({...old,[state.id]:state}));if(state.url.startsWith("https://")&&useOS.getState().history[0]!==state.url)useOS.setState(st=>({history:[state.url,...st.history.filter(u=>u!==state.url)].slice(0,200)}));}),[]);
   const [split,setSplit]=useState<string|null>(null);
   const [panel,setPanel]=useState<"history"|"bookmarks"|"control"|null>(null);
   const [accent,setAccent]=useLocal("pixelgx-accent","#a970ff",isColor);
@@ -154,6 +159,9 @@ export default function Browser() {
   const [motion,setMotion]=useLocal("pixelgx-motion",true,isBool);
   const tab=tabs.find(t=>t.id===selected)||tabs[0];
   const route=current(tab);
+  const native=isNative(tab)?nativeStates[nativeKey(tab)]:undefined;
+  const displayURL=native?.url||route.url;
+  useEffect(()=>{setInput(displayURL);},[displayURL,tab.id]);
   const groupTabs=tabs.filter(t=>t.group===group);
   const activate=(t:Tab)=>{setSelected(t.id);setInput(current(t).url);setPanel(null);setSplit(old=>old===t.id?tab.id:old);};
   function add(g=group){const t=newTab(g);setTabs(ts=>[...ts,t]);activate(t);return t;}
@@ -173,22 +181,22 @@ export default function Browser() {
       return;
     }
     const r=gxRoute(raw);setTabs(ts=>ts.map(t=>t.id===id?{...t,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
-  function move(delta:number){const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
-  function bookmark(){if(!route.url.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(route.url)?st.bookmarks.filter(u=>u!==route.url):[...st.bookmarks,route.url]}));}
+  function move(delta:number){if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
+  function bookmark(){if(!displayURL.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(displayURL)?st.bookmarks.filter(u=>u!==displayURL):[...st.bookmarks,displayURL]}));}
   function toggleSplit(){if(split){setSplit(null);return;}const other=groupTabs.find(t=>t.id!==tab.id);if(other)setSplit(other.id);else{const t=newTab(group);setTabs(ts=>[...ts,t]);setSplit(t.id);}}
   const flip=(v:typeof panel)=>setPanel(p=>p===v?null:v);
   const visibleIds=[tab.id,...(split?[split]:[])];
   const mounted=tabs.filter(t=>!saver||visibleIds.includes(t.id));
   const shortcut=(e:FormEvent)=>{e.preventDefault();go(input);};
   return <div className={"gx-app "+(!motion||saver?"gx-quiet":"")} style={{"--gx-accent":accent} as CSSProperties}>
-    <aside className="gx-rail"><div className="gx-logo" title="Pixel GX"><Zap size={24} fill="currentColor"/></div><button title="Dashboard" aria-label="Dashboard" onClick={()=>go("")}><LayoutGrid/></button>{shortcuts.map(a=><button key={a.name} title={a.name} aria-label={"Open "+a.name+" in GX"} onClick={()=>go(a.url)}><a.icon/></button>)}<div className="gx-grow"/><button title="Bookmarks" aria-label="Bookmarks" onClick={()=>flip("bookmarks")} aria-pressed={panel==="bookmarks"}><Bookmark/></button><button title="History" aria-label="History" onClick={()=>flip("history")} aria-pressed={panel==="history"}><History/></button><button title="Pixel Control" aria-label="Pixel Control" onClick={()=>flip("control")} aria-pressed={panel==="control"}><Settings2/></button></aside>
+    <aside className="gx-rail"><div className="gx-logo" title="Pixel GX"><img src="./gx-icon.svg" alt="" width="32" height="32"/></div><button title="Dashboard" aria-label="Dashboard" onClick={()=>go("")}><LayoutGrid/></button>{shortcuts.map(a=><button key={a.name} title={a.name} aria-label={"Open "+a.name+" in GX"} onClick={()=>go(a.url)}><a.icon/></button>)}<div className="gx-grow"/><button title="Bookmarks" aria-label="Bookmarks" onClick={()=>flip("bookmarks")} aria-pressed={panel==="bookmarks"}><Bookmark/></button><button title="History" aria-label="History" onClick={()=>flip("history")} aria-pressed={panel==="history"}><History/></button><button title="Pixel Control" aria-label="Pixel Control" onClick={()=>flip("control")} aria-pressed={panel==="control"}><Settings2/></button></aside>
     <main className="gx-main"><div className="gx-workspaces"><strong>PIXEL<span>GX</span></strong><div className="gx-group-list">{groups.map(g=><button key={g} aria-pressed={g===group} onClick={()=>switchGroup(g)}>{g}</button>)}</div><span className="gx-indicator" title={saver?"Background tabs unloaded":"Background tabs kept mounted"}><Zap size={13}/>{saver?" Saver on":" Saver off"}</span></div>
-    <div className="gx-tabs">{groupTabs.map(t=><div key={t.id} className={"gx-tab "+(t.id===tab.id?"active":"")}><button onClick={()=>activate(t)} title={current(t).title}><Globe size={14}/><span>{current(t).title}</span></button><button aria-label={"Close "+current(t).title+" tab"} onClick={()=>close(t.id)}><X size={13}/></button></div>)}<button className="gx-new" aria-label="New tab" onClick={()=>add()}><Plus size={18}/></button></div>
-    <form className="gx-address" onSubmit={shortcut}><button type="button" aria-label="Back" disabled={!tab.index} onClick={()=>move(-1)}><ArrowLeft size={18}/></button><button type="button" aria-label="Forward" disabled={tab.index===tab.stack.length-1} onClick={()=>move(1)}><ArrowRight size={18}/></button><button type="button" aria-label="Refresh page" onClick={()=>setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,rev:t.rev+1}:t))}><RotateCw size={17}/></button><div className="gx-address-input"><Shield size={15}/><input aria-label="Address bar" placeholder="Search or enter address" value={input} onChange={e=>setInput(e.target.value)}/><button type="button" title="Bookmark page" aria-label="Bookmark page" aria-pressed={s.bookmarks.includes(route.url)} disabled={!route.url.startsWith("https://")} onClick={bookmark}><Bookmark size={17} fill={s.bookmarks.includes(route.url)?"currentColor":"none"}/></button></div><button type="submit" aria-label="Go"><Search size={17}/></button><button type="button" aria-label="Split screen" aria-pressed={!!split} onClick={toggleSplit}><SplitSquareHorizontal size={18}/></button></form>
+    <div className="gx-tabs">{groupTabs.map(t=><div key={t.id} className={"gx-tab "+(t.id===tab.id?"active":"")}><button onClick={()=>activate(t)} title={nativeStates[nativeKey(t)]?.title||current(t).title}><Globe size={14}/><span>{nativeStates[nativeKey(t)]?.title||current(t).title}</span></button><button aria-label={"Close "+current(t).title+" tab"} onClick={()=>close(t.id)}><X size={13}/></button></div>)}<button className="gx-new" aria-label="New tab" onClick={()=>add()}><Plus size={18}/></button></div>
+    <form className="gx-address" onSubmit={shortcut}><button type="button" aria-label="Back" disabled={!tab.index&&!native?.back} onClick={()=>move(-1)}><ArrowLeft size={18}/></button><button type="button" aria-label="Forward" disabled={tab.index===tab.stack.length-1&&!native?.forward} onClick={()=>move(1)}><ArrowRight size={18}/></button><button type="button" aria-label="Refresh page" onClick={()=>{if(isNative(tab)){void window.pixelGXDesktop?.command?.(nativeKey(tab),"reload");}else setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,rev:t.rev+1}:t));}}><RotateCw size={17}/></button><div className="gx-address-input"><Shield size={15}/><input aria-label="Address bar" placeholder="Search or enter address" value={input} onChange={e=>setInput(e.target.value)}/><button type="button" title="Bookmark page" aria-label="Bookmark page" aria-pressed={s.bookmarks.includes(displayURL)} disabled={!displayURL.startsWith("https://")} onClick={bookmark}><Bookmark size={17} fill={s.bookmarks.includes(displayURL)?"currentColor":"none"}/></button></div><button type="submit" aria-label="Go"><Search size={17}/></button><button type="button" aria-label="Split screen" aria-pressed={!!split} onClick={toggleSplit}><SplitSquareHorizontal size={18}/></button></form>
     <div className="gx-content">{panel&&<aside className="gx-panel"><div className="gx-panel-head"><h2>{panel==="control"?"Pixel Control":panel==="history"?"History":"Bookmarks"}</h2><button aria-label="Close panel" onClick={()=>setPanel(null)}><X size={19}/></button></div>
     {panel==="control"?<><h3>RGB accent</h3><div className="gx-colors">{["#a970ff","#ff477e","#2ee6d6","#67a8ff","#ffc65c"].map(c=><button key={c} title={c} aria-label={"Accent "+c} aria-pressed={accent===c} style={{background:c}} onClick={()=>setAccent(c)}/>)}<input aria-label="Custom accent" type="color" value={accent} onChange={e=>setAccent(e.target.value)}/></div><h3>Performance</h3><label><input type="checkbox" checked={saver} onChange={e=>setSaver(e.target.checked)}/> Unload background tabs</label><small>{mounted.length} mounted tab(s) · {tabs.length-mounted.length} unloaded. This does not cap system RAM or CPU.</small><label><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)}/> Animations (paused in saver)</label><h3><Volume2 size={16}/> PixelOS sounds</h3><label><input type="checkbox" checked={s.settings.keyboardSounds} onChange={e=>s.pref({keyboardSounds:e.target.checked})}/> Keyboard sounds</label><label><input type="checkbox" checked={s.settings.ambientSounds} onChange={e=>s.pref({ambientSounds:e.target.checked})}/> Ambient sounds</label></>:<>{panel==="history"&&<button className="gx-primary" onClick={()=>useOS.setState({history:[]})}>Clear history</button>}{(panel==="history"?s.history:s.bookmarks).map(u=><div className="gx-list-row" key={u}><button onClick={()=>go(u)}><strong>{gxRoute(u).title}</strong><small>{u}</small></button>{panel==="bookmarks"&&<button aria-label={"Remove "+u} onClick={()=>useOS.setState(st=>({bookmarks:st.bookmarks.filter(x=>x!==u)}))}><X size={14}/></button>}</div>)}</>}
     </aside>}
-    <div className={"gx-panes "+(split?"gx-split":"")}>{mounted.map(t=>{const shown=visibleIds.includes(t.id);return <div key={t.id} className="gx-pane" hidden={!shown}>{split&&shown&&<div className="gx-pane-label"><span>{current(t).title}</span>{t.id!==tab.id&&<button onClick={()=>activate(t)}>Focus tab</button>}</div>}<Page key={current(t).url+":"+t.rev} route={current(t)} go={u=>go(u,t.id)} input={input} setInput={setInput} active={t.id===tab.id} rev={t.rev} bookmarks={s.bookmarks}/></div>;})}</div></div>
-    <footer className="gx-status"><Shield size={12}/> {window.pixelGXDesktop?"Desktop web viewer available":"Internal browsing only"} <span/>{tabs.length} tabs · {group}</footer></main>
+    <div className={"gx-panes "+(split?"gx-split":"")}>{mounted.map(t=>{const shown=visibleIds.includes(t.id);return <div key={t.id} className="gx-pane" hidden={!shown}>{split&&shown&&<div className="gx-pane-label"><span>{current(t).title}</span>{t.id!==tab.id&&<button onClick={()=>activate(t)}>Focus tab</button>}</div>}{isNative(t)?<NativePage key={nativeKey(t)} id={nativeKey(t)} url={nativeStates[nativeKey(t)]?.url||current(t).url} state={nativeStates[nativeKey(t)]}/>:<Page key={current(t).url+":"+t.rev} route={current(t)} go={u=>go(u,t.id)} input={input} setInput={setInput} active={t.id===tab.id} rev={t.rev} bookmarks={s.bookmarks}/>}</div>;})}</div></div>
+    <footer className="gx-status"><Shield size={12}/> {integratedGX()?"Native Chromium · HTTPS":window.pixelGXDesktop?"Desktop web viewer available":"Internal browsing only"} <span/>{tabs.length} tabs · {group}</footer></main>
   </div>;
 }
