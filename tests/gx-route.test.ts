@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gxRoute, gxAppTarget, gxAppURL, gxMode, suggestedGroup } from "../src/core/gxRoute";
+import { gxRoute, gxAppTarget, gxAppURL, gxMode, gxCanOpenURL, suggestedGroup } from "../src/core/gxRoute";
 describe("Pixel GX routing", () => {
   it("opens actual PixelOS apps without accepting lookalike domains",()=>{
     expect(gxAppTarget("https://pixelarcade.com.au/")?.app).toBe("arcade");
@@ -39,5 +39,17 @@ describe("Adaptive route selection",()=>{
  it("distinguishes native apps, reader, search and desktop",()=>{
   expect(gxMode("https://youtube.com")).toBe("app");expect(gxMode("https://en.wikipedia.org/wiki/Sydney")).toBe("reader");expect(gxMode("Sydney")).toBe("search");expect(gxMode("https://example.com")).toBe("unavailable");expect(gxMode("https://example.com",true)).toBe("native");
   expect(suggestedGroup(gxRoute("https://en.wikipedia.org/wiki/Sydney"),"Gaming")).toBe("Study");expect(suggestedGroup(gxRoute("https://example.com"),"Gaming")).toBe("Everyday");
+ });
+});
+
+describe("Browsable result visibility",()=>{
+ it("includes only supported web routes and valid public desktop web links",()=>{
+  for(const url of ["https://en.wikipedia.org/wiki/Sydney","https://scratch.mit.edu/projects/123","https://youtube.com/","https://hellven73.github.io/pixelmaps/"])
+   expect(gxCanOpenURL(url)).toBe(true);
+  for(const url of ["https://example.com","https://scratch.mit.edu/projects/123/editor","https://en.wikipedia.org/wiki/Category:Cities","https://youtube.com.evil.example","https://www.openstreetmap.org/"])
+   expect(gxCanOpenURL(url)).toBe(false);
+  expect(gxCanOpenURL("https://example.com",true)).toBe(true);
+  for(const url of ["http://example.com","https://user:pass@example.com","https://example.com:444","https://127.0.0.1","https://host.local","javascript:alert(1)","search term"])
+   expect(gxCanOpenURL(url,true)).toBe(false);
  });
 });
