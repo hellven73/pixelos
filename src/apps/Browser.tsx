@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, Gamepad2, Globe, History, LayoutGrid, MapPin, Plus, Radio, RotateCw, Search, Settings2, Shield, SplitSquareHorizontal, Volume2, X, Zap, Play } from "lucide-react";
 import { useOS, uid } from "../core/store";
-import { gxRoute, gxAppTarget, gxAppURL, gxMode, gxModeLabel, suggestedGroup, type GXRoute } from "../core/gxRoute";
+import { gxRoute, gxAppTarget, gxAppURL, gxMode, gxModeLabel, gxCanOpenURL, suggestedGroup, type GXRoute } from "../core/gxRoute";
 import { apps } from "../core/registry";
 import { searchWeb, type WebResult, type InstantAnswer } from "../core/gxSearch";
 import { youtubeEmbedUrl } from "../core/tube";
@@ -43,7 +43,7 @@ function WikiSearch({query,go}:{query:string;go:(url:string)=>void}) {
       if(c.signal.aborted)return;
       const values=d.query?.search;
       if(!Array.isArray(values))throw Error();
-      setItems(values.filter((v:WikiItem)=>typeof v.title==="string"&&Number.isInteger(v.pageid)));setStatus("ready");
+      setItems(values.filter((v:WikiItem)=>v&&typeof v.title==="string"&&Number.isInteger(v.pageid)&&gxCanOpenURL("https://en.wikipedia.org/wiki/"+encodeURIComponent(v.title.replace(/ /g,"_")))));setStatus("ready");
     }).catch(()=>{if(!c.signal.aborted)setStatus("error");});
     return ()=>c.abort();
   },[query]);
@@ -89,27 +89,28 @@ function Videos({query,go}:{query:string;go:(url:string)=>void}) {
     </section>;
 }
 function WebResults({query,go}:{query:string;go:(url:string)=>void}) {
+  const desktop=integratedGX()||Boolean(window.pixelGXDesktop?.open);
   const [preview,setPreview]=useState<string|null>(null);
   const [results,setResults]=useState<WebResult[]>([]);
   const [instant,setInstant]=useState<InstantAnswer|null>(null);
   const [status,setStatus]=useState<"loading"|"ready"|"missing"|"error">("loading");
   useEffect(()=>{
     const c=new AbortController();setStatus("loading");setResults([]);setInstant(null);setPreview(null);
-    searchWeb(query,c.signal,ans=>{if(!c.signal.aborted)setInstant(ans);}).then(data=>{
+    searchWeb(query,c.signal,ans=>{if(!c.signal.aborted)setInstant(ans&&gxCanOpenURL(ans.url,desktop)?ans:null);}).then(data=>{
       if(c.signal.aborted)return;
       if(data===null){setStatus("missing");return;}
-      setResults(data);setStatus("ready");
+      setResults(data.filter(r=>gxCanOpenURL(r.url,desktop)));setStatus("ready");
     }).catch(()=>{if(!c.signal.aborted)setStatus("error");});
     return ()=>c.abort();
-  },[query]);
+  },[query,desktop]);
   return <div className="gx-web-results">
     {instant&&<article className="gx-instant"><div className="gx-instant-meta"><Zap size={14}/><span>Instant Answer · {instant.source}</span></div><h3>{instant.heading}</h3><p>{instant.text}</p><button onClick={()=>go(instant.url)}>{gxRoute(instant.url).kind==="wiki"?"Read inside Pixel GX":"Open source"}</button></article>}
     {status==="loading"&&<p role="status">Searching available sources…</p>}
     {status==="missing"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Search provider unavailable</strong><p>Apps, Videos and Knowledge are available now.</p></div></div>}
     {status==="error"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Web search is temporarily unavailable</strong><p>Try another search later.</p></div></div>}
     {status==="ready"&&<p className="gx-result-count">{results.length} results</p>}
-    {status==="ready"&&!results.length&&<p>No results from the available sources. Try a different query.</p>}
-    {results.map(r=><article className="gx-web-result" key={r.url}><button onClick={()=>go(r.url)}><div className="gx-result-source"><span className="gx-source-icon"><Globe size={15}/></span><span>{new URL(r.url).hostname}{r.source&&<em className="gx-source-badge">{r.source}</em>}<small>{r.url}</small></span></div><h2>{r.title}</h2><p>{r.description}</p><small className="gx-result-availability">{gxModeLabel[gxMode(r.url,Boolean(window.pixelGXDesktop))]}</small></button><button className="gx-preview-toggle" aria-expanded={preview===r.url} onClick={()=>setPreview(p=>p===r.url?null:r.url)}>{preview===r.url?"Close preview":"Preview result"}</button>{preview===r.url&&<div className="gx-preview"><strong>Search preview · {r.source||"Search provider"}</strong><p>{r.description||"No description supplied by this source."}</p><small>{gxModeLabel[gxMode(r.url,Boolean(window.pixelGXDesktop))]} · from search metadata, not a live webpage.</small><button className="gx-primary" onClick={()=>go(r.url)}>Open in Pixel GX</button></div>}</article>)}
+    {status==="ready"&&!results.length&&<p>No results that can open inside Pixel GX. Try a different query.</p>}
+    {results.map(r=><article className="gx-web-result" key={r.url}><button onClick={()=>go(r.url)}><div className="gx-result-source"><span className="gx-source-icon"><Globe size={15}/></span><span>{new URL(r.url).hostname}{r.source&&<em className="gx-source-badge">{r.source}</em>}<small>{r.url}</small></span></div><h2>{r.title}</h2><p>{r.description}</p><small className="gx-result-availability">{gxModeLabel[gxMode(r.url,desktop)]}</small></button><button className="gx-preview-toggle" aria-expanded={preview===r.url} onClick={()=>setPreview(p=>p===r.url?null:r.url)}>{preview===r.url?"Close preview":"Preview result"}</button>{preview===r.url&&<div className="gx-preview"><strong>Search preview · {r.source||"Search provider"}</strong><p>{r.description||"No description supplied by this source."}</p><small>{gxModeLabel[gxMode(r.url,desktop)]} · from search metadata, not a live webpage.</small><button className="gx-primary" onClick={()=>go(r.url)}>Open in Pixel GX</button></div>}</article>)}
   </div>;
 }
 function SearchPage({query,go}:{query:string;go:(url:string)=>void}) {

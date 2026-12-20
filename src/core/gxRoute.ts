@@ -113,3 +113,18 @@ export function suggestedGroup(route:GXRoute,previous:GXGroup):GXGroup{
   if(route.kind==="search")return previous;
   return "Everyday";
 }
+
+/** Search visibility is based on supported routes, not a claim of live reachability. */
+export function gxCanOpenURL(raw:string,desktop=false):boolean {
+  let url:URL;
+  try {
+    url=new URL(raw);
+    if(url.protocol!=="https:"||url.username||url.password||url.port)return false;
+  } catch {return false;}
+  const mode=gxMode(url.href,desktop);
+  if(mode==="native"){
+    // Match the desktop public HTTPS address policy for result visibility.
+    return url.href.length<=4096&&url.hostname.includes(".")&&!/^(?:\d+\.\d+\.\d+\.\d+|\[)/.test(url.hostname)&&!/\.(?:local|localhost|internal|test|invalid|onion)$/.test(url.hostname);
+  }
+  return mode!=="unavailable";
+}
