@@ -78,16 +78,16 @@ const manifests: AppManifest[] = [
   },
   {
     id: "browser",
-    name: "PixelBrowser",
-    short: "Browser",
+    name: "Pixel GX",
+    short: "GX",
     icon: Globe,
-    color: "#48c5b6",
+    color: "#a970ff",
     category: "Internet",
     description:
-      "Your corner of the web, with tabs, bookmarks and browsing history.",
+      "Gaming browser workspace with supported in-app browsing, PixelSearch, tabs and resource controls.",
     offline: false,
-    permissions: ["External websites"],
-    version: "1.0",
+    permissions: ["Supported embeds", "Wikipedia and YouTube APIs", "Local browsing history"],
+    version: "2.0",
   },
   {
     id: "code",
