@@ -19,7 +19,7 @@ test("desktop bridge mounts a native page in the GX tab and synchronises navigat
   const address=gx.getByLabel("Address bar",{exact:true});
   await address.fill("https://example.com");await address.press("Enter");
   await expect(gx.getByLabel("Native website content")).toBeVisible();
-  await expect(address).toHaveValue("https://example.com/next");
+  await expect(address).toHaveValue("https://example.com/next").catch(async error=>{console.log("NATIVE DIAGNOSTIC",await page.evaluate(()=>{const el=document.querySelector(".gx-native-surface")!,r=el.getBoundingClientRect();return {rect:r.toJSON(),front:el.closest("[data-gx-front]")?.getAttribute("data-gx-front"),allowed:el.closest("[data-gx-native]")?.getAttribute("data-gx-native"),viewport:[innerWidth,innerHeight],visibility:document.visibilityState,dock:document.querySelector(".dock-region")?.getBoundingClientRect().toJSON(),points:[.04,.5,.96].flatMap(x=>[.04,.5,.96].map(y=>document.elementFromPoint(r.x+r.width*x,r.y+r.height*y)?.outerHTML.slice(0,140))),calls:(window as unknown as {__gxCalls:unknown[]}).__gxCalls.slice(-6)};}));throw error;});
   await expect(gx.locator(".gx-tab.active")).toContainText("Native example");
   await gx.getByRole("button",{name:"Back",exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>((window as unknown as {__gxCalls:{action:string}[]}).__gxCalls).some(c=>c.action==="back"))).toBe(true);

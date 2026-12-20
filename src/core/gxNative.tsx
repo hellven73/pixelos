@@ -14,6 +14,7 @@ export function NativePage({id,url,state}:{id:string;url:string;state?:NativeSta
       if(disposed)return;
       const el=ref.current,source=el?.getBoundingClientRect();
       let rect=source?{x:source.x,y:source.y,width:source.width,height:source.height,right:source.right,bottom:source.bottom}:undefined;
+      if(rect){rect.x=Math.max(0,rect.x);rect.y=Math.max(0,rect.y);rect.right=Math.min(innerWidth,rect.right);rect.bottom=Math.min(innerHeight,rect.bottom);rect.width=rect.right-rect.x;rect.height=rect.bottom-rect.y;}
       const dock=document.querySelector(".dock-region");
       const d=dock?.getBoundingClientRect();
       if(rect&&d&&d.width>0&&d.height>0&&d.x<rect.right&&d.right>rect.x&&d.y<rect.bottom&&d.bottom>rect.y){
@@ -23,7 +24,7 @@ export function NativePage({id,url,state}:{id:string;url:string;state?:NativeSta
       }
       let bounds:Bounds|null=null;
       if(el&&rect&&document.visibilityState==="visible"&&el.closest('[data-gx-front="true"]')&&el.closest('[data-gx-native="true"]')&&rect.width>=32&&rect.height>=32&&rect.x>=0&&rect.y>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight){
-        const points=[.02,.5,.98].flatMap(x=>[.02,.5,.98].map(y=>[rect.x+rect.width*x,rect.y+rect.height*y]));
+        const r=rect;const points=[.04,.5,.96].flatMap(x=>[.04,.5,.96].map(y=>[r.x+r.width*x,r.y+r.height*y]));
         if(points.every(([x,y])=>el.contains(document.elementFromPoint(x,y))))bounds={x:rect.x,y:rect.y,width:rect.width,height:rect.height};
       }
       const key=JSON.stringify(bounds),now=performance.now();
