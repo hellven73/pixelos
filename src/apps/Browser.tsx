@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Bookmark, Gamepad2, Globe, History, LayoutGrid, 
 import { useOS, uid } from "../core/store";
 import { gxRoute, gxAppTarget, gxAppURL, type GXRoute } from "../core/gxRoute";
 import { apps } from "../core/registry";
-import { searchWeb, type WebResult } from "../core/gxSearch";
+import { searchWeb, type WebResult, type InstantAnswer } from "../core/gxSearch";
 import { youtubeEmbedUrl } from "../core/tube";
 import { searchTube, tubeThumbnail, type TubeVideo } from "../core/tubeFeed";
 import "./gx.css";
@@ -75,6 +75,7 @@ function Videos({query,go}:{query:string;go:(url:string)=>void}) {
     return ()=>c.abort();
   },[submitted,page]);
   return <section className="gx-scroll"><h2>PixelTube</h2><form className="gx-search" onSubmit={e=>{e.preventDefault();setSubmitted(text.trim().slice(0,100));setPage(null);setNext(null);}}><Search size={18}/><input aria-label="Search videos" placeholder="Search videos" value={text} onChange={e=>setText(e.target.value)}/><button type="submit">Search</button></form>
+    <p className="gx-muted">Free search covers Wikipedia, Hacker News and DuckDuckGo Instant Answers.</p>
     {status==="loading"&&<p role="status">Loading videos…</p>}{status==="error"&&<p role="status">Video service unavailable. Try a different search later.</p>}{status==="ready"&&!videos.length&&<p>No videos found.</p>}
     <div className="gx-video-grid">{videos.map(v=><button key={v.id} className="gx-video-card" onClick={()=>go("https://www.youtube.com/watch?v="+v.id)}><img src={tubeThumbnail(v.id)} loading="lazy" alt=""/><strong>{v.title}</strong><small>{v.channel}</small></button>)}</div>
     {next&&status==="ready"&&<button className="gx-primary" onClick={()=>setPage(next)}>Load more videos</button>}
@@ -82,10 +83,11 @@ function Videos({query,go}:{query:string;go:(url:string)=>void}) {
 }
 function WebResults({query,go}:{query:string;go:(url:string)=>void}) {
   const [results,setResults]=useState<WebResult[]>([]);
+  const [instant,setInstant]=useState<InstantAnswer|null>(null);
   const [status,setStatus]=useState<"loading"|"ready"|"missing"|"error">("loading");
   useEffect(()=>{
-    const c=new AbortController();setStatus("loading");setResults([]);
-    searchWeb(query,c.signal).then(data=>{
+    const c=new AbortController();setStatus("loading");setResults([]);setInstant(null);
+    searchWeb(query,c.signal,ans=>{if(!c.signal.aborted)setInstant(ans);}).then(data=>{
       if(c.signal.aborted)return;
       if(data===null){setStatus("missing");return;}
       setResults(data);setStatus("ready");
@@ -93,12 +95,13 @@ function WebResults({query,go}:{query:string;go:(url:string)=>void}) {
     return ()=>c.abort();
   },[query]);
   return <div className="gx-web-results">
-    {status==="loading"&&<p role="status">Searching the web…</p>}
-    {status==="missing"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Web search provider not connected</strong><p>Web results require an approved search API. Apps, Videos and Knowledge are available now.</p></div></div>}
+    {instant&&<article className="gx-instant"><div className="gx-instant-meta"><Zap size={14}/><span>Instant Answer · {instant.source}</span></div><h3>{instant.heading}</h3><p>{instant.text}</p><button onClick={()=>go(instant.url)}>{gxRoute(instant.url).kind==="wiki"?"Read inside Pixel GX":"Open source"}</button></article>}
+    {status==="loading"&&<p role="status">Searching available sources…</p>}
+    {status==="missing"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Search provider unavailable</strong><p>Apps, Videos and Knowledge are available now.</p></div></div>}
     {status==="error"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Web search is temporarily unavailable</strong><p>Try another search later.</p></div></div>}
-    {status==="ready"&&<p className="gx-result-count">{results.length} web results</p>}
-    {status==="ready"&&!results.length&&<p>No matching web results.</p>}
-    {results.map(r=><article className="gx-web-result" key={r.url}><button onClick={()=>go(r.url)}><div className="gx-result-source"><span className="gx-source-icon"><Globe size={15}/></span><span>{new URL(r.url).hostname}<small>{r.url}</small></span></div><h2>{r.title}</h2><p>{r.description}</p><small className="gx-result-availability">{gxAppTarget(r.url)?"Open PixelOS app":gxRoute(r.url).kind==="wiki"?"Open article":"Availability depends on supported integrations"}</small></button></article>)}
+    {status==="ready"&&<p className="gx-result-count">{results.length} results</p>}
+    {status==="ready"&&!results.length&&<p>No results from the available sources. Try a different query.</p>}
+    {results.map(r=><article className="gx-web-result" key={r.url}><button onClick={()=>go(r.url)}><div className="gx-result-source"><span className="gx-source-icon"><Globe size={15}/></span><span>{new URL(r.url).hostname}{r.source&&<em className="gx-source-badge">{r.source}</em>}<small>{r.url}</small></span></div><h2>{r.title}</h2><p>{r.description}</p><small className="gx-result-availability">{gxAppTarget(r.url)?"Open PixelOS app":gxRoute(r.url).kind==="wiki"?"Read inside Pixel GX":gxRoute(r.url).kind==="embed"?"Open supported integration":"Availability depends on supported integrations"}</small></button></article>)}
   </div>;
 }
 function SearchPage({query,go}:{query:string;go:(url:string)=>void}) {
