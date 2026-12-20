@@ -1,9 +1,7 @@
-# PixelSearch web results
+# PixelSearch results
 
-The browser reads public/pixelsearch-config.json. It is intentionally blank until a real provider endpoint is approved and deployed. No key is ever shipped to GitHub Pages.
+With the default empty endpoint in public/pixelsearch-config.json, Pixel GX searches Wikipedia, Hacker News's Algolia index and DuckDuckGo Instant Answers directly in the browser. The results cover these sources, not the whole web. No API key is required for this mode. Availability depends on the public APIs and the browser's network access.
 
-The optional workers/pixelsearch-api.mjs adapter uses Brave's official web search API with strict SafeSearch, a fixed upstream, a 600-request monthly global cap backed by a Durable Object, and CORS limited to the PixelOS origin. It does not retrieve arbitrary web pages, proxy content, or override embedding rules.
+Results identify their source. PixelOS apps and supported integrations open inside PixelOS. Unsupported addresses show the existing unavailable screen. No external browser mode or search relay is used for free search.
 
-An account owner must approve provider terms and any billing before configuring this service. Do not enable payment automatically. The provider's free credits and plan terms may change. Verify the requested plan and enforce billing controls before deployment. Configure the secret BRAVE_SEARCH_API_KEY and the SEARCH_QUOTA Durable Object if approved. Set the configuration endpoint to the deployed HTTPS /search endpoint. The config contains an endpoint only, never a secret.
-
-Web search results route through the same PixelOS app allowlist and unsupported-page handling as direct addresses. PixelSearch is not a standalone browser engine.
+The existing optional provider adapter remains unchanged. If an approved HTTPS endpoint is configured, PixelSearch uses that endpoint for result searches. Keep credentials on the server and never commit them to GitHub Pages.
