@@ -8,6 +8,8 @@ import { youtubeEmbedUrl } from "../core/tube";
 import { searchTube, tubeThumbnail, type TubeVideo } from "../core/tubeFeed";
 import "./gx.css";
 
+declare global { interface Window { pixelGXDesktop?: {open:(url:string)=>Promise<boolean>} } }
+const DESKTOP_RELEASES = "https://github.com/hellven73/pixelos/releases";
 const shortcuts = [
   {name:"PixelArcade", url:"https://hellven73.github.io/pixel-arcade/", icon:Gamepad2, text:"Play your favourite games", color:"#a78bfa"},
   {name:"PixelTube", url:"https://www.youtube.com/", icon:Play, text:"Discover videos", color:"#ff527c"},
@@ -122,15 +124,20 @@ function SearchPage({query,go}:{query:string;go:(url:string)=>void}) {
 function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(url:string)=>void;input:string;setInput:(s:string)=>void;active:boolean;rev:number;bookmarks:string[]}) {
   const [failed,setFailed]=useState(false);
   const [secondaryInput,setSecondaryInput]=useState("");
+  const [desktopError,setDesktopError]=useState(false);
+  const nativeAvailable=Boolean(window.pixelGXDesktop);
+  const openNative=()=>{setDesktopError(false);window.pixelGXDesktop?.open(route.url).then(ok=>{if(!ok)setDesktopError(true);}).catch(()=>setDesktopError(true));};
   if(route.kind==="home")return <div className="gx-home gx-scroll">
     <div className="gx-hero"><div className="gx-hero-art" aria-hidden="true"/><div className="gx-hero-body"><p className="gx-kicker"><Radio size={14}/> GAMING WORKSPACE</p><h1>Gear up.<br/>Game on.</h1><p>Search, play and explore. All inside PixelOS.</p>
     <form className="gx-search gx-start-search" onSubmit={e=>{e.preventDefault();go(active?input:secondaryInput);}}><Search size={20}/><input aria-label={active?"New tab search":"Split tab search"} value={active?input:secondaryInput} onChange={e=>active?setInput(e.target.value):setSecondaryInput(e.target.value)} placeholder="Search Pixel GX or enter an address"/><button type="submit">Go</button></form></div></div>
+    {!nativeAvailable&&<p className="gx-muted">Want native website browsing? <a href={DESKTOP_RELEASES} target="_blank" rel="noopener noreferrer">PixelOS Desktop downloads</a></p>}{nativeAvailable&&<p className="gx-muted">Desktop preview · regular HTTPS sites open in the native Pixel GX window.</p>}
     <h2>Quick launch</h2><div className="gx-shortcuts">{shortcuts.map(s=><button key={s.name} style={{"--tile":s.color} as CSSProperties} onClick={()=>go(s.url)}><s.icon size={27}/><strong>{s.name}</strong><small>{s.text}</small></button>)}</div>
     <h2>Saved shortcuts</h2><div className="gx-shortcuts">{bookmarks.length?bookmarks.map(u=><button key={u} onClick={()=>go(u)}><Bookmark size={20}/><strong>{gxRoute(u).title}</strong><small>{u}</small></button>):<p className="gx-muted">Star an address to save it here.</p>}</div>
   </div>;
   if(route.kind==="search")return <SearchPage key={route.url+rev} query={route.value||""} go={go}/>;
   if(route.kind==="wiki")return <WikiReader key={route.url+rev} title={route.value||""}/>;
   if(route.kind==="tube")return <Videos key={route.url+rev} query={route.value||""} go={go}/>;
+  if(route.kind==="unavailable"&&nativeAvailable&&route.url.startsWith("https://")&&!failed)return <section className="gx-empty"><Globe size={43}/><h2>Open in native Pixel GX</h2><p>Use the desktop Chromium viewer for this website. Normal device, network and website restrictions apply.</p><small>{route.url}</small><button className="gx-primary" onClick={openNative}>Open website</button>{desktopError&&<p role="status">This address could not be opened by the desktop viewer.</p>}<button onClick={()=>go("")}>Return to dashboard</button></section>;
   if(route.kind==="unavailable"||failed)return <section className="gx-empty"><Shield size={43}/><h2>Unavailable inside Pixel GX</h2><p>This address is not supported for internal browsing, or the site did not load. Pixel GX respects website and device restrictions.</p><small>{route.url}</small><button className="gx-primary" onClick={()=>go("")}>Return to dashboard</button></section>;
   return <div className="gx-embed"><div className="gx-embed-bar"><Shield size={14}/><span>{route.kind==="video"?"Official YouTube player":"Supported Pixel app"}</span><button onClick={()=>setFailed(true)}>Not loading?</button></div><iframe key={rev} title={route.kind==="video"?"YouTube video player":"Embedded website"} src={route.kind==="video"?youtubeEmbedUrl(route.value!):route.url} sandbox={route.kind==="video"?"allow-scripts allow-same-origin allow-presentation":"allow-scripts allow-same-origin allow-forms"} allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>;
 }
@@ -182,6 +189,6 @@ export default function Browser() {
     {panel==="control"?<><h3>RGB accent</h3><div className="gx-colors">{["#a970ff","#ff477e","#2ee6d6","#67a8ff","#ffc65c"].map(c=><button key={c} title={c} aria-label={"Accent "+c} aria-pressed={accent===c} style={{background:c}} onClick={()=>setAccent(c)}/>)}<input aria-label="Custom accent" type="color" value={accent} onChange={e=>setAccent(e.target.value)}/></div><h3>Performance</h3><label><input type="checkbox" checked={saver} onChange={e=>setSaver(e.target.checked)}/> Unload background tabs</label><small>{mounted.length} mounted tab(s) · {tabs.length-mounted.length} unloaded. This does not cap system RAM or CPU.</small><label><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)}/> Animations (paused in saver)</label><h3><Volume2 size={16}/> PixelOS sounds</h3><label><input type="checkbox" checked={s.settings.keyboardSounds} onChange={e=>s.pref({keyboardSounds:e.target.checked})}/> Keyboard sounds</label><label><input type="checkbox" checked={s.settings.ambientSounds} onChange={e=>s.pref({ambientSounds:e.target.checked})}/> Ambient sounds</label></>:<>{panel==="history"&&<button className="gx-primary" onClick={()=>useOS.setState({history:[]})}>Clear history</button>}{(panel==="history"?s.history:s.bookmarks).map(u=><div className="gx-list-row" key={u}><button onClick={()=>go(u)}><strong>{gxRoute(u).title}</strong><small>{u}</small></button>{panel==="bookmarks"&&<button aria-label={"Remove "+u} onClick={()=>useOS.setState(st=>({bookmarks:st.bookmarks.filter(x=>x!==u)}))}><X size={14}/></button>}</div>)}</>}
     </aside>}
     <div className={"gx-panes "+(split?"gx-split":"")}>{mounted.map(t=>{const shown=visibleIds.includes(t.id);return <div key={t.id} className="gx-pane" hidden={!shown}>{split&&shown&&<div className="gx-pane-label"><span>{current(t).title}</span>{t.id!==tab.id&&<button onClick={()=>activate(t)}>Focus tab</button>}</div>}<Page key={current(t).url+":"+t.rev} route={current(t)} go={u=>go(u,t.id)} input={input} setInput={setInput} active={t.id===tab.id} rev={t.rev} bookmarks={s.bookmarks}/></div>;})}</div></div>
-    <footer className="gx-status"><Shield size={12}/> Internal browsing only <span/>{tabs.length} tabs · {group}</footer></main>
+    <footer className="gx-status"><Shield size={12}/> {window.pixelGXDesktop?"Desktop web viewer available":"Internal browsing only"} <span/>{tabs.length} tabs · {group}</footer></main>
   </div>;
 }

@@ -1,0 +1,100 @@
+name: PixelOS Desktop preview
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pixelos-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin
+            arch: arm64
+            runner: macos-latest
+            asset: PixelOS-macOS-AppleSilicon.zip
+          - platform: win32
+            arch: x64
+            runner: ubuntu-latest
+            asset: PixelOS-Windows-x64.zip
+    runs-on: ${{ matrix.runner }}
+    env:
+      ELECTRON_VERSION: 45.8.2
+      PLATFORM: ${{ matrix.platform }}
+      ARCH: ${{ matrix.arch }}
+      ASSET: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test desktop/policy.test.cjs
+      - run: |
+          for file in desktop/*.cjs desktop/*.js; do node --check "$file"; done
+      - name: Package verified Electron distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p desktop-build/runtime desktop-build/output
+          cd desktop-build
+          base="https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}"
+          zipname="electron-v${ELECTRON_VERSION}-${PLATFORM}-${ARCH}.zip"
+          curl --fail --location --retry 3 "$base/$zipname" --output "$zipname"
+          curl --fail --location --retry 3 "$base/SHASUMS256.txt" --output SHASUMS256.txt
+          grep -F "  $zipname" SHASUMS256.txt | shasum -a 256 -c -
+          unzip -q "$zipname" -d runtime
+          if [[ "$PLATFORM" == darwin ]]; then
+            mv runtime/Electron.app runtime/PixelOS.app
+            resources="runtime/PixelOS.app/Contents/Resources"
+            mkdir -p "$resources/app"
+            cp -R ../desktop/. "$resources/app/"
+            rm -f "$resources/app/policy.test.cjs" "$resources/default_app.asar"
+            /usr/libexec/PlistBuddy -c 'Set :CFBundleName PixelOS' runtime/PixelOS.app/Contents/Info.plist
+            /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier au.com.pixelarcade.pixelos.desktop' runtime/PixelOS.app/Contents/Info.plist
+            codesign --force --deep --sign - runtime/PixelOS.app
+            codesign --verify --deep --strict runtime/PixelOS.app
+            (cd runtime && ditto -c -k --sequesterRsrc --keepParent PixelOS.app "../output/$ASSET")
+          else
+            mkdir -p runtime/resources/app
+            cp -R ../desktop/. runtime/resources/app/
+            rm -f runtime/resources/app/policy.test.cjs runtime/resources/default_app.asar
+            mv runtime/electron.exe runtime/PixelOS.exe
+            (cd runtime && zip -q -r "../output/$ASSET" .)
+          fi
+          unzip -t "output/$ASSET" >/dev/null
+          (cd output && shasum -a 256 "$ASSET" > "$ASSET.sha256")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: desktop-build/output/*
+          retention-days: 14
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: desktop-release
+          merge-multiple: true
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="pixelos-desktop-${GITHUB_SHA:0:12}"
+          gh release create "$tag" desktop-release/* --target "$GITHUB_SHA" --title "PixelOS Desktop Preview" --prerelease --notes "Experimental Electron desktop client. Requires internet for the PixelOS workspace. Includes separate native Pixel GX viewer. Not commercially signed or notarized; respect OS and organization installation policies. macOS Apple Silicon and Windows x64 only. No automatic updates. Download checksums are provided."
