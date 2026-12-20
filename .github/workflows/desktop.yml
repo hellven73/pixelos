@@ -53,7 +53,7 @@ jobs:
           zipname="electron-v${ELECTRON_VERSION}-${PLATFORM}-${ARCH}.zip"
           curl --fail --location --retry 3 "$base/$zipname" --output "$zipname"
           curl --fail --location --retry 3 "$base/SHASUMS256.txt" --output SHASUMS256.txt
-          grep -F "  $zipname" SHASUMS256.txt | shasum -a 256 -c -
+          awk -v file="$zipname" '$2 == file || $2 == ("*" file) { print $1 "  " file; found++ } END { if (found != 1) exit 1 }' SHASUMS256.txt | shasum -a 256 -c -
           unzip -q "$zipname" -d runtime
           if [[ "$PLATFORM" == darwin ]]; then
             mv runtime/Electron.app runtime/PixelOS.app
