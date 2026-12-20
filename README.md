@@ -6,7 +6,7 @@ A local-first browser operating system with a dedicated phone interface, a glass
 
 Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. GitHub Pages deploys the production `dist/` directory through `.github/workflows/pages.yml` (the repository's existing workflow). Build output supports relative project paths and offline precaching.
 
-## New in 3.0
+## PixelTube and app icons\n\n- PixelTube is a native desktop/phone app for public videos using YouTube’s official embedded player. Paste a video URL, open official YouTube search, toggle theatre mode and save a device-local watchlist. No YouTube API key, account integration, download or alternate playback backend is required. In-app video search and trending feeds are not implemented. Videos that cannot be embedded remain unavailable in the player.\n- The shared app icon palette uses distinct colours and familiar, original symbols throughout the desktop, dock, launcher, store and phone interface. Existing layouts and data are preserved.\n\n## New in 3.0
 
 - Original Orbit wallpaper, unified dark/light/OLED/glass treatments, refined app icons, animated boot assembly and window/dock motion.
 - Draggable, resizable widgets on four desktops. Clock, calendar, tasks, notes, photo, system information and custom widget types use real local data.

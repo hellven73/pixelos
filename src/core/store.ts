@@ -194,12 +194,13 @@ export const useOS = create<State>()(
       windows: [],
       settings: defaults,
       flowAdded: true,
-      experienceVersion: 3,
+      experienceVersion: 4,
       installed: [
         "studio",
         "clock",
         "websites",
         "entertainment",
+        "tube",
         "console",
         "weather",
         "trip",
@@ -229,6 +230,7 @@ export const useOS = create<State>()(
         "notes",
         "code",
         "music",
+        "tube",
         "arcade",
         "ai",
         "settings",
@@ -464,6 +466,7 @@ export const useOS = create<State>()(
           installed: [
             ...new Set<AppId>([
               ...safe.installed,
+              ...((p.experienceVersion || 0) < 4 ? (["tube"] as AppId[]) : []),
               "study",
               "mail",
               "arcade",
@@ -483,7 +486,7 @@ export const useOS = create<State>()(
                 : []),
             ]),
           ],
-          experienceVersion: 3,
+          experienceVersion: 4,
           flowAdded: true,
           bookmarks: safe.bookmarks.map(githubLaunchUrl),
           windows,
@@ -573,3 +576,4 @@ export async function importFiles(
     }
   }
 }
+

@@ -82,6 +82,7 @@ export default function Shell() {
     "trip",
     "maps",
     "store",
+    "tube",
   ];
   const style = {
     "--brightness": experience.brightness / 100,
@@ -1163,3 +1164,4 @@ export default function Shell() {
     </div>
   );
 }
+

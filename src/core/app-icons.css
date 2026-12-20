@@ -1,0 +1,37 @@
+/* Original Pixel icon palette: common visual metaphors, independent brand marks. */
+.pixelos .app-icon {
+  background: linear-gradient(155deg, var(--icon-top, #7f70d0), var(--icon-bottom, #484080));
+  color: var(--icon-ink, #fff);
+  border: 1px solid #ffffff35;
+  border-radius: 26%;
+  box-shadow: inset 0 1px 1px #ffffff38, 0 4px 9px #0003;
+}
+.pixelos .app-icon > svg { filter: drop-shadow(0 1px 1px #0002); }
+.pixelos .icon-pixelid { --icon-top:#b08aff; --icon-bottom:#6943be; }
+.pixelos .icon-files { --icon-top:#73c9ff; --icon-bottom:#2674d9; }
+.pixelos .icon-browser { --icon-top:#45d6df; --icon-bottom:#1873c9; }
+.pixelos .icon-code { --icon-top:#3697fc; --icon-bottom:#174fc8; }
+.pixelos .icon-notes { --icon-top:#fff4cc; --icon-bottom:#f4bf45; --icon-ink:#513612; }
+.pixelos .icon-terminal { --icon-top:#353c49; --icon-bottom:#11141e; --icon-ink:#85f4a9; }
+.pixelos .icon-music { --icon-top:#43d895; --icon-bottom:#138a5b; }
+.pixelos .icon-photos { --icon-top:#8266ff; --icon-bottom:#e14a8c; }
+.pixelos .icon-calendar { --icon-top:#ff715d; --icon-bottom:#d4263e; }
+.pixelos .icon-calculator { --icon-top:#575965; --icon-bottom:#272a34; --icon-ink:#ffc168; }
+.pixelos .icon-tasks { --icon-top:#70d9a9; --icon-bottom:#19846b; }
+.pixelos .icon-settings { --icon-top:#a7afc2; --icon-bottom:#5f697c; }
+.pixelos .icon-arcade { --icon-top:#8d66f7; --icon-bottom:#532eb8; }
+.pixelos .icon-console { --icon-top:#62ca4e; --icon-bottom:#20752b; }
+.pixelos .icon-study { --icon-top:#56cc96; --icon-bottom:#16875e; }
+.pixelos .icon-ai { --icon-top:#303b47; --icon-bottom:#1a2029; --icon-ink:#9cf8df; }
+.pixelos .icon-mail { --icon-top:#fafaff; --icon-bottom:#d9e3f8; --icon-ink:#d94451; }
+.pixelos .icon-maps { --icon-top:#61dba9; --icon-bottom:#1c93ad; }
+.pixelos .icon-trip { --icon-top:#61ceff; --icon-bottom:#206ce9; }
+.pixelos .icon-store { --icon-top:#5aafff; --icon-bottom:#2458db; }
+.pixelos .icon-welcome { --icon-top:#c3a1ff; --icon-bottom:#7041ce; }
+.pixelos .icon-studio { --icon-top:#f56ab9; --icon-bottom:#7945c5; }
+.pixelos .icon-clock { --icon-top:#575660; --icon-bottom:#24242c; --icon-ink:#fff; }
+.pixelos .icon-websites { --icon-top:#6dc7fc; --icon-bottom:#395dbf; }
+.pixelos .icon-entertainment { --icon-top:#593b76; --icon-bottom:#251a3d; --icon-ink:#ff96c7; }
+.pixelos .icon-weather { --icon-top:#6acbff; --icon-bottom:#316fdb; --icon-ink:#fff0a5; }
+.pixelos .icon-tube { --icon-top:#ff6269; --icon-bottom:#ce1636; }
+.pixelos .icon-tube > svg { fill: currentColor; stroke-width: 1.5; transform: translateX(2%); }

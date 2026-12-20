@@ -2,6 +2,7 @@ export type AppId =
   | "studio"
   | "clock"
   | "websites"
+  | "tube"
   | "entertainment"
   | "console"
   | "weather"
@@ -113,3 +114,4 @@ export type Settings = {
   name: string;
   widgets: boolean;
 };
+

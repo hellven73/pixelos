@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import { appById } from "./registry";
 import type { AppId } from "./types";
+import "./app-icons.css";
 export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
   const [unread,setUnread] = useState(0);
   useEffect(() => {if(id !== "mail") return;const listener=(e:Event)=>setUnread((e as CustomEvent<number>).detail);addEventListener("pixelos-mail-badge",listener);return()=>removeEventListener("pixelos-mail-badge",listener);},[id]);
@@ -18,7 +19,8 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
       }
     >
       {id === "mail" && unread > 0 && <span className="mail-unread" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}
-      <app.icon size={size * 0.51} strokeWidth={1.6} />
+      <app.icon size={size * 0.56} strokeWidth={2.15} aria-hidden="true" />
     </span>
   );
 }
+
