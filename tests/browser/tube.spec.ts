@@ -116,3 +116,22 @@ test("Queue reordering persists and recent videos can be cleared", async ({page}
   await page.getByRole("button",{name:"Clear history",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Recently opened"})).toHaveCount(0);
 });
+
+test("Time budget filters loaded regular videos by actual duration", async ({page}) => {
+  await page.route("https://pixeltube-api.wgrblx.workers.dev/search**", route => route.fulfill({contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({videos:[
+    {id:"M7lc1UVf-VE",title:"Fits your time",channel:"Test channel",channelId:"test-channel",category:"Science",published:"2026-01-01",durationSeconds:300,fullLength:true},
+    {id:"dQw4w9WgXcQ",title:"Exceeds your time",channel:"Test channel",channelId:"test-channel",category:"Science",published:"2026-01-02",durationSeconds:900,fullLength:true}
+  ],nextPageToken:null})}));
+  await page.route("https://i.ytimg.com/**", route => route.fulfill({status:404}));
+  await page.goto("/?app=tube");
+  await page.locator(".boot-screen").waitFor({state:"hidden"});
+  await page.getByRole("button",{name:"10 min or less",exact:true}).click();
+  await expect(page.locator(".tube-card").first()).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Fits your time"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Exceeds your time"})).toHaveCount(0);
+  const times=await page.locator(".tube-card .tube-duration").allTextContents();
+  expect(times.length).toBeGreaterThan(0);
+  expect(times.every(t=>t.split(":").reduce((n,x)=>n*60+Number(x),0)<=600)).toBe(true);
+  await page.getByRole("button",{name:"Any length",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Featured: PixelRaid"})).toBeVisible();
+});

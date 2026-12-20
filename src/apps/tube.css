@@ -112,3 +112,8 @@
 @media(max-width:700px){.tube-app{padding:14px 12px 24px}}
 @media(prefers-reduced-motion:reduce){.tube-app *{animation:none!important;transition:none!important}.tube-card:hover,.tube-card-open:hover .tube-thumb img,.tube-app button:active{transform:none!important}}
 @container(min-width:521px) and (max-width:760px){.tube-editorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tube-editorial-grid .tube-card-hero{grid-column:1/-1;grid-row:auto}.tube-editorial-grid .tube-card-hero .tube-card-open{display:grid;grid-template-columns:55% minmax(0,1fr);align-items:center}.tube-editorial-grid .tube-card-hero .tube-thumb{border-radius:16px 0 0 16px}}
+.tube-time-filter{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:2px 0 20px;border:1px solid var(--tube-edge);border-radius:13px;padding:9px 11px;background:var(--tube-card)}
+.tube-time-filter>span{font-size:12px;font-weight:700;color:var(--tube-muted);margin-right:5px}
+.tube-app .tube-time-filter button{background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:600}
+.tube-app .tube-time-filter button:hover{border-color:var(--tube-edge)}
+.tube-app .tube-time-filter button[aria-pressed=true]{background:color-mix(in srgb,var(--tube-accent) 15%,transparent);border-color:color-mix(in srgb,var(--tube-accent) 35%,transparent);color:var(--tube-accent)}
