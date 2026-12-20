@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Bookmark, ChevronDown, Compass, Clapperboard, ExternalLink, Flame, Play, Search, Trash2, Video, X } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronDown, Compass, Clapperboard, ExternalLink, Flame, Play, Search, Trash2, Video, X, ListPlus, ListVideo, ArrowUp, ArrowDown, History, ArrowUpRight, SkipForward, Check } from "lucide-react";
 import { youtubeEmbedUrl, youtubeVideoId, youtubeWatchUrl } from "../core/tube";
 import { filterTubeVideos, tubeCategories, tubeThumbnail, validateTubeFeed, mergeTubeVideos, searchTube, tubeDuration, type TubeCategory, type TubeFeed, type TubeVideo } from "../core/tubeFeed";
 import initialFeed from "../../public/tube-feed.json";
 import "./tube.css";
 
-type TubeView = "discover" | "shorts" | "saved" | "watch";
+type TubeView = "discover" | "shorts" | "saved" | "queue" | "watch";
 type Saved = { id: string; name: string };
 const KEY = "pixelos-tube-saved";
+const QUEUE_KEY = "pixelos-tube-queue";
+const RECENT_KEY = "pixelos-tube-recent";
 const FEATURED_CHANNEL = "UCAjipR1MDND0A7sPTH0yvvA";
-function readSaved(): Saved[] {
+function readSaved(key = KEY): Saved[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const raw: unknown = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(raw) ? raw.filter((item): item is Saved =>
       !!item && typeof item.id === "string" && youtubeVideoId(item.id) === item.id &&
       typeof item.name === "string").slice(0, 100) : [];
@@ -30,16 +32,16 @@ function Thumbnail({id, title, large = false, short = false, duration}: {id: str
     <span className="tube-sr-only">{title}</span>
   </div>;
 }
-function VideoCard({video, open, saved, toggleSave}: {video: TubeVideo; open: () => void; saved: boolean; toggleSave: () => void}) {
-  return <article className="tube-card">
+function VideoCard({video, open, saved, toggleSave, queued, toggleQueue, hero = false}: {video: TubeVideo; open: () => void; saved: boolean; toggleSave: () => void; queued: boolean; toggleQueue: () => void; hero?: boolean}) {
+  return <article className={"tube-card" + (hero ? " tube-card-hero" : "")}>
     <button type="button" className="tube-card-open" onClick={open} aria-label={"Watch " + video.title}>
-      <Thumbnail id={video.id} title={video.title} short={video.isShort === true} duration={video.durationSeconds}/>
+      <Thumbnail id={video.id} title={video.title} large={hero} short={video.isShort === true} duration={video.durationSeconds}/>
       <div className="tube-card-info">
         <div className="tube-channel-dot" aria-hidden="true">{video.channel.slice(0,1)}</div>
         <div><h3>{video.title}</h3><p>{video.channel}</p><small>{typeof video.views === "number" && Number.isFinite(video.views) && video.views >= 0 ? compact(video.views) + " views · " : ""}{dateLabel(video.published)}</small></div>
       </div>
     </button>
-    <button className={"tube-card-save" + (saved ? " is-saved" : "")} aria-label={(saved ? "Remove saved " : "Save ") + video.title} aria-pressed={saved} onClick={toggleSave}><Bookmark size={17} fill={saved ? "currentColor" : "none"}/></button>
+    <div className="tube-card-tools"><button className={"tube-card-queue" + (queued ? " is-queued" : "")} aria-label={(queued ? "Remove from queue " : "Add to queue ") + video.title} aria-pressed={queued} onClick={toggleQueue}>{queued ? <Check size={17}/> : <ListPlus size={17}/>}</button><button className={"tube-card-save" + (saved ? " is-saved" : "")} aria-label={(saved ? "Remove saved " : "Save ") + video.title} aria-pressed={saved} onClick={toggleSave}><Bookmark size={17} fill={saved ? "currentColor" : "none"}/></button></div>
   </article>;
 }
 
@@ -50,9 +52,11 @@ export default function PixelTube() {
   const [category, setCategory] = useState<TubeCategory>("All");
   const [sort, setSort] = useState<"latest"|"popular"|"relevance">("latest");
   const [view, setView] = useState<TubeView>("discover");
-  const [previousView, setPreviousView] = useState<"discover" | "shorts" | "saved">("discover");
+  const [previousView, setPreviousView] = useState<"discover" | "shorts" | "saved" | "queue">("discover");
   const [current, setCurrent] = useState<string | null>(null);
-  const [saved, setSaved] = useState<Saved[]>(readSaved);
+  const [saved, setSaved] = useState<Saved[]>(() => readSaved());
+  const [queue, setQueue] = useState<Saved[]>(() => readSaved(QUEUE_KEY));
+  const [recent, setRecent] = useState<Saved[]>(() => readSaved(RECENT_KEY));
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [theatre, setTheatre] = useState(false);
@@ -82,7 +86,10 @@ export default function PixelTube() {
     if (view !== "watch") setPreviousView(view);
     setCurrent(id);
     const existing = allVideos.find(v => v.id === id) || activeRemote.current.get(id);
-    setName(saved.find(item => item.id === id)?.name || existing?.title || "");
+    const title = saved.find(item => item.id === id)?.name || existing?.title || queue.find(item => item.id === id)?.name || recent.find(item => item.id === id)?.name || "YouTube video";
+    setName(title === "YouTube video" ? "" : title);
+    const history = [{id, name:title}, ...recent.filter(item => item.id !== id)].slice(0, 30);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(history)); setRecent(history); } catch { /* no history stored */ }
     setMessage("");
     setTheatre(false);
     selectView("watch");
@@ -136,6 +143,26 @@ export default function PixelTube() {
       setMessage("");
     } catch { setMessage("Could not save this list in your browser."); }
   }
+  function updateQueue(next: Saved[]) {
+    try {localStorage.setItem(QUEUE_KEY, JSON.stringify(next)); setQueue(next); setMessage("");}
+    catch {setMessage("Could not save the queue on this device.");}
+  }
+  function toggleQueue(id: string, title: string) {
+    if (queue.some(item=>item.id===id)) {updateQueue(queue.filter(item=>item.id!==id));return;}
+    if (queue.length >= 100) {setMessage("Your queue is full. Remove a video first.");return;}
+    updateQueue([...queue,{id,name:title.trim().slice(0,240) || "Video " + id}]);
+  }
+  function reorderQueue(index:number, delta:number) {
+    const target=index+delta;
+    if(target<0||target>=queue.length)return;
+    const next=[...queue];
+    [next[index],next[target]]=[next[target],next[index]];
+    updateQueue(next);
+  }
+  function playQueued(id: string) {openVideo(id);updateQueue(queue.filter(item=>item.id!==id));}
+  function clearRecent() {
+    try {localStorage.removeItem(RECENT_KEY);setRecent([]);} catch {setMessage("Could not clear history.");}
+  }
   function toggleSaved(id: string, title: string) {
     if (saved.some(item => item.id === id)) {
       updateSaved(saved.filter(item => item.id !== id)); return;
@@ -173,7 +200,7 @@ export default function PixelTube() {
   return (
     <section ref={app} className={"tube-app" + (theatre ? " tube-theatre" : "")}>
       <header className="tube-header">
-        <button className="tube-brand" onClick={home} aria-label="PixelTube home"><span><Play size={19} fill="currentColor" /></span><strong>Pixel<span>Tube</span></strong></button>
+        <button className="tube-brand" onClick={home} aria-label="PixelTube home"><span className="tube-symbol"><i/><i/><i/><i/><Play size={17} fill="currentColor"/></span><strong>pixel<span>tube</span><small>.</small></strong></button>
         <form className="tube-search" onSubmit={submit}>
           <Search size={18} aria-hidden="true"/>
           <input aria-label="Search videos or paste a YouTube link" placeholder="Search videos or paste a link" value={query} onChange={e => {setQuery(e.target.value); setMessage("");}} />
@@ -184,24 +211,23 @@ export default function PixelTube() {
       </header>
       <nav className="tube-nav" aria-label="Video library">
         <button onClick={home} aria-current={view==="discover"&&sort==="latest" ? "page":undefined}><Compass size={17}/> Discover</button>
-        <button onClick={()=>{setSort("popular");setCategory("All");setChannelOnly(false);setQuery("");setSubmitted("");setSort("latest");setLimit(24);selectView("discover");}} aria-current={view==="discover"&&sort==="popular" ? "page":undefined}><Flame size={17}/> Popular in feed</button>
+        <button onClick={()=>{setSort("popular");setCategory("All");setChannelOnly(false);setQuery("");setSubmitted("");setLimit(24);selectView("discover");}} aria-current={view==="discover"&&sort==="popular" ? "page":undefined}><Flame size={17}/> Popular in feed</button>
         <button onClick={openShorts} aria-current={view==="shorts" ? "page":undefined}><Clapperboard size={17}/> Shorts</button>
+        <button onClick={()=>selectView("queue")} aria-current={view==="queue" ? "page":undefined}><ListVideo size={18}/> Queue {queue.length>0 && <span className="tube-nav-count">{queue.length}</span>}</button>
         <button onClick={()=>selectView("saved")} aria-current={view==="saved" ? "page":undefined}><Bookmark size={17}/> Watchlist</button>
       </nav>
       {message && <p role="status" className="tube-message">{message}</p>}
       {(view === "discover" || view === "shorts") && <>
-        <div className="tube-category-row" role="group" aria-label="Categories">
-          {tubeCategories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);setLimit(24);}}>{c}</button>)}
-        </div>
         <div className="tube-feed-heading">
           <div><h1>{submitted ? 'Results for “'+submitted+'”' : shorts ? "Shorts" : category!=="All" ? category : sort==="popular" ? "Popular in this feed" : "Discover"}</h1>
           <p>{results.length} {shorts ? "Shorts" : submitted ? "videos" : "regular videos"} · {remoteSearch && remoteCurrent?.status==="ready" ? "YouTube search" : remoteSearch && remoteCurrent?.status==="loading" ? "Searching YouTube…" : feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
           <label className="tube-sort"><span className="tube-sr-only">Sort videos</span><select value={sort} onChange={e=>setSort(e.target.value==="popular"?"popular":e.target.value==="relevance"?"relevance":"latest")}>{submitted && <option value="relevance">Best match</option>}<option value="latest">Latest uploads</option><option value="popular">Most viewed</option></select><ChevronDown size={14}/></label>
         </div>
-        {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setChannelOnly(true);setQuery("PixelRaid");setSubmitted("PixelRaid");setSort("latest");setCategory("All");setLimit(24);}}>View channel videos</button></div><div className="tube-grid">{featured.map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div></section>}
+        <div className="tube-category-row" role="group" aria-label="Categories">{tubeCategories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);setLimit(24);}}>{c}</button>)}</div>
+        {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setChannelOnly(true);setQuery("PixelRaid");setSubmitted("PixelRaid");setSort("latest");setCategory("All");setLimit(24);}}>View channel videos <ArrowUpRight size={15}/></button></div><div className="tube-grid tube-editorial-grid">{featured.map((video,i)=><VideoCard hero={i===0} key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)} queued={queue.some(v=>v.id===video.id)} toggleQueue={()=>toggleQueue(video.id,video.title)}/>)}</div></section>}
         {featured.length>0 && regular.length>0 && <h2 className="tube-latest-heading">Latest from all channels</h2>}
         {remoteSearch && remoteCurrent?.status === "error" && <p role="status" className="tube-message">Live YouTube search is temporarily unavailable. Showing available results.</p>}
-        {remoteSearch && remoteCurrent?.status === "loading" && !results.length ? <p role="status" className="tube-message">Searching YouTube…</p> : results.length > 0 ? <div className={"tube-grid" + (shorts ? " tube-shorts-grid" : "")}>{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
+        {remoteSearch && remoteCurrent?.status === "loading" && !results.length ? <p role="status" className="tube-message">Searching YouTube…</p> : results.length > 0 ? <div className={"tube-grid" + (shorts ? " tube-shorts-grid" : "")}>{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)} queued={queue.some(v=>v.id===video.id)} toggleQueue={()=>toggleQueue(video.id,video.title)}/>)}</div>
           : <div className="tube-empty"><Search size={32}/><h2>No videos found</h2><p>Try a different search, or paste a public YouTube video link.</p><button onClick={home}>Clear filters</button></div>}
         {(regular.length > limit || canFetchMore || canRetry) && <button ref={more} className="tube-more" onClick={loadNext}>{regular.length>limit ? "Show more "+(shorts?"Shorts":"videos") : canRetry ? "Retry YouTube search" : "Load more from YouTube"} <ChevronDown size={16}/></button>}
         {remoteCurrent?.status==="loading" && results.length>0 && <p role="status" className="tube-end">Loading more videos…</p>}
@@ -210,23 +236,32 @@ export default function PixelTube() {
       </>}
       {view==="watch" && current && <main className="tube-watch">
         <div className="tube-main">
-          <button className="tube-back" onClick={()=>selectView(previousView)}><ArrowLeft size={16}/> Back to {previousView === "shorts" ? "Shorts" : previousView === "saved" ? "watchlist" : "videos"}</button>
+          <button className="tube-back" onClick={()=>selectView(previousView)}><ArrowLeft size={16}/> Back to {previousView === "shorts" ? "Shorts" : previousView === "saved" ? "watchlist" : previousView === "queue" ? "queue" : "videos"}</button>
           <div className={"tube-player" + (active?.isShort ? " tube-player-short" : "")}><iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
-          <h1 className="tube-watch-title">{active?.title || saved.find(v=>v.id===current)?.name || "YouTube video"}</h1>
+          <h1 className="tube-watch-title">{active?.title || saved.find(v=>v.id===current)?.name || recent.find(v=>v.id===current)?.name || "YouTube video"}</h1>
           {active && <p className="tube-watch-meta">{active.channel} · {dateLabel(active.published)}</p>}
           <div className="tube-actions">
             <a href={youtubeWatchUrl(current)} target="_blank" rel="noopener"><ExternalLink size={15}/> Open on YouTube</a>
             <button aria-pressed={theatre} onClick={()=>setTheatre(!theatre)}>{theatre?"Exit theatre":"Theatre mode"}</button>
+            <button aria-pressed={queue.some(v=>v.id===current)} onClick={()=>toggleQueue(current,name)}><ListPlus size={16}/> {queue.some(v=>v.id===current)?"Remove from queue":"Add to queue"}</button>
           </div>
           <div className="tube-save"><input value={name} onChange={e=>setName(e.target.value)} aria-label="Saved video title" placeholder="Optional title for your watchlist" maxLength={240}/><button disabled={isSaved} onClick={()=>toggleSaved(current,name)}><Bookmark size={16}/> {isSaved?"Saved":"Save video"}</button></div>
           <p className="tube-note">YouTube hosts the player and determines playback availability.</p>
         </div>
-        {!theatre && <aside className="tube-related"><h2>More to watch</h2>{related.map(v=><button className="tube-related-item" key={v.id} aria-label={"Watch " + v.title} onClick={()=>openVideo(v.id)}><Thumbnail id={v.id} title={v.title}/><div><strong>{v.title}</strong><small>{v.channel}</small></div></button>)}</aside>}
+        {!theatre && <aside className="tube-related">
+          {queue.filter(v=>v.id!==current).length>0 && <div className="tube-up-next"><h2><ListVideo size={16}/> Your queue</h2><p>{queue.filter(v=>v.id!==current).length} videos ready</p><button className="tube-next" onClick={()=>{const next=queue.find(v=>v.id!==current);if(next)playQueued(next.id);}}><SkipForward size={17}/> Play next</button></div>}
+          <h2>More to watch</h2>{related.map(v=><button className="tube-related-item" key={v.id} aria-label={"Watch " + v.title} onClick={()=>openVideo(v.id)}><Thumbnail id={v.id} title={v.title}/><div><strong>{v.title}</strong><small>{v.channel}</small></div></button>)}</aside>}
+      </main>}
+      {view==="queue" && <main className="tube-queue-page">
+        <div className="tube-feed-heading"><div><h1>Your queue</h1><p>{queue.length} videos · Your own viewing lineup</p></div>{queue.length>0 && <button className="tube-primary" onClick={()=>playQueued(queue[0].id)}><Play size={16}/> Play next</button>}</div>
+        {queue.length===0 ? <div className="tube-empty"><ListVideo size={34}/><h2>Make a lineup</h2><p>Add videos to your queue and arrange them in the order you want to watch.</p><button onClick={home}>Discover videos</button></div> :
+          <div className="tube-queue-list">{queue.map((item,i)=><article className="tube-queue-row" key={item.id}><span className="tube-queue-order">{String(i+1).padStart(2,"0")}</span><button className="tube-queue-video" onClick={()=>playQueued(item.id)} aria-label={"Play queued "+item.name}><Thumbnail id={item.id} title={item.name}/><div><h3>{item.name}</h3><p>{allVideos.find(v=>v.id===item.id)?.channel || "YouTube video"}</p></div></button><div className="tube-queue-controls"><button aria-label={"Move up "+item.name} disabled={i===0} onClick={()=>reorderQueue(i,-1)}><ArrowUp size={16}/></button><button aria-label={"Move down "+item.name} disabled={i===queue.length-1} onClick={()=>reorderQueue(i,1)}><ArrowDown size={16}/></button><button aria-label={"Remove from queue "+item.name} onClick={()=>updateQueue(queue.filter(v=>v.id!==item.id))}><Trash2 size={16}/></button></div></article>)}</div>}
       </main>}
       {view==="saved" && <main className="tube-saved-page">
         <div className="tube-feed-heading"><div><h1>Watchlist</h1><p>{saved.length} saved videos · Stored on this device</p></div></div>
         {saved.length === 0 ? <div className="tube-empty"><Bookmark size={32}/><h2>Nothing saved yet</h2><p>Save a video to watch later.</p><button onClick={home}>Discover videos</button></div> :
           <div className="tube-grid">{saved.map(item=><article key={item.id} className="tube-card"><button className="tube-card-open" onClick={()=>openVideo(item.id)} aria-label={item.name+" YouTube video"}><Thumbnail id={item.id} title={item.name}/><div className="tube-card-info"><div><h3>{item.name}</h3><p>{feed.videos.find(v=>v.id===item.id)?.channel || "YouTube video"}</p></div></div></button><button className="tube-card-save" aria-label={"Remove "+item.name} onClick={()=>toggleSaved(item.id,item.name)}><Trash2 size={17}/></button></article>)}</div>}
+        {recent.length>0 && <section className="tube-recent"><div className="tube-featured-header"><h2><History size={18}/> Recently opened</h2><button onClick={clearRecent}>Clear history</button></div><div className="tube-recent-list">{recent.map(item=><button className="tube-recent-item" key={item.id} onClick={()=>openVideo(item.id)} aria-label={"Reopen "+item.name}><Thumbnail id={item.id} title={item.name}/><strong>{item.name}</strong></button>)}</div><p className="tube-note">Only stored on this device. History does not track playback progress.</p></section>}
       </main>}
     </section>
   );

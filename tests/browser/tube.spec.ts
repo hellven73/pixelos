@@ -85,3 +85,34 @@ test("YouTube public API search loads additional verified pages", async ({page})
   await page.getByRole("button",{name:"Watch Space science second result"}).click();
   await expect(page.getByTitle("YouTube video player")).toBeVisible();
 });
+
+test("Queue reordering persists and recent videos can be cleared", async ({page}) => {
+  await page.route("https://www.youtube.com/embed/**", route => route.fulfill({contentType:"text/html",body:"<p>Mock player</p>"}));
+  await page.route("https://i.ytimg.com/**", route => route.fulfill({status:404}));
+  await page.goto("/?app=tube");
+  await page.locator(".boot-screen").waitFor({state:"hidden"});
+  const cards=page.locator(".tube-card");
+  await expect(cards.first()).toBeVisible();
+  const first=(await cards.nth(0).locator("h3").textContent())!;
+  const second=(await cards.nth(1).locator("h3").textContent())!;
+  await cards.nth(0).getByRole("button",{name:"Add to queue "+first,exact:true}).click();
+  await cards.nth(1).getByRole("button",{name:"Add to queue "+second,exact:true}).click();
+  await page.locator(".tube-nav").getByRole("button",{name:/^Queue/}).click();
+  const rows=page.locator(".tube-queue-row");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText(first);
+  await page.getByRole("button",{name:"Move up "+second,exact:true}).click();
+  await expect(rows.first()).toContainText(second);
+  await page.reload();
+  await page.locator(".boot-screen").waitFor({state:"hidden"});
+  await page.locator(".tube-nav").getByRole("button",{name:/^Queue/}).click();
+  await expect(rows.first()).toContainText(second);
+  await page.getByRole("button",{name:"Play next",exact:true}).click();
+  await expect(page.getByTitle("YouTube video player")).toBeVisible();
+  await expect(page.locator(".tube-watch-title")).toHaveText(second);
+  await page.getByRole("button",{name:"Open watchlist"}).click();
+  await expect(page.getByRole("heading",{name:"Recently opened"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Reopen "+second,exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Clear history",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Recently opened"})).toHaveCount(0);
+});
