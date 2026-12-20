@@ -1,0 +1,24 @@
+import {test,expect} from "@playwright/test";
+test("Pixel GX keeps unavailable pages and search inside PixelOS", async ({page,context})=>{
+  await page.goto("/?app=browser");
+  await page.locator(".boot-screen").waitFor({state:"hidden"});
+  const app=page.locator(".gx-app:visible");
+  const input=app.getByLabel("Address bar",{exact:true});
+  const before=context.pages().length;
+  await input.fill("https://instagram.com");
+  await input.press("Enter");
+  await expect(app.getByText("Unavailable inside Pixel GX")).toBeVisible();
+  expect(context.pages().length).toBe(before);
+  await app.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(app.getByText("Quick launch")).toBeVisible();
+  await app.getByRole("button",{name:"New tab",exact:true}).click();
+  await app.getByRole("button",{name:"Split screen",exact:true}).click();
+  await expect(app.locator(".gx-pane:visible")).toHaveCount(2);
+  await app.getByRole("button",{name:"Pixel Control",exact:true}).click();
+  await expect(app.getByText("Unload background tabs")).toBeVisible();
+  await app.getByRole("button",{name:"Accent #2ee6d6",exact:true}).click();
+  await expect(app).toHaveAttribute("style",/2ee6d6/);
+  await app.getByRole("button",{name:"Close panel",exact:true}).click();
+  await app.getByRole("button",{name:"Study",exact:true}).click();
+  await expect(app.getByText("Quick launch")).toBeVisible();
+});

@@ -41,7 +41,7 @@ test("phone home, notes, app switcher and control centre work", async ({
 });
 test("GitHub launch target replaces the old domain", async ({ page }) => {
   await page
-    .getByRole("button", { name: "Open PixelBrowser", exact: true })
+    .getByRole("button", { name: "Open Pixel GX", exact: true })
     .click();
   await page
     .getByLabel("New tab search", { exact: true })

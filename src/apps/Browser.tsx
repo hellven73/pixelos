@@ -1,345 +1,140 @@
-import { useState } from "react";
-import {
-  Globe,
-  Plus,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  RotateCw,
-  Star,
-  ExternalLink,
-  Search,
-  History,
-  Shield,
-} from "lucide-react";
-import {
-  browserTarget,
-  githubLaunchUrl,
-  requiresExternalBrowser,
-} from "../core/links";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, Bookmark, Gamepad2, Globe, History, LayoutGrid, MapPin, Plus, Radio, RotateCw, Search, Settings2, Shield, SplitSquareHorizontal, Volume2, X, Zap, Play } from "lucide-react";
 import { useOS, uid } from "../core/store";
+import { gxRoute, type GXRoute } from "../core/gxRoute";
+import { youtubeEmbedUrl } from "../core/tube";
+import { searchTube, tubeThumbnail, type TubeVideo } from "../core/tubeFeed";
+import "./gx.css";
+
+const shortcuts = [
+  {name:"PixelArcade", url:"https://hellven73.github.io/pixel-arcade/", icon:Gamepad2, text:"Play your favourite games", color:"#a78bfa"},
+  {name:"PixelTube", url:"https://www.youtube.com/", icon:Play, text:"Discover videos", color:"#ff527c"},
+  {name:"PixelMaps", url:"https://hellven73.github.io/pixelmaps/", icon:MapPin, text:"Explore the world", color:"#36d9ab"},
+];
+const groups = ["Gaming","Everyday","Study"] as const;
+type Group = typeof groups[number];
+type Tab = {id:string; group:Group; stack:GXRoute[]; index:number; rev:number};
+const newTab = (group:Group):Tab => ({id:uid(),group,stack:[gxRoute("")],index:0,rev:0});
+const current = (t:Tab) => t.stack[t.index];
+type WikiItem = {title:string;pageid:number};
+type ReaderData = {title:string;extract:string};
+function useLocal<T,>(key:string, fallback:T, valid:(value:unknown)=>value is T) {
+  const [v,set] = useState<T>(()=>{try {const x:unknown=JSON.parse(localStorage.getItem(key)||"null"); return valid(x)?x:fallback;}catch{return fallback;}});
+  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(v));}catch{}},[key,v]);
+  return [v,set] as const;
+}
+const isBool = (x:unknown):x is boolean => typeof x==="boolean";
+const isColor = (x:unknown):x is string => typeof x==="string" && /^#[0-9a-f]{6}$/i.test(x);
+function WikiSearch({query,go}:{query:string;go:(url:string)=>void}) {
+  const [items,setItems]=useState<WikiItem[]>([]);
+  const [status,setStatus]=useState("loading");
+  useEffect(()=>{
+    const c=new AbortController(); setStatus("loading");setItems([]);
+    const params=new URLSearchParams({action:"query",list:"search",srsearch:query.slice(0,200),srnamespace:"0",srlimit:"15",format:"json",origin:"*"});
+    fetch("https://en.wikipedia.org/w/api.php?"+params,{signal:c.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{
+      if(c.signal.aborted)return;
+      const values=d.query?.search;
+      if(!Array.isArray(values))throw Error();
+      setItems(values.filter((v:WikiItem)=>typeof v.title==="string"&&Number.isInteger(v.pageid)));setStatus("ready");
+    }).catch(()=>{if(!c.signal.aborted)setStatus("error");});
+    return ()=>c.abort();
+  },[query]);
+  return <><p className="gx-muted">Knowledge results · Wikipedia</p>
+    {status==="loading"?<p role="status">Searching Wikipedia…</p>:status==="error"?<p role="status">Wikipedia search is unavailable right now.</p>:items.length===0?<p>No matching articles.</p>:items.map(i=><button className="gx-result" key={i.pageid} onClick={()=>go("https://en.wikipedia.org/wiki/"+encodeURIComponent(i.title.replace(/ /g,"_")))}><Globe size={18}/><span><strong>{i.title}</strong><small>Wikipedia · article summary</small></span></button>)}</>;
+}
+function WikiReader({title}:{title:string}) {
+  const [data,setData]=useState<ReaderData|null>(null);
+  const [status,setStatus]=useState("loading");
+  useEffect(()=>{
+    const c=new AbortController();setStatus("loading");setData(null);
+    const params=new URLSearchParams({action:"query",prop:"extracts",exintro:"1",explaintext:"1",redirects:"1",titles:title,format:"json",formatversion:"2",origin:"*"});
+    fetch("https://en.wikipedia.org/w/api.php?"+params,{signal:c.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{
+      if(c.signal.aborted)return;
+      const p=d.query?.pages?.[0];if(!p||typeof p.extract!=="string")throw Error();
+      setData({title:p.title,extract:p.extract});setStatus("ready");
+    }).catch(()=>{if(!c.signal.aborted)setStatus("error");});
+    return ()=>c.abort();
+  },[title]);
+  return <section className="gx-scroll gx-reader"><p className="gx-muted">Wikipedia · article summary</p><h1>{data?.title||title}</h1>{status==="loading"?<p role="status">Loading article…</p>:status==="error"?<p role="status">Article unavailable.</p>:<><p className="gx-extract">{data?.extract}</p><small>Source: Wikipedia contributors · CC BY-SA · {title}</small></>}</section>;
+}
+function Videos({query,go}:{query:string;go:(url:string)=>void}) {
+  const [videos,setVideos]=useState<TubeVideo[]>([]);
+  const [status,setStatus]=useState("loading");
+  const [text,setText]=useState(query);
+  const [submitted,setSubmitted]=useState(query);
+  const [next,setNext]=useState<string|null>(null);
+  const [page,setPage]=useState<string|null>(null);
+  useEffect(()=>{setText(query);setSubmitted(query);setPage(null);setNext(null);},[query]);
+  useEffect(()=>{
+    const c=new AbortController();setStatus("loading");if(!page)setVideos([]);
+    searchTube(submitted,submitted?"search":"discover","relevance",page,c.signal).then(d=>{
+      if(c.signal.aborted)return;setVideos(v=>page?[...new Map([...v,...d.videos].map(x=>[x.id,x])).values()]:d.videos);setNext(d.nextPageToken===page?null:d.nextPageToken);setStatus("ready");
+    }).catch(()=>{if(!c.signal.aborted)setStatus("error");});
+    return ()=>c.abort();
+  },[submitted,page]);
+  return <section className="gx-scroll"><h2>PixelTube</h2><form className="gx-search" onSubmit={e=>{e.preventDefault();setSubmitted(text.trim().slice(0,100));setPage(null);setNext(null);}}><Search size={18}/><input aria-label="Search videos" placeholder="Search videos" value={text} onChange={e=>setText(e.target.value)}/><button type="submit">Search</button></form>
+    {status==="loading"&&<p role="status">Loading videos…</p>}{status==="error"&&<p role="status">Video service unavailable. Try a different search later.</p>}{status==="ready"&&!videos.length&&<p>No videos found.</p>}
+    <div className="gx-video-grid">{videos.map(v=><button key={v.id} className="gx-video-card" onClick={()=>go("https://www.youtube.com/watch?v="+v.id)}><img src={tubeThumbnail(v.id)} loading="lazy" alt=""/><strong>{v.title}</strong><small>{v.channel}</small></button>)}</div>
+    {next&&status==="ready"&&<button className="gx-primary" onClick={()=>setPage(next)}>Load more videos</button>}
+    </section>;
+}
+function SearchPage({query,go}:{query:string;go:(url:string)=>void}) {
+  const [mode,setMode]=useState<"knowledge"|"videos">("knowledge");
+  return <section className="gx-scroll">
+    <p className="gx-kicker">PIXELSEARCH</p><h1>{query}</h1><p className="gx-muted">Search Pixel apps, Wikipedia and YouTube. General web search is not connected.</p>
+    <div className="gx-segments"><button aria-pressed={mode==="knowledge"} onClick={()=>setMode("knowledge")}>Knowledge</button><button aria-pressed={mode==="videos"} onClick={()=>setMode("videos")}>Videos</button></div>
+    {mode==="knowledge"?<>{shortcuts.filter(s=>(s.name+" "+s.text).toLowerCase().includes(query.toLowerCase())).map(s=><button key={s.name} className="gx-result" onClick={()=>go(s.url)}><s.icon size={20}/><span><strong>{s.name}</strong><small>{s.text}</small></span></button>)}<WikiSearch query={query} go={go}/></>:<Videos query={query} go={go}/>}
+  </section>;
+}
+function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(url:string)=>void;input:string;setInput:(s:string)=>void;active:boolean;rev:number;bookmarks:string[]}) {
+  const [failed,setFailed]=useState(false);
+  if(route.kind==="home")return <div className="gx-home gx-scroll">
+    <div className="gx-hero"><div className="gx-hero-art" aria-hidden="true"/><div className="gx-hero-body"><p className="gx-kicker"><Radio size={14}/> GAMING WORKSPACE</p><h1>Gear up.<br/>Game on.</h1><p>Search, play and explore. All inside PixelOS.</p>
+    <form className="gx-search gx-start-search" onSubmit={e=>{e.preventDefault();go(input);}}><Search size={20}/><input aria-label={active?"New tab search":"Split tab search"} value={active?input:""} readOnly={!active} onChange={e=>setInput(e.target.value)} placeholder="Search Pixel GX or enter an address"/><button type="submit">Go</button></form></div></div>
+    <h2>Quick launch</h2><div className="gx-shortcuts">{shortcuts.map(s=><button key={s.name} style={{"--tile":s.color} as CSSProperties} onClick={()=>go(s.url)}><s.icon size={27}/><strong>{s.name}</strong><small>{s.text}</small></button>)}</div>
+    <h2>Saved shortcuts</h2><div className="gx-shortcuts">{bookmarks.length?bookmarks.map(u=><button key={u} onClick={()=>go(u)}><Bookmark size={20}/><strong>{gxRoute(u).title}</strong><small>{u}</small></button>):<p className="gx-muted">Star an address to save it here.</p>}</div>
+  </div>;
+  if(route.kind==="search")return <SearchPage key={route.url+rev} query={route.value||""} go={go}/>;
+  if(route.kind==="wiki")return <WikiReader key={route.url+rev} title={route.value||""}/>;
+  if(route.kind==="tube")return <Videos key={route.url+rev} query={route.value||""} go={go}/>;
+  if(route.kind==="unavailable"||failed)return <section className="gx-empty"><Shield size={43}/><h2>Unavailable inside Pixel GX</h2><p>This address is not supported for internal browsing, or the site did not load. Pixel GX respects website and device restrictions.</p><small>{route.url}</small><button className="gx-primary" onClick={()=>go("")}>Return to dashboard</button></section>;
+  return <div className="gx-embed"><div className="gx-embed-bar"><Shield size={14}/><span>{route.kind==="video"?"Official YouTube player":"Supported Pixel app"}</span><button onClick={()=>setFailed(true)}>Not loading?</button></div><iframe key={rev} title={route.kind==="video"?"YouTube video player":"Embedded website"} src={route.kind==="video"?youtubeEmbedUrl(route.value!):route.url} sandbox={route.kind==="video"?"allow-scripts allow-same-origin allow-presentation":"allow-scripts allow-same-origin allow-forms"} allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>;
+}
 export default function Browser() {
-  const s = useOS();
-  const [tabs, setTabs] = useState([{ id: uid(), stack: [""], index: 0 }]);
-  const [active, setActive] = useState<string>(tabs[0].id);
-  const [input, setInput] = useState("");
-  const [revision, setRevision] = useState(0);
-  const [history, setHistory] = useState(false);
-  const tab = tabs.find((t) => t.id === active) || tabs[0];
-  const url = tab.stack[tab.index];
-  const externalSearch = url ? browserTarget(url)?.search : false;
-  const [externalFallback, setExternalFallback] = useState<
-    Record<string, boolean>
-  >({});
-  function go(raw: string) {
-    const target = browserTarget(raw);
-    if (!target) return;
-    const url = target.url;
-    if (target.search || requiresExternalBrowser(url))
-      window.open(url, "_blank", "noopener,noreferrer");
-    setTabs((ts) =>
-      ts.map((t) =>
-        t.id === tab.id
-          ? {
-              ...t,
-              stack: [...t.stack.slice(0, t.index + 1), url],
-              index: t.index + 1,
-            }
-          : t,
-      ),
-    );
-    setInput(url);
-    useOS.setState({
-      history: [url, ...s.history.filter((u) => u !== url)].slice(0, 200),
-    });
-    setHistory(false);
-  }
-  function switchTab(id: string) {
-    setActive(id);
-    const t = tabs.find((t) => t.id === id)!;
-    setInput(t.stack[t.index]);
-  }
-  return (
-    <div className="browser-app">
-      <div className="browser-tabs">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            className={t.id === active ? "selected" : ""}
-            onClick={() => switchTab(t.id)}
-          >
-            <Globe size={13} />
-            <span>
-              {t.stack[t.index]
-                ? new URL(t.stack[t.index]).hostname
-                : "New tab"}
-            </span>
-            <span
-              role="button"
-              aria-label="Close tab"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (tabs.length === 1) {
-                  setTabs([{ id: t.id, stack: [""], index: 0 }]);
-                  setInput("");
-                } else {
-                  setTabs((ts) => ts.filter((v) => v.id !== t.id));
-                  if (active === t.id)
-                    switchTab(tabs.find((v) => v.id !== t.id)!.id);
-                }
-              }}
-            >
-              <X size={13} />
-            </span>
-          </button>
-        ))}
-        <button
-          title="New tab"
-          onClick={() => {
-            const t = { id: uid(), stack: [""], index: 0 };
-            setTabs((ts) => [...ts, t]);
-            setActive(t.id);
-            setInput("");
-          }}
-        >
-          <Plus size={16} />
-        </button>
-      </div>
-      <form
-        className="browser-bar"
-        onSubmit={(e) => {
-          e.preventDefault();
-          go(input);
-        }}
-      >
-        <button
-          type="button"
-          aria-label="Back"
-          disabled={tab.index === 0}
-          onClick={() => {
-            setInput(tab.stack[tab.index - 1]);
-            setTabs((ts) =>
-              ts.map((t) =>
-                t.id === tab.id ? { ...t, index: t.index - 1 } : t,
-              ),
-            );
-          }}
-        >
-          <ChevronLeft size={17} />
-        </button>
-        <button
-          type="button"
-          aria-label="Forward"
-          disabled={tab.index === tab.stack.length - 1}
-          onClick={() => {
-            setInput(tab.stack[tab.index + 1]);
-            setTabs((ts) =>
-              ts.map((t) =>
-                t.id === tab.id ? { ...t, index: t.index + 1 } : t,
-              ),
-            );
-          }}
-        >
-          <ChevronRight size={17} />
-        </button>
-        <button
-          type="button"
-          aria-label="Refresh page"
-          onClick={() => setRevision((v) => v + 1)}
-        >
-          <RotateCw size={15} />
-        </button>
-        <div className="address-input">
-          <Shield size={14} />
-          <input
-            aria-label="Address bar"
-            placeholder="Search or enter a website"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-          <button
-            type="button"
-            title="Bookmark page"
-            disabled={!url}
-            onClick={() =>
-              useOS.setState({
-                bookmarks: s.bookmarks.includes(url)
-                  ? s.bookmarks.filter((u) => u !== url)
-                  : [...s.bookmarks, url],
-              })
-            }
-          >
-            <Star
-              size={15}
-              fill={s.bookmarks.includes(url) ? "currentColor" : "none"}
-            />
-          </button>
-        </div>
-        <button
-          type="button"
-          title="History"
-          onClick={() => setHistory(!history)}
-        >
-          <History size={17} />
-        </button>
-        {url && (
-          <a
-            title="Open in browser"
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ExternalLink size={16} />
-          </a>
-        )}
-      </form>
-      {history ? (
-        <div className="browser-history">
-          <h2>Browsing history</h2>
-          <button onClick={() => useOS.setState({ history: [] })}>
-            Clear history
-          </button>
-          {s.history.map((u) => (
-            <button key={u} onClick={() => go(u)}>
-              <Globe size={16} />
-              {u}
-            </button>
-          ))}
-        </div>
-      ) : url &&
-        (externalSearch ||
-          requiresExternalBrowser(url) ||
-          externalFallback[url]) ? (
-        <div className="browser-external-page">
-          <ExternalLink size={38} />
-          <h2>
-            {externalSearch
-              ? "Your search, out in the open."
-              : "Open this page in your browser."}
-          </h2>
-          <p>
-            {externalSearch
-              ? "Search providers can block embedded results. Open your results in a normal browser tab."
-              : "This website may block embedded browsing. Your normal browser can open the page directly."}
-          </p>
-          <a
-            className="primary"
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ExternalLink size={16} />
-            {externalSearch ? "Open search results" : "Open website"}
-          </a>
-          <small>
-            If a tab did not open, use the button above. Your browser may have
-            blocked the popup.
-          </small>
-          <small>{url}</small>
-        </div>
-      ) : url ? (
-        <>
-          <div className="embed-notice">
-            <Globe size={14} />
-            <span>
-              Some websites block embedding. Use the external browser for
-              sign-in or a blocked page.
-            </span>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              Open externally <ExternalLink size={13} />
-            </a>
-          </div>
-          <button
-            className="browser-embed-help"
-            onClick={() => setExternalFallback((v) => ({ ...v, [url]: true }))}
-          >
-            Page not loading? Open it outside PixelOS
-          </button>
-          <iframe
-            key={tab.id + revision + url}
-            title="Embedded website"
-            src={url}
-            sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
-            referrerPolicy="no-referrer"
-          />
-        </>
-      ) : (
-        <div className="browser-new-tab">
-          <div className="eyebrow">A WINDOW TO EVERYTHING</div>
-          <h1>Where to next?</h1>
-          <form
-            className="browser-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              go(input);
-            }}
-          >
-            <Search size={20} />
-            <input
-              aria-label="New tab search"
-              placeholder="Search the web or enter a URL"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-            />
-            <kbd>↵</kbd>
-          </form>
-          <div className="bookmark-grid">
-            {s.bookmarks.map((u) => (
-              <div key={u}>
-                <button onClick={() => go(u)}>
-                  <span>
-                    <Globe size={24} />
-                  </span>
-                  {u.startsWith("https://hellven73.github.io/pixel/")
-                    ? "PixelArcade"
-                    : new URL(u).hostname.replace("www.", "")}
-                </button>
-                <button
-                  className="bookmark-remove"
-                  title="Remove bookmark"
-                  onClick={() =>
-                    useOS.setState({
-                      bookmarks: s.bookmarks.filter((v) => v !== u),
-                    })
-                  }
-                >
-                  <X size={12} />
-                </button>
-              </div>
-            ))}
-            <button
-              onClick={() => {
-                const u = prompt("Bookmark URL (https://…)");
-                if (u)
-                  try {
-                    const url = new URL(u);
-                    if (url.protocol !== "https:" && url.protocol !== "http:")
-                      throw Error();
-                    useOS.setState({
-                      bookmarks: [
-                        ...new Set([...s.bookmarks, githubLaunchUrl(url.href)]),
-                      ],
-                    });
-                  } catch {
-                    s.notify(
-                      "Invalid bookmark",
-                      "Use a complete HTTP or HTTPS address.",
-                    );
-                  }
-              }}
-            >
-              <span>
-                <Plus size={24} />
-              </span>
-              Add shortcut
-            </button>
-          </div>
-          <p>
-            Search opens Google. Websites keep their own security and embedding
-            rules.
-          </p>
-        </div>
-      )}
-    </div>
-  );
+  const s=useOS();
+  const [group,setGroup]=useState<Group>("Gaming");
+  const [tabs,setTabs]=useState<Tab[]>(()=>[newTab("Gaming")]);
+  const [selected,setSelected]=useState(()=>tabs[0].id);
+  const [input,setInput]=useState("");
+  const [split,setSplit]=useState<string|null>(null);
+  const [panel,setPanel]=useState<"history"|"bookmarks"|"control"|null>(null);
+  const [accent,setAccent]=useLocal("pixelgx-accent","#a970ff",isColor);
+  const [saver,setSaver]=useLocal("pixelgx-saver",true,isBool);
+  const [motion,setMotion]=useLocal("pixelgx-motion",true,isBool);
+  const tab=tabs.find(t=>t.id===selected)||tabs[0];
+  const route=current(tab);
+  const groupTabs=tabs.filter(t=>t.group===group);
+  const activate=(t:Tab)=>{setSelected(t.id);setInput(current(t).url);setPanel(null);setSplit(old=>old===t.id?tab.id:old);};
+  function add(g=group){const t=newTab(g);setTabs(ts=>[...ts,t]);activate(t);return t;}
+  function switchGroup(g:Group){setGroup(g);setSplit(null);const t=tabs.find(t=>t.group===g);if(t)activate(t);else add(g);}
+  function close(id:string){const rest=tabs.filter(t=>t.id!==id);if(split===id)setSplit(null);if(tab.id===id){let next=rest.find(t=>t.group===group);if(!next){next=newTab(group);rest.push(next);}activate(next);}setTabs(rest);}
+  function go(raw:string,id=tab.id){const r=gxRoute(raw);setTabs(ts=>ts.map(t=>t.id===id?{...t,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
+  function move(delta:number){const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
+  function bookmark(){if(!route.url.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(route.url)?st.bookmarks.filter(u=>u!==route.url):[...st.bookmarks,route.url]}));}
+  function toggleSplit(){if(split){setSplit(null);return;}const other=groupTabs.find(t=>t.id!==tab.id);if(other)setSplit(other.id);else{const t=newTab(group);setTabs(ts=>[...ts,t]);setSplit(t.id);}}
+  const flip=(v:typeof panel)=>setPanel(p=>p===v?null:v);
+  const visibleIds=[tab.id,...(split?[split]:[])];
+  const mounted=tabs.filter(t=>!saver||visibleIds.includes(t.id));
+  const shortcut=(e:FormEvent)=>{e.preventDefault();go(input);};
+  return <div className={"gx-app "+(!motion||saver?"gx-quiet":"")} style={{"--gx-accent":accent} as CSSProperties}>
+    <aside className="gx-rail"><div className="gx-logo" title="Pixel GX"><Zap size={24} fill="currentColor"/></div><button title="Dashboard" aria-label="Dashboard" onClick={()=>go("")}><LayoutGrid/></button>{shortcuts.map(a=><button key={a.name} title={a.name} aria-label={"Open "+a.name+" in GX"} onClick={()=>go(a.url)}><a.icon/></button>)}<div className="gx-grow"/><button title="Bookmarks" aria-label="Bookmarks" onClick={()=>flip("bookmarks")} aria-pressed={panel==="bookmarks"}><Bookmark/></button><button title="History" aria-label="History" onClick={()=>flip("history")} aria-pressed={panel==="history"}><History/></button><button title="Pixel Control" aria-label="Pixel Control" onClick={()=>flip("control")} aria-pressed={panel==="control"}><Settings2/></button></aside>
+    <main className="gx-main"><div className="gx-workspaces"><strong>PIXEL<span>GX</span></strong><div className="gx-group-list">{groups.map(g=><button key={g} aria-pressed={g===group} onClick={()=>switchGroup(g)}>{g}</button>)}</div><span className="gx-indicator" title={saver?"Background tabs unloaded":"Background tabs kept mounted"}><Zap size={13}/>{saver?" Saver on":" Saver off"}</span></div>
+    <div className="gx-tabs">{groupTabs.map(t=><div key={t.id} className={"gx-tab "+(t.id===tab.id?"active":"")}><button onClick={()=>activate(t)} title={current(t).title}><Globe size={14}/><span>{current(t).title}</span></button><button aria-label={"Close "+current(t).title+" tab"} onClick={()=>close(t.id)}><X size={13}/></button></div>)}<button className="gx-new" aria-label="New tab" onClick={()=>add()}><Plus size={18}/></button></div>
+    <form className="gx-address" onSubmit={shortcut}><button type="button" aria-label="Back" disabled={!tab.index} onClick={()=>move(-1)}><ArrowLeft size={18}/></button><button type="button" aria-label="Forward" disabled={tab.index===tab.stack.length-1} onClick={()=>move(1)}><ArrowRight size={18}/></button><button type="button" aria-label="Refresh page" onClick={()=>setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,rev:t.rev+1}:t))}><RotateCw size={17}/></button><div className="gx-address-input"><Shield size={15}/><input aria-label="Address bar" placeholder="Search or enter address" value={input} onChange={e=>setInput(e.target.value)}/><button type="button" title="Bookmark page" aria-label="Bookmark page" aria-pressed={s.bookmarks.includes(route.url)} disabled={!route.url.startsWith("https://")} onClick={bookmark}><Bookmark size={17} fill={s.bookmarks.includes(route.url)?"currentColor":"none"}/></button></div><button type="submit" aria-label="Go"><Search size={17}/></button><button type="button" aria-label="Split screen" aria-pressed={!!split} onClick={toggleSplit}><SplitSquareHorizontal size={18}/></button></form>
+    <div className="gx-content">{panel&&<aside className="gx-panel"><div className="gx-panel-head"><h2>{panel==="control"?"Pixel Control":panel==="history"?"History":"Bookmarks"}</h2><button aria-label="Close panel" onClick={()=>setPanel(null)}><X size={19}/></button></div>
+    {panel==="control"?<><h3>RGB accent</h3><div className="gx-colors">{["#a970ff","#ff477e","#2ee6d6","#67a8ff","#ffc65c"].map(c=><button key={c} title={c} aria-label={"Accent "+c} aria-pressed={accent===c} style={{background:c}} onClick={()=>setAccent(c)}/>)}<input aria-label="Custom accent" type="color" value={accent} onChange={e=>setAccent(e.target.value)}/></div><h3>Performance</h3><label><input type="checkbox" checked={saver} onChange={e=>setSaver(e.target.checked)}/> Unload background tabs</label><small>{mounted.length} mounted tab(s) · {tabs.length-mounted.length} unloaded. This does not cap system RAM or CPU.</small><label><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)}/> Animations (paused in saver)</label><h3><Volume2 size={16}/> PixelOS sounds</h3><label><input type="checkbox" checked={s.settings.keyboardSounds} onChange={e=>s.pref({keyboardSounds:e.target.checked})}/> Keyboard sounds</label><label><input type="checkbox" checked={s.settings.ambientSounds} onChange={e=>s.pref({ambientSounds:e.target.checked})}/> Ambient sounds</label></>:<>{panel==="history"&&<button className="gx-primary" onClick={()=>useOS.setState({history:[]})}>Clear history</button>}{(panel==="history"?s.history:s.bookmarks).map(u=><div className="gx-list-row" key={u}><button onClick={()=>go(u)}><strong>{gxRoute(u).title}</strong><small>{u}</small></button>{panel==="bookmarks"&&<button aria-label={"Remove "+u} onClick={()=>useOS.setState(st=>({bookmarks:st.bookmarks.filter(x=>x!==u)}))}><X size={14}/></button>}</div>)}</>}
+    </aside>}
+    <div className={"gx-panes "+(split?"gx-split":"")}>{mounted.map(t=>{const shown=visibleIds.includes(t.id);return <div key={t.id} className="gx-pane" hidden={!shown}>{split&&shown&&<div className="gx-pane-label"><span>{current(t).title}</span>{t.id!==tab.id&&<button onClick={()=>activate(t)}>Focus tab</button>}</div>}<Page key={current(t).url+":"+t.rev} route={current(t)} go={u=>go(u,t.id)} input={input} setInput={setInput} active={t.id===tab.id} rev={t.rev} bookmarks={s.bookmarks}/></div>;})}</div></div>
+    <footer className="gx-status"><Shield size={12}/> Internal browsing only <span/>{tabs.length} tabs · {group}</footer></main>
+  </div>;
 }
