@@ -40,13 +40,13 @@ export default function Ecosystem({ app }: { app: AppId }) {
           {app === "trip"
             ? "PixelTrip · guest trip planning. AI, routing and cloud storage depend on connected services. Open externally for PixelID sign-in."
             : app === "study"
-            ? "PixelStudy · additional server-verified access password required. Open externally to complete account sign-in if embedding is restricted."
+            ? "PixelStudy · reading, practice papers and your library. No sign-in required; progress saves on this device."
             : app === "mail"
             ? "Original PixelMail · internal messages only · separate PixelMail account."
             : app === "ai"
               ? "Original PixelAI models, history and capabilities · availability depends on the original service."
               : "Original PixelArcade library · favourites and recent games are managed by PixelArcade."}{" "}
-          If embedding or sign-in is blocked, open externally.
+          {app === "study" ? "Open externally for a full-screen study session." : "If embedding or sign-in is blocked, open externally."}
         </span>
       </div>}
       {navigator.onLine ? (

@@ -224,9 +224,9 @@ const manifests: AppManifest[] = [
     color: "#b99af4",
     category: "Education",
     description:
-      "OC and Selective preparation, reading and AI practice. Additional access password required.",
+      "OC and Selective preparation, your reading library and AI practice. Open instantly.",
     offline: false,
-    permissions: ["PixelStudy access session"],
+    permissions: ["Local study progress", "Optional AI requests"],
     version: "1.0",
   },
   {
@@ -406,7 +406,7 @@ const services: Partial<
   },
   study: {
     url: "https://hellven73.github.io/pixelstudy/",
-    authentication: ["Existing PixelStudy account", "Shared access password"],
+    authentication: [],
   },
   mail: {
     url: "https://hellven73.github.io/pixelmail/",

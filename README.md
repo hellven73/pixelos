@@ -19,7 +19,7 @@ Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. GitHub Pages deploy
 - Interface brightness, manual phone/desktop selection and lock screen clock typefaces.
 - New experience data included in explicit local exports and existing private PixelID cloud backups. Old workspace backups remain compatible.
 
-Existing Files, Notes, Calendar/ICS, Calculator, Code, Terminal, Tasks, media apps, PixelID, window management, phone gestures and PWA support are retained. App destinations use the existing GitHub Pages registry. PixelStudy keeps its own access gate.
+Existing Files, Notes, Calendar/ICS, Calculator, Code, Terminal, Tasks, media apps, PixelID, window management, phone gestures and PWA support are retained. App destinations use the existing GitHub Pages registry. PixelStudy opens the full public GitHub app in a Study window without a separate sign-in or shared password. Study progress stays in this browser; its AI requests use the existing server backend.
 
 ## Privacy and limits
 
