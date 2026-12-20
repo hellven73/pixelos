@@ -16,6 +16,7 @@ const Code = lazy(() => import("./Code"));
 const Settings = lazy(() => import("./Settings"));
 const Browser = lazy(() => import("./Browser"));
 const Terminal = lazy(() => import("./Terminal"));
+const PixelCalc = lazy(() => import("./PixelCalc"));
 const Calculator = lazy(() => import("./Calculator"));
 const Tasks = lazy(() => import("./Tasks"));
 const Calendar = lazy(() => import("./Calendar"));
@@ -67,6 +68,8 @@ export function Application({ win }: { win: Win }) {
           <Browser />
         ) : app === "terminal" ? (
           <Terminal />
+        ) : app === "pixelcalc" ? (
+          <PixelCalc />
         ) : app === "calculator" ? (
           <Calculator />
         ) : app === "tasks" ? (

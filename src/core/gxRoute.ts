@@ -67,10 +67,10 @@ export function gxRoute(raw: string): GXRoute {
 
 export type GXAppTarget = {app: import("./types").AppId; payload?: string};
 const serviceApps: Record<string, import("./types").AppId> = {
-  "pixel-arcade":"arcade", pixelmaps:"maps", pixelstudy:"study",
+  "pixel-arcade":"arcade", pixelcalc:"pixelcalc", pixelmaps:"maps", pixelstudy:"study",
   pixelmail:"mail", pixeltrip:"trip", pixelid:"pixelid",
 };
-const appIds = ["studio","clock","tube","chat","entertainment","console","weather","files","code","notes","terminal","music","photos","calendar","calculator","tasks","pixelid","settings","arcade","study","ai","trip","maps","mail","store","welcome","websites"] as const;
+const appIds = ["pixelcalc","studio","clock","tube","chat","entertainment","console","weather","files","code","notes","terminal","music","photos","calendar","calculator","tasks","pixelid","settings","arcade","study","ai","trip","maps","mail","store","welcome","websites"] as const;
 export function gxAppURL(id: import("./types").AppId) {
   return "https://hellven73.github.io/pixelos/?app="+encodeURIComponent(id);
 }

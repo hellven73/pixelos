@@ -194,8 +194,9 @@ export const useOS = create<State>()(
       windows: [],
       settings: defaults,
       flowAdded: true,
-      experienceVersion: 5,
+      experienceVersion: 6,
       installed: [
+        "pixelcalc",
         "studio",
         "clock",
         "websites",
@@ -467,6 +468,7 @@ export const useOS = create<State>()(
           installed: [
             ...new Set<AppId>([
               ...safe.installed,
+              ...((p.experienceVersion || 0) < 6 ? (["pixelcalc"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 5 ? (["chat"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 4 ? (["tube"] as AppId[]) : []),
               "study",
