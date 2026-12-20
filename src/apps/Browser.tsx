@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, Gamepad2, Globe, History, LayoutGrid, MapPin, Plus, Radio, RotateCw, Search, Settings2, Shield, SplitSquareHorizontal, Volume2, X, Zap, Play } from "lucide-react";
 import { useOS, uid } from "../core/store";
-import { gxRoute, type GXRoute } from "../core/gxRoute";
+import { gxRoute, gxAppTarget, gxAppURL, type GXRoute } from "../core/gxRoute";
+import { apps } from "../core/registry";
+import { searchWeb, type WebResult } from "../core/gxSearch";
 import { youtubeEmbedUrl } from "../core/tube";
 import { searchTube, tubeThumbnail, type TubeVideo } from "../core/tubeFeed";
 import "./gx.css";
@@ -78,12 +80,40 @@ function Videos({query,go}:{query:string;go:(url:string)=>void}) {
     {next&&status==="ready"&&<button className="gx-primary" onClick={()=>setPage(next)}>Load more videos</button>}
     </section>;
 }
+function WebResults({query,go}:{query:string;go:(url:string)=>void}) {
+  const [results,setResults]=useState<WebResult[]>([]);
+  const [status,setStatus]=useState<"loading"|"ready"|"missing"|"error">("loading");
+  useEffect(()=>{
+    const c=new AbortController();setStatus("loading");setResults([]);
+    searchWeb(query,c.signal).then(data=>{
+      if(c.signal.aborted)return;
+      if(data===null){setStatus("missing");return;}
+      setResults(data);setStatus("ready");
+    }).catch(()=>{if(!c.signal.aborted)setStatus("error");});
+    return ()=>c.abort();
+  },[query]);
+  return <div className="gx-web-results">
+    {status==="loading"&&<p role="status">Searching the web…</p>}
+    {status==="missing"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Web search provider not connected</strong><p>Web results require an approved search API. Apps, Videos and Knowledge are available now.</p></div></div>}
+    {status==="error"&&<div className="gx-search-notice"><Globe size={24}/><div><strong>Web search is temporarily unavailable</strong><p>Try another search later.</p></div></div>}
+    {status==="ready"&&<p className="gx-result-count">{results.length} web results</p>}
+    {status==="ready"&&!results.length&&<p>No matching web results.</p>}
+    {results.map(r=><article className="gx-web-result" key={r.url}><button onClick={()=>go(r.url)}><div className="gx-result-source"><span className="gx-source-icon"><Globe size={15}/></span><span>{new URL(r.url).hostname}<small>{r.url}</small></span></div><h2>{r.title}</h2><p>{r.description}</p><small className="gx-result-availability">{gxAppTarget(r.url)?"Open PixelOS app":gxRoute(r.url).kind==="wiki"?"Open article":"Availability depends on supported integrations"}</small></button></article>)}
+  </div>;
+}
 function SearchPage({query,go}:{query:string;go:(url:string)=>void}) {
-  const [mode,setMode]=useState<"knowledge"|"videos">("knowledge");
-  return <section className="gx-scroll">
-    <p className="gx-kicker">PIXELSEARCH</p><h1>{query}</h1><p className="gx-muted">Search Pixel apps, Wikipedia and YouTube. General web search is not connected.</p>
-    <div className="gx-segments"><button aria-pressed={mode==="knowledge"} onClick={()=>setMode("knowledge")}>Knowledge</button><button aria-pressed={mode==="videos"} onClick={()=>setMode("videos")}>Videos</button></div>
-    {mode==="knowledge"?<>{shortcuts.filter(s=>(s.name+" "+s.text).toLowerCase().includes(query.toLowerCase())).map(s=><button key={s.name} className="gx-result" onClick={()=>go(s.url)}><s.icon size={20}/><span><strong>{s.name}</strong><small>{s.text}</small></span></button>)}<WikiSearch query={query} go={go}/></>:<Videos query={query} go={go}/>}
+  const [mode,setMode]=useState<"web"|"apps"|"knowledge"|"videos">("web");
+  const [term,setTerm]=useState(query);
+  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matching=apps.filter(a=>a.id!=="browser"&&words.every(w=>(a.name+" "+a.short+" "+a.description).toLowerCase().includes(w)));
+  const appResults=(all:boolean)=><div className="gx-app-results">{(all&&matching.length===0?apps.filter(a=>a.id!=="browser"):matching).map(a=><button key={a.id} className="gx-app-result" onClick={()=>go(gxAppURL(a.id))}><span className="gx-app-result-icon" style={{color:a.color}}><a.icon size={24}/></span><span><strong>{a.name}</strong><small>{a.description}</small></span><span className="gx-launch-label">Launch</span></button>)}</div>;
+  return <section className="gx-search-page gx-scroll">
+    <header className="gx-results-head"><div className="gx-search-brand"><Zap size={23} fill="currentColor"/><strong>PIXEL<span>SEARCH</span></strong></div>
+    <form className="gx-query" onSubmit={e=>{e.preventDefault();go(term);}}><Search size={19}/><input aria-label="Search results query" value={term} onChange={e=>setTerm(e.target.value)}/><button type="button" aria-label="Clear query" onClick={()=>setTerm("")}><X size={17}/></button><button type="submit" className="gx-query-submit" aria-label="Submit search"><Search size={20}/></button></form>
+    <nav className="gx-result-nav" aria-label="Search categories">{(["web","apps","videos","knowledge"] as const).map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==="web"?<Globe size={15}/>:m==="apps"?<LayoutGrid size={15}/>:m==="videos"?<Play size={15}/>:<Bookmark size={15}/>}<span>{m==="web"?"Web":m==="apps"?"Apps":m==="videos"?"Videos":"Knowledge"}</span></button>)}</nav></header>
+    <div className="gx-results-body">
+      {mode==="web"?<>{matching.length>0&&<div className="gx-native-results"><h2>PixelOS apps</h2>{appResults(false)}</div>}<WebResults query={query} go={go}/></>:mode==="apps"?<><h2>PixelOS apps</h2>{!matching.length&&<p className="gx-muted">No exact app matches. Browse available apps.</p>}{appResults(true)}</>:mode==="knowledge"?<WikiSearch query={query} go={go}/>:<Videos query={query} go={go}/>}
+    </div>
   </section>;
 }
 function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(url:string)=>void;input:string;setInput:(s:string)=>void;active:boolean;rev:number;bookmarks:string[]}) {
@@ -119,7 +149,20 @@ export default function Browser() {
   function add(g=group){const t=newTab(g);setTabs(ts=>[...ts,t]);activate(t);return t;}
   function switchGroup(g:Group){setGroup(g);setSplit(null);const t=tabs.find(t=>t.group===g);if(t)activate(t);else add(g);}
   function close(id:string){const rest=tabs.filter(t=>t.id!==id);if(split===id)setSplit(null);if(tab.id===id){setSplit(null);let next=rest.find(t=>t.group===group);if(!next){next=newTab(group);rest.push(next);}activate(next);}setTabs(rest);}
-  function go(raw:string,id=tab.id){const r=gxRoute(raw);setTabs(ts=>ts.map(t=>t.id===id?{...t,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
+  function go(raw:string,id=tab.id){
+    const target=gxAppTarget(raw);
+    if(target){
+      const state=useOS.getState();
+      if(!state.installed.includes(target.app)){state.notify("App not installed","Install this app from PixelStore first.","store");return;}
+      if(target.payload){
+        const existing=state.windows.find(w=>w.app===target.app&&w.desk===state.desktop);
+        if(existing){state.patchWindow(existing.id,{payload:target.payload});state.open(target.app);}
+        else state.open(target.app,target.payload);
+      }else state.open(target.app);
+      setPanel(null);
+      return;
+    }
+    const r=gxRoute(raw);setTabs(ts=>ts.map(t=>t.id===id?{...t,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
   function move(delta:number){const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
   function bookmark(){if(!route.url.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(route.url)?st.bookmarks.filter(u=>u!==route.url):[...st.bookmarks,route.url]}));}
   function toggleSplit(){if(split){setSplit(null);return;}const other=groupTabs.find(t=>t.id!==tab.id);if(other)setSplit(other.id);else{const t=newTab(group);setTabs(ts=>[...ts,t]);setSplit(t.id);}}
