@@ -44,7 +44,7 @@ export function Application({ win }: { win: Win }) {
         ) : app === "chat" ? (
           <PixelChat />
         ) : app === "tube" ? (
-          <PixelTube />
+          <PixelTube payload={win.payload} />
         ) : app === "entertainment" ? (
           <Entertainment />
         ) : app === "console" ? (

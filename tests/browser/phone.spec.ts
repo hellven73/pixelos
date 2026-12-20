@@ -48,11 +48,9 @@ test("GitHub launch target replaces the old domain", async ({ page }) => {
     .fill("https://pixelarcade.com.au/");
   await page.getByLabel("New tab search", { exact: true }).press("Enter");
   await expect(
-    page.locator('iframe[title="Embedded website"]'),
+    page.locator('iframe[title="PixelArcade integration"]'),
   ).toHaveAttribute("src", "https://hellven73.github.io/pixel-arcade/");
-  await expect(page.getByLabel("Address bar", { exact: true })).toHaveValue(
-    "https://hellven73.github.io/pixel-arcade/",
-  );
+  await expect(page.getByRole("region", {name:"PixelArcade window"})).toBeVisible();
 });
 test("mobile apps stay within the screen width", async ({ page }) => {
   for (const app of [

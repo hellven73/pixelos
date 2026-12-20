@@ -45,7 +45,7 @@ function VideoCard({video, open, saved, toggleSave, queued, toggleQueue, hero = 
   </article>;
 }
 
-export default function PixelTube() {
+export default function PixelTube({payload}:{payload?:string} = {}) {
   const [feed, setFeed] = useState<TubeFeed>(() => validateTubeFeed(initialFeed));
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
@@ -95,6 +95,18 @@ export default function PixelTube() {
     setTheatre(false);
     selectView("watch");
   }
+  const lastPayload = useRef<string|undefined>(undefined);
+  useEffect(()=>{
+    if(!payload || lastPayload.current===payload)return;
+    lastPayload.current=payload;
+    if(payload.startsWith("gx-video:")){
+      const id=youtubeVideoId(payload.slice(9));
+      if(id)openVideo(id);
+    } else if(payload.startsWith("gx-search:")){
+      const q=payload.slice(10).trim().slice(0,100);
+      setQuery(q);setSubmitted(q);setChannelOnly(false);setCategory("All");setSort(q?"relevance":"latest");setLimit(24);selectView("discover");
+    }
+  },[payload]);
   function submit(event: FormEvent) {
     event.preventDefault();
     const id = youtubeVideoId(query);

@@ -22,3 +22,18 @@ test("Pixel GX keeps unavailable pages and search inside PixelOS", async ({page,
   await app.getByRole("button",{name:"Study",exact:true}).click();
   await expect(app.getByText("Quick launch")).toBeVisible();
 });
+
+test("Pixel GX search uses real provider response contract and launches registered apps",async({page,context})=>{
+  await page.route("**/pixelsearch-config.json",r=>r.fulfill({contentType:"application/json",body:JSON.stringify({endpoint:"https://search.example.test/search"})}));
+  await page.route("https://search.example.test/search?*",r=>r.fulfill({contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({results:[{title:"Example result",url:"https://example.com/",description:"A test web result."}]})}));
+  await page.goto("/?app=browser");
+  await page.locator(".boot-screen").waitFor({state:"hidden"});
+  const gx=page.locator(".gx-app:visible");
+  await gx.getByLabel("Address bar",{exact:true}).fill("PixelTube");
+  await gx.getByLabel("Address bar",{exact:true}).press("Enter");
+  await expect(gx.getByText("Example result")).toBeVisible();
+  const count=context.pages().length;
+  await gx.locator(".gx-app-result").filter({hasText:"PixelTube"}).click();
+  await expect(page.getByRole("region",{name:"PixelTube window"})).toBeVisible();
+  expect(context.pages().length).toBe(count);
+});
