@@ -19,7 +19,7 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
       }
     >
       {id === "mail" && unread > 0 && <span className="mail-unread" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}
-      <app.icon size={size * 0.56} strokeWidth={2.15} aria-hidden="true" />
+      {id==="browser"?<img src="./gx-icon.svg" alt="" width={size*.85} height={size*.85}/>:<app.icon size={size * 0.56} strokeWidth={2.15} aria-hidden="true" />}
     </span>
   );
 }

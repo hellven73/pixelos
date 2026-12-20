@@ -346,6 +346,7 @@ export default function Shell() {
       className={`pixelos theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${!s.settings.motion ? "reduce-motion" : ""} ${focused && !overview ? "has-open-window" : ""}`}
       style={style}
       data-testid="desktop"
+      data-gx-native={String(!boot&&!locked&&!panel&&!overview&&!context&&!toast&&focused?.app==="browser")}
     >
       <div
         className="wallpaper"
@@ -364,7 +365,7 @@ export default function Shell() {
             aria-label="System menu"
             onClick={() => toggle("menu")}
           >
-            <Command size={18} />
+            <img src="./icon.svg" width={23} height={23} alt="" />
           </button>
           <button
             className="app-menu-name"
@@ -586,6 +587,7 @@ export default function Shell() {
       {s.windows.map((w) => (
         <div
           key={w.id}
+          data-gx-front={String(w.id===focused?.id&&!w.min)}
           style={{
             display: w.desk === s.desktop && !overview ? "contents" : "none",
           }}
