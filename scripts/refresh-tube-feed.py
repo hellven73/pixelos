@@ -20,19 +20,39 @@ CHANNELS = [
     ("UC_x5XG1OV2P6uZZ5FSM9Ttw", "Technology"),
     ("UCIOEiCUe61w47MzBfMHlziQ", "Music"),
     ("UCP-Ng5SXUEt0VE-TXqRdL6g", "Creativity"),
+    ("UC4a-Gbdw7vOaccHmFo40b9g", "Learning"),
+    ("UCX6b17PVsYBQ0ip5gyeme-Q", "Learning"),
+    ("UCY1kMZp36IQSyNx_9h4mpCg", "Science"),
+    ("UCHnyfMqiRRG1u-2MsSQLbXA", "Science"),
+    ("UCpVm7bg6pXKo1Pr6k5kxG9A", "Science"),
+    ("UCYO_jab_esuFRV4b17AJtAw", "Learning"),
+    ("UCoxcjq-8xIDTYp3uz647V5A", "Learning"),
+    ("UC9-y-6csu5WGm29I7JiwpnA", "Technology"),
+    ("UCBa659QWEk1AI4Tg--mrJ2A", "Technology"),
+    ("UC6107grRI4m0o2-emgoDnAA", "Science"),
+    ("UCUHW94eEFW7hkUMVaZz4eDg", "Science"),
+    ("UCZYTClx2T1of7BRZ86-8fow", "Science"),
+    ("UC7_gcs09iThXybpVgjHZ_7g", "Science"),
+    ("UCYeF244yNGuFefuFKqxIAXw", "Science"),
+    ("UC2C_jShtL725hvbm1arSV9w", "Learning"),
+    ("UC8butISFwT-Wl7EV0hUK0BQ", "Technology"),
+    ("UCsBjURrPoezykLs9EqgamOA", "Technology"),
+    ("UCfzlCWGWYyIQ0aLC5w48gBQ", "Technology"),
 ]
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "media": "http://search.yahoo.com/mrss/"}
 PATH = pathlib.Path(__file__).resolve().parents[1] / "public" / "tube-feed.json"
 
-def fetch(channel, full_length=False):
+def fetch(channel, kind="uploads"):
     channel_id, category = channel
-    url = "https://www.youtube.com/feeds/videos.xml?" + (("playlist_id=UULF" + channel_id[2:]) if full_length else ("channel_id=" + channel_id))
+    playlist = {"regular": "UULF", "shorts": "UUSH"}.get(kind)
+    playlist_id = playlist + channel_id[2:] if playlist else None
+    url = "https://www.youtube.com/feeds/videos.xml?" + (("playlist_id=" + playlist_id) if playlist_id else ("channel_id=" + channel_id))
     response = subprocess.run(["curl", "--fail", "--silent", "--show-error", "--max-time", "15", "--proto", "=https", url], capture_output=True, check=True)
     if len(response.stdout) > 1_000_000:
         raise ValueError("Unexpected feed size")
     root = ET.fromstring(response.stdout)
     name = root.findtext("a:author/a:name", namespaces=NS) or root.findtext("a:title", namespaces=NS) or ""
-    if full_length and root.findtext("yt:playlistId", namespaces=NS) != "UULF" + channel_id[2:]:
+    if playlist_id and root.findtext("yt:playlistId", namespaces=NS) != playlist_id:
         raise ValueError("Unexpected upload playlist")
     if not name:
         raise ValueError("Missing channel")
@@ -55,8 +75,10 @@ def fetch(channel, full_length=False):
         stats = e.find("media:group/media:community/media:statistics", NS)
         if stats is not None and (stats.get("views") or "").isdigit():
             item["views"] = int(stats.get("views"))
-        if full_length:
+        if kind == "regular":
             item["fullLength"] = True
+        elif kind == "shorts":
+            item["isShort"] = True
         items.append(item)
     if not items:
         raise ValueError("No valid entries")
@@ -69,30 +91,30 @@ def refresh():
     videos = []
     sources = []
     fetched = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        futures = {pool.submit(fetch, ch, full): (ch, full) for ch in CHANNELS for full in (False, True)}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=18) as pool:
+        futures = {pool.submit(fetch, ch, kind): (ch, kind) for ch in CHANNELS for kind in ("uploads", "regular", "shorts")}
         for future in concurrent.futures.as_completed(futures):
-            (cid, category), full = futures[future]
+            (cid, category), kind = futures[future]
             try:
                 items = future.result()
                 videos.extend(items)
-                if not full:
+                if kind == "uploads":
                     sources.append({"id": cid, "name": items[0]["channel"], "category": category, "updatedAt": now})
                 fetched += 1
-                print(f"PixelTube: {items[0]['channel']} — {len(items)} {'regular videos' if full else 'public uploads'}")
+                print(f"PixelTube: {items[0]['channel']} — {len(items)} {kind}")
             except Exception:
-                previous = [v for v in old if v.get("channelId") == cid and (not full or v.get("fullLength") is True)]
+                previous = [v for v in old if v.get("channelId") == cid and ((kind == "uploads" and not v.get("fullLength") and not v.get("isShort")) or (kind == "regular" and v.get("fullLength") is True) or (kind == "shorts" and v.get("isShort") is True))]
                 videos.extend(previous)
-                if not full:
+                if kind == "uploads":
                     sources.extend([s for s in before.get("channels", []) if s.get("id") == cid])
-                print(f"PixelTube: {category} {'regular video' if full else 'upload'} feed temporarily unavailable; retained {len(previous)} previous uploads")
+                print(f"PixelTube: {category} {kind} feed temporarily unavailable; retained {len(previous)} previous uploads")
     if not fetched:
         print("PixelTube: keeping last published catalogue.")
         return
     # Regular-video playlist membership is authoritative, regardless of fetch order.
     unique = {}
     for v in videos:
-        if v["id"] not in unique or v.get("fullLength") is True:
+        if v["id"] not in unique or v.get("fullLength") is True or (v.get("isShort") is True and not unique[v["id"]].get("fullLength")):
             unique[v["id"]] = v
     result = {"updatedAt": now, "channels": sorted(sources, key=lambda c: c["name"]),
               "videos": sorted(unique.values(), key=lambda v: v["published"], reverse=True)}

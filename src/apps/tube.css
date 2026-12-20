@@ -55,3 +55,11 @@
 .tube-featured-header button{display:inline-flex;align-items:center;background:transparent;border:0;padding:4px;color:var(--tube-accent);font-size:11px;font-weight:650;text-align:right}
 .tube-latest-heading{margin:2px 0 13px}
 @container(max-width:440px){.tube-featured{padding:10px}.tube-featured .tube-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:4px}.tube-featured .tube-card{width:72%;min-width:72%;scroll-snap-align:start}.tube-featured-header h2{font-size:14px}}
+
+.tube-shorts-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 13px}
+.tube-shorts-grid .tube-thumb-short{aspect-ratio:9/16;max-height:340px}
+.tube-thumb-short img{object-fit:cover}
+.tube-player-short{max-width:380px;margin-inline:auto}
+.tube-player-short iframe{aspect-ratio:9/16;max-height:650px;min-height:240px}
+.tube-end{text-align:center;font-size:12px;opacity:.65;padding:16px 0;margin:0}
+@container(max-width:440px){.tube-shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tube-thumb-short{max-height:290px}}

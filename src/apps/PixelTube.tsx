@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Bookmark, ChevronDown, Compass, ExternalLink, Flame, Play, Search, Trash2, Video, X } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronDown, Compass, Clapperboard, ExternalLink, Flame, Play, Search, Trash2, Video, X } from "lucide-react";
 import { youtubeEmbedUrl, youtubeVideoId, youtubeWatchUrl } from "../core/tube";
 import { filterTubeVideos, tubeCategories, tubeThumbnail, validateTubeFeed, type TubeCategory, type TubeFeed, type TubeVideo } from "../core/tubeFeed";
 import initialFeed from "../../public/tube-feed.json";
 import "./tube.css";
 
+type TubeView = "discover" | "shorts" | "saved" | "watch";
 type Saved = { id: string; name: string };
 const KEY = "pixelos-tube-saved";
 const FEATURED_CHANNEL = "UCAjipR1MDND0A7sPTH0yvvA";
@@ -19,10 +20,10 @@ function readSaved(): Saved[] {
 const compact = (n: number) => Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const dateLabel = (date: string) => Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric" }).format(new Date(date));
 
-function Thumbnail({id, title, large = false}: {id: string; title: string; large?: boolean}) {
+function Thumbnail({id, title, large = false, short = false}: {id: string; title: string; large?: boolean; short?: boolean}) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [id]);
-  return <div className={"tube-thumb" + (large ? " tube-thumb-large" : "")}>
+  return <div className={"tube-thumb" + (large ? " tube-thumb-large" : "") + (short ? " tube-thumb-short" : "")}>
     {!failed ? <img src={tubeThumbnail(id)} alt="" loading={large ? "eager" : "lazy"} onError={() => setFailed(true)} /> : <div className="tube-thumb-fallback"><Video size={32}/></div>}
     <span className="tube-thumb-play" aria-hidden="true"><Play size={19} fill="currentColor"/></span>
     <span className="tube-sr-only">{title}</span>
@@ -31,7 +32,7 @@ function Thumbnail({id, title, large = false}: {id: string; title: string; large
 function VideoCard({video, open, saved, toggleSave}: {video: TubeVideo; open: () => void; saved: boolean; toggleSave: () => void}) {
   return <article className="tube-card">
     <button type="button" className="tube-card-open" onClick={open} aria-label={"Watch " + video.title}>
-      <Thumbnail id={video.id} title={video.title}/>
+      <Thumbnail id={video.id} title={video.title} short={video.isShort === true}/>
       <div className="tube-card-info">
         <div className="tube-channel-dot" aria-hidden="true">{video.channel.slice(0,1)}</div>
         <div><h3>{video.title}</h3><p>{video.channel}</p><small>{typeof video.views === "number" && Number.isFinite(video.views) && video.views >= 0 ? compact(video.views) + " views · " : ""}{dateLabel(video.published)}</small></div>
@@ -47,7 +48,8 @@ export default function PixelTube() {
   const [submitted, setSubmitted] = useState("");
   const [category, setCategory] = useState<TubeCategory>("All");
   const [sort, setSort] = useState<"latest"|"popular">("latest");
-  const [view, setView] = useState<"discover"|"saved"|"watch">("discover");
+  const [view, setView] = useState<TubeView>("discover")
+  const [previousView, setPreviousView] = useState<"discover" | "shorts" | "saved">("discover");
   const [current, setCurrent] = useState<string | null>(null);
   const [saved, setSaved] = useState<Saved[]>(readSaved);
   const [name, setName] = useState("");
@@ -55,9 +57,10 @@ export default function PixelTube() {
   const [theatre, setTheatre] = useState(false);
   const [limit, setLimit] = useState(24);
   const app = useRef<HTMLElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
   const active = feed.videos.find(v => v.id === current);
   const isSaved = saved.some(item => item.id === current);
-  const selectView = (newView: "discover" | "saved" | "watch") => { setView(newView); app.current?.scrollTo({top:0}); };
+  const selectView = (newView: TubeView) => { setView(newView); app.current?.scrollTo({top:0}); };
   useEffect(() => {
     const controller = new AbortController();
     fetch("./tube-feed.json", {signal:controller.signal, cache:"no-cache"})
@@ -68,6 +71,7 @@ export default function PixelTube() {
   }, []);
 
   function openVideo(id: string) {
+    if (view !== "watch") setPreviousView(view);
     setCurrent(id);
     const existing = feed.videos.find(v => v.id === id);
     setName(saved.find(item => item.id === id)?.name || existing?.title || "");
@@ -93,6 +97,9 @@ export default function PixelTube() {
     setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24);
     setMessage(""); selectView("discover");
   }
+  function openShorts() {
+    setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24); setMessage(""); selectView("shorts");
+  }
   function updateSaved(items: Saved[]) {
     try {
       localStorage.setItem(KEY, JSON.stringify(items));
@@ -108,10 +115,20 @@ export default function PixelTube() {
     updateSaved([{ id, name: title.trim().slice(0,240) || "Video " + id }, ...saved]);
   }
 
-  const results = filterTubeVideos(submitted ? feed.videos : feed.videos.filter(v => v.fullLength === true), submitted, category, sort);
-  const featured = !submitted && category === "All" && sort === "latest" ? results.filter(v => v.channelId === FEATURED_CHANNEL).slice(0, 3) : [];
+  const shorts = view === "shorts";
+  const results = filterTubeVideos(shorts ? feed.videos.filter(v => v.isShort === true) : submitted ? feed.videos : feed.videos.filter(v => v.fullLength === true), submitted, category, sort);
+  const featured = !shorts && !submitted && category === "All" && sort === "latest" ? results.filter(v => v.channelId === FEATURED_CHANNEL).slice(0, 3) : [];
   const regular = results.filter(v => !featured.some(p => p.id === v.id));
-  const related = filterTubeVideos(feed.videos.filter(v=>v.id!==current && v.fullLength === true), "", active?.category || "All", "latest").slice(0,8);
+  const related = filterTubeVideos(feed.videos.filter(v=>v.id!==current && (active?.isShort ? v.isShort === true : v.fullLength === true)), "", active?.category || "All", "latest").slice(0,8);
+  useEffect(() => {
+    const node = more.current, root = app.current;
+    if (!node || !root || (view !== "discover" && view !== "shorts") || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) { observer.disconnect(); setLimit(n => n + 24); }
+    }, {root, rootMargin:"0px 0px 300px 0px"});
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [limit, regular.length, view, submitted, category, sort]);
   return (
     <section ref={app} className={"tube-app" + (theatre ? " tube-theatre" : "")}>
       <header className="tube-header">
@@ -127,29 +144,31 @@ export default function PixelTube() {
       <nav className="tube-nav" aria-label="Video library">
         <button onClick={home} aria-current={view==="discover"&&sort==="latest" ? "page":undefined}><Compass size={17}/> Discover</button>
         <button onClick={()=>{setSort("popular");setCategory("All");setQuery("");setSubmitted("");setLimit(24);selectView("discover");}} aria-current={view==="discover"&&sort==="popular" ? "page":undefined}><Flame size={17}/> Popular in feed</button>
+        <button onClick={openShorts} aria-current={view==="shorts" ? "page":undefined}><Clapperboard size={17}/> Shorts</button>
         <button onClick={()=>selectView("saved")} aria-current={view==="saved" ? "page":undefined}><Bookmark size={17}/> Watchlist</button>
       </nav>
       {message && <p role="status" className="tube-message">{message}</p>}
-      {view === "discover" && <>
+      {(view === "discover" || view === "shorts") && <>
         <div className="tube-category-row" role="group" aria-label="Categories">
           {tubeCategories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);setLimit(24);}}>{c}</button>)}
         </div>
         <div className="tube-feed-heading">
-          <div><h1>{submitted ? 'Results for “'+submitted+'”' : category!=="All" ? category : sort==="popular" ? "Popular in this feed" : "Discover"}</h1>
-          <p>{results.length} {submitted ? "videos" : "regular videos"} · {feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
+          <div><h1>{submitted ? 'Results for “'+submitted+'”' : shorts ? "Shorts" : category!=="All" ? category : sort==="popular" ? "Popular in this feed" : "Discover"}</h1>
+          <p>{results.length} {shorts ? "Shorts" : submitted ? "videos" : "regular videos"} · {feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
           <label className="tube-sort"><span className="tube-sr-only">Sort videos</span><select value={sort} onChange={e=>setSort(e.target.value==="popular"?"popular":"latest")}><option value="latest">Latest uploads</option><option value="popular">Most viewed</option></select><ChevronDown size={14}/></label>
         </div>
         {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setQuery("PixelRaid");setSubmitted("PixelRaid");setCategory("All");setLimit(24);}}>View channel videos</button></div><div className="tube-grid">{featured.map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div></section>}
         {featured.length>0 && regular.length>0 && <h2 className="tube-latest-heading">Latest from all channels</h2>}
-        {results.length > 0 ? <div className="tube-grid">{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
+        {results.length > 0 ? <div className={"tube-grid" + (shorts ? " tube-shorts-grid" : "")}>{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
           : <div className="tube-empty"><Search size={32}/><h2>No videos found</h2><p>Search the titles and channels in the current PixelTube feed, or paste a public YouTube video link.</p><button onClick={home}>Clear filters</button></div>}
-        {regular.length > limit && <button className="tube-more" onClick={()=>setLimit(n=>n+24)}>Show more videos <ChevronDown size={16}/></button>}
-        <p className="tube-note">Discover shows regular videos, not Shorts. Search covers the public channel catalogue, not all of YouTube.</p>
+        {regular.length > limit && <button ref={more} className="tube-more" onClick={()=>setLimit(n=>n+24)}>Show more {shorts ? "Shorts" : "videos"} <ChevronDown size={16}/></button>}
+        {regular.length <= limit && results.length > 0 && <p className="tube-end">You’re caught up with this feed. New uploads appear as it refreshes.</p>}
+        <p className="tube-note">Discover shows regular videos. Shorts has its own feed. Search covers the public channel catalogue, not all of YouTube.</p>
       </>}
       {view==="watch" && current && <main className="tube-watch">
         <div className="tube-main">
-          <button className="tube-back" onClick={()=>selectView("discover")}><ArrowLeft size={16}/> Back to videos</button>
-          <div className="tube-player"><iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
+          <button className="tube-back" onClick={()=>selectView(previousView)}><ArrowLeft size={16}/> Back to {previousView === "shorts" ? "Shorts" : previousView === "saved" ? "watchlist" : "videos"}</button>
+          <div className={"tube-player" + (active?.isShort ? " tube-player-short" : "")}><iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
           <h1 className="tube-watch-title">{active?.title || saved.find(v=>v.id===current)?.name || "YouTube video"}</h1>
           {active && <p className="tube-watch-meta">{active.channel} · {dateLabel(active.published)}</p>}
           <div className="tube-actions">

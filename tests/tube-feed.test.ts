@@ -17,6 +17,13 @@ describe("PixelTube public catalogue", () => {
     expect(regular.filter(v => v.channelId === "UCAjipR1MDND0A7sPTH0yvvA").length).toBeGreaterThan(0);
     expect(videos.some(v => v.fullLength !== true)).toBe(true);
   });
+  it("identifies Shorts using the separate public shorts playlists", () => {
+    const {videos} = validateTubeFeed(snapshot);
+    const shorts = videos.filter(v => v.isShort === true);
+    expect(shorts.length).toBeGreaterThan(30);
+    expect(shorts.every(v => v.fullLength !== true)).toBe(true);
+    expect(shorts.some(v => v.channelId === "UCAjipR1MDND0A7sPTH0yvvA")).toBe(true);
+  });
   it("filters by text, category and view sorting", () => {
     const feed = validateTubeFeed(snapshot);
     const nasa = filterTubeVideos(feed.videos, "nasa", "Science");

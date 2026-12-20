@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-const snapshot = JSON.parse(readFileSync(new URL("../../public/tube-feed.json", import.meta.url), "utf8")) as { videos: { title: string; fullLength?: boolean }[] };
+const snapshot = JSON.parse(readFileSync(new URL("../../public/tube-feed.json", import.meta.url), "utf8")) as { videos: { title: string; fullLength?: boolean; isShort?: boolean }[] };
 
 test("PixelTube has a real feed, searchable categories, native playback and a local watchlist", async ({ page }) => {
   await page.route("https://www.youtube.com/embed/**", route => route.fulfill({ contentType: "text/html", body: "<p>Mock embedded player</p>" }));
@@ -38,4 +38,25 @@ test("PixelTube has a real feed, searchable categories, native playback and a lo
   await page.getByRole("button", {name:"Open watchlist"}).click();
   await page.getByRole("button", { name: "Remove My video" }).click();
   await expect(page.getByRole("button", { name: "My video YouTube video" })).toHaveCount(0);
+});
+
+test("Discover loads more real videos on scroll and Shorts play separately", async ({page}) => {
+  await page.route("https://www.youtube.com/embed/**", route => route.fulfill({ contentType: "text/html", body: "<p>Mock embedded player</p>" }));
+  await page.route("https://i.ytimg.com/**", route => route.fulfill({ status: 404 }));
+  await page.goto("/?app=tube");
+  await page.locator(".boot-screen").waitFor({ state: "hidden" });
+  await expect(page.locator(".tube-card").first()).toBeVisible();
+  const initial = await page.locator(".tube-card").count();
+  await page.locator(".tube-more").scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator(".tube-card").count()).toBeGreaterThan(initial);
+  await page.getByRole("button", {name:"Shorts", exact:true}).click();
+  await expect(page.getByRole("heading", {name:"Shorts", exact:true})).toBeVisible();
+  const shortTitles = new Set(snapshot.videos.filter(v => v.isShort).map(v => v.title));
+  const rendered = await page.locator(".tube-card h3").allTextContents();
+  expect(rendered.length).toBeGreaterThan(0);
+  expect(rendered.every(title => shortTitles.has(title))).toBe(true);
+  await page.locator(".tube-card-open").first().click();
+  await expect(page.locator(".tube-player-short iframe")).toBeVisible();
+  await page.getByRole("button", {name:"Back to Shorts"}).click();
+  await expect(page.getByRole("heading", {name:"Shorts", exact:true})).toBeVisible();
 });

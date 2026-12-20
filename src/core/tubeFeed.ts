@@ -11,6 +11,7 @@ export type TubeVideo = {
   published: string;
   views?: number;
   fullLength?: boolean;
+  isShort?: boolean;
 };
 export type TubeFeed = { updatedAt: string | null; videos: TubeVideo[] };
 
