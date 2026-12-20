@@ -12,7 +12,15 @@ export function NativePage({id,url,state}:{id:string;url:string;state?:NativeSta
     let previous="",last=0,disposed=false;
     const sync=()=>{
       if(disposed)return;
-      const el=ref.current,rect=el?.getBoundingClientRect();
+      const el=ref.current,source=el?.getBoundingClientRect();
+      let rect=source?{x:source.x,y:source.y,width:source.width,height:source.height,right:source.right,bottom:source.bottom}:undefined;
+      const dock=document.querySelector(".dock-region");
+      const d=dock?.getBoundingClientRect();
+      if(rect&&d&&d.width>0&&d.height>0&&d.x<rect.right&&d.right>rect.x&&d.y<rect.bottom&&d.bottom>rect.y){
+        if(dock?.classList.contains("position-left")){rect.x=Math.max(rect.x,d.right);rect.width=rect.right-rect.x;}
+        else if(dock?.classList.contains("position-right")){rect.right=Math.min(rect.right,d.x);rect.width=rect.right-rect.x;}
+        else{rect.bottom=Math.min(rect.bottom,d.y);rect.height=rect.bottom-rect.y;}
+      }
       let bounds:Bounds|null=null;
       if(el&&rect&&document.visibilityState==="visible"&&el.closest('[data-gx-front="true"]')&&el.closest('[data-gx-native="true"]')&&rect.width>=32&&rect.height>=32&&rect.x>=0&&rect.y>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight){
         const points=[.02,.5,.98].flatMap(x=>[.02,.5,.98].map(y=>[rect.x+rect.width*x,rect.y+rect.height*y]));
