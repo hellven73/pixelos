@@ -194,13 +194,14 @@ export const useOS = create<State>()(
       windows: [],
       settings: defaults,
       flowAdded: true,
-      experienceVersion: 4,
+      experienceVersion: 5,
       installed: [
         "studio",
         "clock",
         "websites",
         "entertainment",
         "tube",
+        "chat",
         "console",
         "weather",
         "trip",
@@ -466,6 +467,7 @@ export const useOS = create<State>()(
           installed: [
             ...new Set<AppId>([
               ...safe.installed,
+              ...((p.experienceVersion || 0) < 5 ? (["chat"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 4 ? (["tube"] as AppId[]) : []),
               "study",
               "mail",
@@ -486,7 +488,7 @@ export const useOS = create<State>()(
                 : []),
             ]),
           ],
-          experienceVersion: 4,
+          experienceVersion: 5,
           flowAdded: true,
           bookmarks: safe.bookmarks.map(githubLaunchUrl),
           windows,

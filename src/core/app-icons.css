@@ -35,3 +35,5 @@
 .pixelos .icon-weather { --icon-top:#6acbff; --icon-bottom:#316fdb; --icon-ink:#fff0a5; }
 .pixelos .icon-tube { --icon-top:#ff6269; --icon-bottom:#ce1636; }
 .pixelos .icon-tube > svg { fill: currentColor; stroke-width: 1.5; transform: translateX(2%); }
+
+.pixelos .icon-chat { --icon-top:#b2a0ff; --icon-bottom:#6541c3; }

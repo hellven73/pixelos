@@ -3,6 +3,7 @@ export type AppId =
   | "clock"
   | "websites"
   | "tube"
+  | "chat"
   | "entertainment"
   | "console"
   | "weather"

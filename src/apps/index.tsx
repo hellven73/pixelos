@@ -4,6 +4,7 @@ import { ErrorBoundary } from "../core/ErrorBoundary";
 const Studio = lazy(() => import("./Studio"));
 const Clock = lazy(() => import("./Clock"));
 const Websites = lazy(() => import("./Websites"));
+const PixelChat = lazy(() => import("./PixelChat"));
 const PixelTube = lazy(() => import("./PixelTube"));
 const Entertainment = lazy(() => import("./Entertainment"));
 const Console = lazy(() => import("./Console"));
@@ -40,6 +41,8 @@ export function Application({ win }: { win: Win }) {
           <Clock />
         ) : app === "websites" ? (
           <Websites />
+        ) : app === "chat" ? (
+          <PixelChat />
         ) : app === "tube" ? (
           <PixelTube />
         ) : app === "entertainment" ? (

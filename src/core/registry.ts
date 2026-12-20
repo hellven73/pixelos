@@ -1,5 +1,6 @@
 import {
   ShieldCheck,
+  MessagesSquare,
   PanelsTopLeft,
   Timer,
   Tv,
@@ -347,6 +348,19 @@ const manifests: AppManifest[] = [
     offline: true,
     permissions: ["Website shortcuts"],
     version: "3.0",
+  },
+  {
+    id: "chat",
+    name: "PixelChat",
+    short: "Chat",
+    icon: MessagesSquare,
+    color: "#a78bfa",
+    category: "Communication",
+    description: "Private conversations and invitation-only groups with PixelID.",
+    offline: false,
+    permissions: ["PixelID authentication", "Private messages"],
+    version: "1.0",
+    mobileCompatible: true,
   },
   {
     id: "tube",

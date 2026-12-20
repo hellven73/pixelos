@@ -79,6 +79,7 @@ export default function Shell() {
     "arcade",
     "study",
     "mail",
+    "chat",
     "trip",
     "maps",
     "store",
