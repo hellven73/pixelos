@@ -10,6 +10,7 @@ export type TubeVideo = {
   category: Exclude<TubeCategory, "All">;
   published: string;
   views?: number;
+  fullLength?: boolean;
 };
 export type TubeFeed = { updatedAt: string | null; videos: TubeVideo[] };
 

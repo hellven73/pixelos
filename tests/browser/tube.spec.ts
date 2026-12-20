@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const snapshot = JSON.parse(readFileSync(new URL("../../public/tube-feed.json", import.meta.url), "utf8")) as { videos: { title: string; fullLength?: boolean }[] };
 
 test("PixelTube has a real feed, searchable categories, native playback and a local watchlist", async ({ page }) => {
   await page.route("https://www.youtube.com/embed/**", route => route.fulfill({ contentType: "text/html", body: "<p>Mock embedded player</p>" }));
@@ -8,6 +10,11 @@ test("PixelTube has a real feed, searchable categories, native playback and a lo
   const input = page.getByLabel("Search videos or paste a YouTube link");
   await expect(page.getByRole("heading", {name:"Featured: PixelRaid"})).toBeVisible();
   await expect(page.locator(".tube-card").first()).toBeVisible();
+  const regularTitles = new Set(snapshot.videos.filter(v => "fullLength" in v && v.fullLength === true).map(v => v.title));
+  const rendered = await page.locator(".tube-card h3").allTextContents();
+  expect(rendered.length).toBeGreaterThan(0);
+  expect(rendered.every(title => regularTitles.has(title))).toBe(true);
+  await expect(page.locator(".tube-feed-heading")).toContainText("regular videos");
   await input.fill("NASA");
   await page.locator(".tube-search").getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("heading", {name:"Results for “NASA”"})).toBeVisible();

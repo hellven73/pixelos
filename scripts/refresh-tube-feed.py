@@ -24,14 +24,16 @@ CHANNELS = [
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "media": "http://search.yahoo.com/mrss/"}
 PATH = pathlib.Path(__file__).resolve().parents[1] / "public" / "tube-feed.json"
 
-def fetch(channel):
+def fetch(channel, full_length=False):
     channel_id, category = channel
-    url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + channel_id
+    url = "https://www.youtube.com/feeds/videos.xml?" + (("playlist_id=UULF" + channel_id[2:]) if full_length else ("channel_id=" + channel_id))
     response = subprocess.run(["curl", "--fail", "--silent", "--show-error", "--max-time", "15", "--proto", "=https", url], capture_output=True, check=True)
     if len(response.stdout) > 1_000_000:
         raise ValueError("Unexpected feed size")
     root = ET.fromstring(response.stdout)
-    name = root.findtext("a:title", namespaces=NS) or ""
+    name = root.findtext("a:author/a:name", namespaces=NS) or root.findtext("a:title", namespaces=NS) or ""
+    if full_length and root.findtext("yt:playlistId", namespaces=NS) != "UULF" + channel_id[2:]:
+        raise ValueError("Unexpected upload playlist")
     if not name:
         raise ValueError("Missing channel")
     items = []
@@ -53,6 +55,8 @@ def fetch(channel):
         stats = e.find("media:group/media:community/media:statistics", NS)
         if stats is not None and (stats.get("views") or "").isdigit():
             item["views"] = int(stats.get("views"))
+        if full_length:
+            item["fullLength"] = True
         items.append(item)
     if not items:
         raise ValueError("No valid entries")
@@ -65,25 +69,31 @@ def refresh():
     videos = []
     sources = []
     fetched = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        futures = {pool.submit(fetch, ch): ch for ch in CHANNELS}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        futures = {pool.submit(fetch, ch, full): (ch, full) for ch in CHANNELS for full in (False, True)}
         for future in concurrent.futures.as_completed(futures):
-            cid, category = futures[future]
+            (cid, category), full = futures[future]
             try:
                 items = future.result()
                 videos.extend(items)
-                sources.append({"id": cid, "name": items[0]["channel"], "category": category, "updatedAt": now})
+                if not full:
+                    sources.append({"id": cid, "name": items[0]["channel"], "category": category, "updatedAt": now})
                 fetched += 1
-                print(f"PixelTube: {items[0]['channel']} — {len(items)} public uploads")
+                print(f"PixelTube: {items[0]['channel']} — {len(items)} {'regular videos' if full else 'public uploads'}")
             except Exception:
-                previous = [v for v in old if v.get("channelId") == cid]
+                previous = [v for v in old if v.get("channelId") == cid and (not full or v.get("fullLength") is True)]
                 videos.extend(previous)
-                sources.extend([s for s in before.get("channels", []) if s.get("id") == cid])
-                print(f"PixelTube: {category} feed temporarily unavailable; retained {len(previous)} previous uploads")
+                if not full:
+                    sources.extend([s for s in before.get("channels", []) if s.get("id") == cid])
+                print(f"PixelTube: {category} {'regular video' if full else 'upload'} feed temporarily unavailable; retained {len(previous)} previous uploads")
     if not fetched:
         print("PixelTube: keeping last published catalogue.")
         return
-    unique = {v["id"]: v for v in videos}
+    # Regular-video playlist membership is authoritative, regardless of fetch order.
+    unique = {}
+    for v in videos:
+        if v["id"] not in unique or v.get("fullLength") is True:
+            unique[v["id"]] = v
     result = {"updatedAt": now, "channels": sorted(sources, key=lambda c: c["name"]),
               "videos": sorted(unique.values(), key=lambda v: v["published"], reverse=True)}
     PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

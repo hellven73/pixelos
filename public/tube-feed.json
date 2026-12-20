@@ -1,53 +1,53 @@
 {
-  "updatedAt": "2026-12-20T01:19:15.470694+00:00",
+  "updatedAt": "2026-12-20T01:23:49.221550+00:00",
   "channels": [
     {
       "id": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "name": "Google for Developers",
       "category": "Technology",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UCP-Ng5SXUEt0VE-TXqRdL6g",
       "name": "LEGO",
       "category": "Creativity",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UC1sELGmy5jp5fQUugmuYlXQ",
       "name": "Minecraft",
       "category": "Gaming",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
       "name": "NASA",
       "category": "Science",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UCAjipR1MDND0A7sPTH0yvvA",
       "name": "PixelRaid",
       "category": "Gaming",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UCIOEiCUe61w47MzBfMHlziQ",
       "name": "Sydney Symphony Orchestra",
       "category": "Music",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UCsooa4yRKGN_zEE8iknghZA",
       "name": "TED-Ed",
       "category": "Learning",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     },
     {
       "id": "UCQk7fWv15ChjMJLCRVmtApw",
       "name": "World Athletics",
       "category": "Sports",
-      "updatedAt": "2026-12-20T01:19:15.470694+00:00"
+      "updatedAt": "2026-12-20T01:23:49.221550+00:00"
     }
   ],
   "videos": [
@@ -67,7 +67,8 @@
       "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
       "category": "Creativity",
       "published": "2026-12-19T17:00:29+00:00",
-      "views": 963
+      "views": 963,
+      "fullLength": true
     },
     {
       "id": "PZDffMPG-5w",
@@ -76,7 +77,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-19T17:00:03+00:00",
-      "views": 1497
+      "views": 1519,
+      "fullLength": true
     },
     {
       "id": "i_nt-patFaY",
@@ -94,7 +96,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-18T17:00:17+00:00",
-      "views": 94105
+      "views": 94319,
+      "fullLength": true
     },
     {
       "id": "yUmfe315j5o",
@@ -103,7 +106,8 @@
       "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
       "category": "Gaming",
       "published": "2026-12-18T17:00:02+00:00",
-      "views": 316301
+      "views": 316489,
+      "fullLength": true
     },
     {
       "id": "yCyfpU1gJVw",
@@ -121,7 +125,8 @@
       "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
       "category": "Creativity",
       "published": "2026-12-18T15:00:19+00:00",
-      "views": 19407
+      "views": 19437,
+      "fullLength": true
     },
     {
       "id": "FrlRM4YkmpM",
@@ -130,7 +135,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-18T14:23:42+00:00",
-      "views": 1753
+      "views": 1753,
+      "fullLength": true
     },
     {
       "id": "HpqwM18zCrs",
@@ -139,7 +145,8 @@
       "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
       "category": "Creativity",
       "published": "2026-12-18T07:00:15+00:00",
-      "views": 761
+      "views": 761,
+      "fullLength": true
     },
     {
       "id": "Qk0JZ5ca6oU",
@@ -148,7 +155,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-17T20:00:13+00:00",
-      "views": 46677
+      "views": 46711,
+      "fullLength": true
     },
     {
       "id": "xLO--88SeS4",
@@ -175,7 +183,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-17T17:00:18+00:00",
-      "views": 342545
+      "views": 343200,
+      "fullLength": true
     },
     {
       "id": "Jt-18xu2hGg",
@@ -184,7 +193,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-12-17T16:00:08+00:00",
-      "views": 504478
+      "views": 504067,
+      "fullLength": true
     },
     {
       "id": "wIOsAB48xVY",
@@ -193,7 +203,8 @@
       "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
       "category": "Creativity",
       "published": "2026-12-17T15:00:29+00:00",
-      "views": 70204
+      "views": 70255,
+      "fullLength": true
     },
     {
       "id": "5Tj4rPnNx2U",
@@ -211,7 +222,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-17T13:00:35+00:00",
-      "views": 1990
+      "views": 1990,
+      "fullLength": true
     },
     {
       "id": "-7rurBIgjgw",
@@ -229,7 +241,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-16T20:02:35+00:00",
-      "views": 195386
+      "views": 195427,
+      "fullLength": true
     },
     {
       "id": "YdxxmS1vl9k",
@@ -256,7 +269,18 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-16T17:00:19+00:00",
-      "views": 34475
+      "views": 34511,
+      "fullLength": true
+    },
+    {
+      "id": "45Op9r9jJGY",
+      "title": "Reacting to the MOST STRESSFUL LEGO Fails 😢 💔 With Syndicate & More | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-16T15:00:33+00:00",
+      "views": 12420,
+      "fullLength": true
     },
     {
       "id": "eGxEe9Kr-jU",
@@ -265,7 +289,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-16T13:00:33+00:00",
-      "views": 3955
+      "views": 3955,
+      "fullLength": true
     },
     {
       "id": "cKqN8QY-KiI",
@@ -292,7 +317,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-15T17:00:08+00:00",
-      "views": 191999
+      "views": 192109,
+      "fullLength": true
     },
     {
       "id": "OwC1GfKu1pQ",
@@ -319,7 +345,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-12-15T16:00:06+00:00",
-      "views": 175629
+      "views": 175601,
+      "fullLength": true
     },
     {
       "id": "-KL1OtKHW-k",
@@ -328,7 +355,18 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-15T13:00:37+00:00",
-      "views": 3058
+      "views": 3058,
+      "fullLength": true
+    },
+    {
+      "id": "5cZZHga0Yxs",
+      "title": "新しい冒険が待ってるよ！夢の世界へ出発！😴💤 | レゴ ドリームズ シーズン3の紹介ビデオ | レゴ ドリームズ",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-15T07:30:35+00:00",
+      "views": 891,
+      "fullLength": true
     },
     {
       "id": "msZWlJOuw2E",
@@ -412,6 +450,16 @@
       "views": 2371
     },
     {
+      "id": "0ojJMO0TkU0",
+      "title": "LEGO Marvel Avengers: Cloud of Doom! 🌩️ Cartoons for Kids | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-14T17:00:36+00:00",
+      "views": 101886,
+      "fullLength": true
+    },
+    {
       "id": "-TdPrW_yVek",
       "title": "🎹 Turning everyday sounds into music with Gemini 4",
       "channel": "Google for Developers",
@@ -427,7 +475,8 @@
       "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
       "category": "Sports",
       "published": "2026-12-14T13:00:06+00:00",
-      "views": 6458
+      "views": 6458,
+      "fullLength": true
     },
     {
       "id": "XQ6x5mf0e9I",
@@ -439,6 +488,16 @@
       "views": 1059448
     },
     {
+      "id": "6JAfU9JZf_M",
+      "title": "Can We Fix Our LEGO Ferrari in Time? | Bricks On Track: Episode 6 | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-13T11:00:32+00:00",
+      "views": 95495,
+      "fullLength": true
+    },
+    {
       "id": "hcQmCCgswlc",
       "title": "MINECRAFT SOUNDS IN REAL LIFE",
       "channel": "Minecraft",
@@ -448,13 +507,34 @@
       "views": 1944015
     },
     {
+      "id": "CopLIaWo7xM",
+      "title": "Can LEGO City Survive THIS? 😱 | Most Impossible Challenges Compilation! 🎯 | LEGO City",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-12T13:00:03+00:00",
+      "views": 10595,
+      "fullLength": true
+    },
+    {
+      "id": "Y2W4zaKdQbw",
+      "title": "ロボットファイトクラブ 🤖💥 | シーズン3第14話 | フルエピソード | レゴ ドリームズ",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-12T02:00:28+00:00",
+      "views": 648,
+      "fullLength": true
+    },
+    {
       "id": "E02Hngge0zI",
       "title": "Make fast multimodal decisions with the Gemini Decisions API",
       "channel": "Google for Developers",
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-11T20:00:05+00:00",
-      "views": 26089
+      "views": 26157,
+      "fullLength": true
     },
     {
       "id": "U-h2B8L5haQ",
@@ -463,7 +543,18 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-11T17:06:18+00:00",
-      "views": 1341526
+      "views": 1352539,
+      "fullLength": true
+    },
+    {
+      "id": "b0J_sCLC1iw",
+      "title": "Full Men's Decathlon | World Athletics Championships Tokyo 25",
+      "channel": "World Athletics",
+      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
+      "category": "Sports",
+      "published": "2026-12-11T17:00:02+00:00",
+      "views": 14177,
+      "fullLength": true
     },
     {
       "id": "uEaiEyzxfZ0",
@@ -475,13 +566,24 @@
       "views": 1057739
     },
     {
+      "id": "eBJ_uN6Sosw",
+      "title": "The Ferrari Team Sees Our LEGO F1 Car! | Bricks On Track: Episode 5 | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-11T15:00:37+00:00",
+      "views": 132912,
+      "fullLength": true
+    },
+    {
       "id": "FGd_XePbvM8",
       "title": "5 Cool Things You Can Build with Nano Banana 3",
       "channel": "Google for Developers",
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-11T00:00:04+00:00",
-      "views": 2839513
+      "views": 2861044,
+      "fullLength": true
     },
     {
       "id": "dA78OFusCkU",
@@ -490,7 +592,18 @@
       "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
       "category": "Gaming",
       "published": "2026-12-10T18:00:38+00:00",
-      "views": 690446
+      "views": 690594,
+      "fullLength": true
+    },
+    {
+      "id": "2o5CehmCx7g",
+      "title": "Full Women's Heptathlon | World Athletics Championships Tokyo 25",
+      "channel": "World Athletics",
+      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
+      "category": "Sports",
+      "published": "2026-12-10T17:00:33+00:00",
+      "views": 32485,
+      "fullLength": true
     },
     {
       "id": "kuE4-zyoUNY",
@@ -502,13 +615,34 @@
       "views": 989990
     },
     {
+      "id": "EZk0MM1mTH8",
+      "title": "These LEGO Stop-Motion Animations are FAN-MADE?? 🤯 Ft. Syndicate & Generic Stud! | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-09T15:00:09+00:00",
+      "views": 84944,
+      "fullLength": true
+    },
+    {
+      "id": "EEU9gMBTJFs",
+      "title": "スリルレベルMAXのスタントフィーバータイム 🚨💥 | S2総集編 | 40分 | げんかいとっぱだ！レゴ シティ！",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-09T07:00:26+00:00",
+      "views": 1800,
+      "fullLength": true
+    },
+    {
       "id": "wr_RP850CIY",
       "title": "What Googlers built with Gemini 4 Neon",
       "channel": "Google for Developers",
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-09T00:00:37+00:00",
-      "views": 8765498
+      "views": 8767417,
+      "fullLength": true
     },
     {
       "id": "hrISPUpa3sc",
@@ -517,7 +651,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-12-08T16:00:56+00:00",
-      "views": 973191
+      "views": 973128,
+      "fullLength": true
     },
     {
       "id": "YabFtogn8AU",
@@ -526,7 +661,8 @@
       "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
       "category": "Gaming",
       "published": "2026-12-08T16:00:08+00:00",
-      "views": 3882556
+      "views": 3882710,
+      "fullLength": true
     },
     {
       "id": "sdqmf-ZuWJ4",
@@ -538,6 +674,16 @@
       "views": 960185
     },
     {
+      "id": "G3gVWpYJ3YE",
+      "title": "LEGO Marvel Avengers: Slice of Doom! 🍕 Cartoons for Kids | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-07T17:00:04+00:00",
+      "views": 223380,
+      "fullLength": true
+    },
+    {
       "id": "1NnJYU17ulc",
       "title": "Live High-Definition Views from the International Space Station (Official NASA Stream)",
       "channel": "NASA",
@@ -545,6 +691,16 @@
       "category": "Science",
       "published": "2026-12-07T14:35:57+00:00",
       "views": 181043
+    },
+    {
+      "id": "I8yqXHdTBes",
+      "title": "Full Men's Triple Jump Final | World Athletics Championships Tokyo 25",
+      "channel": "World Athletics",
+      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
+      "category": "Sports",
+      "published": "2026-12-06T17:00:34+00:00",
+      "views": 27617,
+      "fullLength": true
     },
     {
       "id": "4WLyU3y6Nq0",
@@ -556,6 +712,16 @@
       "views": 1220654
     },
     {
+      "id": "5aihd78AlCY",
+      "title": "Our First LEGO F1 Car Drives! But What Was That Noise? | Bricks On Track: Episode 4 | LEGO",
+      "channel": "LEGO",
+      "channelId": "UCP-Ng5SXUEt0VE-TXqRdL6g",
+      "category": "Creativity",
+      "published": "2026-12-06T11:00:08+00:00",
+      "views": 533620,
+      "fullLength": true
+    },
+    {
       "id": "_hdr0o7qzQM",
       "title": "AM I OK???",
       "channel": "Minecraft",
@@ -563,6 +729,16 @@
       "category": "Gaming",
       "published": "2026-12-05T16:00:19+00:00",
       "views": 1807227
+    },
+    {
+      "id": "ImGxHZV5BJ8",
+      "title": "Full Men's & Women's 35km Race Walk Final | World Athletics Championships Tokyo 25",
+      "channel": "World Athletics",
+      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
+      "category": "Sports",
+      "published": "2026-12-05T13:00:18+00:00",
+      "views": 10022,
+      "fullLength": true
     },
     {
       "id": "m6uC7bJwWLY",
@@ -580,7 +756,8 @@
       "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
       "category": "Science",
       "published": "2026-12-03T20:59:53+00:00",
-      "views": 1790590
+      "views": 1790737,
+      "fullLength": true
     },
     {
       "id": "GaPpzKrdoLk",
@@ -589,7 +766,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-03T20:00:32+00:00",
-      "views": 16341
+      "views": 16341,
+      "fullLength": true
     },
     {
       "id": "aZBP6Ay8YX4",
@@ -598,7 +776,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-12-03T17:13:55+00:00",
-      "views": 170435
+      "views": 170438,
+      "fullLength": true
     },
     {
       "id": "y5uNG-0_HpA",
@@ -607,7 +786,18 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-12-03T16:01:10+00:00",
-      "views": 1402263
+      "views": 1402222,
+      "fullLength": true
+    },
+    {
+      "id": "qb9jrqA-dIU",
+      "title": "Full Men's & Women's 20km Race Walk Final | World Athletics Championships Tokyo 25",
+      "channel": "World Athletics",
+      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
+      "category": "Sports",
+      "published": "2026-12-03T13:00:01+00:00",
+      "views": 7624,
+      "fullLength": true
     },
     {
       "id": "I0Pvojp9QyM",
@@ -616,7 +806,8 @@
       "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
       "category": "Gaming",
       "published": "2026-12-01T17:00:37+00:00",
-      "views": 843218
+      "views": 843238,
+      "fullLength": true
     },
     {
       "id": "o5S5YWSfoK4",
@@ -625,7 +816,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-12-01T16:00:54+00:00",
-      "views": 681828
+      "views": 681811,
+      "fullLength": true
     },
     {
       "id": "OcSLIfTf4uY",
@@ -679,7 +871,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-11-25T20:00:15+00:00",
-      "views": 43523
+      "views": 43523,
+      "fullLength": true
     },
     {
       "id": "1IVlILdETAw",
@@ -688,7 +881,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-24T16:01:11+00:00",
-      "views": 6026199
+      "views": 6026199,
+      "fullLength": true
     },
     {
       "id": "LwQMevphh10",
@@ -706,7 +900,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-11-23T20:00:28+00:00",
-      "views": 197685
+      "views": 197685,
+      "fullLength": true
     },
     {
       "id": "TQUqnOtUC_M",
@@ -715,7 +910,8 @@
       "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
       "category": "Science",
       "published": "2026-11-23T19:01:03+00:00",
-      "views": 94548
+      "views": 94548,
+      "fullLength": true
     },
     {
       "id": "224QFgY9PTM",
@@ -724,7 +920,8 @@
       "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
       "category": "Science",
       "published": "2026-11-23T16:20:05+00:00",
-      "views": 1761386
+      "views": 1761386,
+      "fullLength": true
     },
     {
       "id": "WN-JK-hMAyg",
@@ -733,7 +930,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-11-20T20:00:04+00:00",
-      "views": 50700
+      "views": 50700,
+      "fullLength": true
     },
     {
       "id": "fTDvp9CBXoQ",
@@ -751,7 +949,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-11-19T22:00:25+00:00",
-      "views": 397
+      "views": 397,
+      "fullLength": true
     },
     {
       "id": "oPgE-ECuJEs",
@@ -769,7 +968,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-19T15:59:54+00:00",
-      "views": 715570
+      "views": 715554,
+      "fullLength": true
     },
     {
       "id": "f2bpv9mFUeE",
@@ -778,7 +978,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-11-18T20:00:24+00:00",
-      "views": 22925
+      "views": 22925,
+      "fullLength": true
     },
     {
       "id": "aRIFzzr_Mi0",
@@ -787,7 +988,8 @@
       "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
       "category": "Technology",
       "published": "2026-11-17T17:00:29+00:00",
-      "views": 4889723
+      "views": 4889723,
+      "fullLength": true
     },
     {
       "id": "dkocGur84i8",
@@ -796,7 +998,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-17T16:00:59+00:00",
-      "views": 316447
+      "views": 316447,
+      "fullLength": true
     },
     {
       "id": "K8DG7LUTbaM",
@@ -805,7 +1008,38 @@
       "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
       "category": "Science",
       "published": "2026-11-16T19:05:29+00:00",
-      "views": 101859
+      "views": 101859,
+      "fullLength": true
+    },
+    {
+      "id": "s0w_pTOXDBQ",
+      "title": "MINECRAFT DUNGEONS II | The Humblers Awaken – Announce Trailer",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-11-15T19:26:21+00:00",
+      "views": 898096,
+      "fullLength": true
+    },
+    {
+      "id": "5um9-i2Ta7w",
+      "title": "NEW WEAPON AND OFF-HAND FOR BEDROCK! | TwitchCon San Diego",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-11-15T00:00:36+00:00",
+      "views": 3079533,
+      "fullLength": true
+    },
+    {
+      "id": "vLAegkGGWrM",
+      "title": "Building with Gemini in Google Antigravity",
+      "channel": "Google for Developers",
+      "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+      "category": "Technology",
+      "published": "2026-11-12T17:00:11+00:00",
+      "views": 26636,
+      "fullLength": true
     },
     {
       "id": "aDblEBU41nA",
@@ -814,7 +1048,18 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-12T16:01:11+00:00",
-      "views": 586966
+      "views": 586961,
+      "fullLength": true
+    },
+    {
+      "id": "x7nvbiNKkio",
+      "title": "Remix Your World | Sound Effects Packs are here!",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-11-10T18:00:27+00:00",
+      "views": 773967,
+      "fullLength": true
     },
     {
       "id": "nBVuemyrMgE",
@@ -823,7 +1068,48 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-10T16:01:00+00:00",
-      "views": 692704
+      "views": 692686,
+      "fullLength": true
+    },
+    {
+      "id": "8JGY7vGkMX0",
+      "title": "Introducing Minecraft Realms Pro",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-11-09T19:00:46+00:00",
+      "views": 511802,
+      "fullLength": true
+    },
+    {
+      "id": "eXrd5sNdacA",
+      "title": "MAX POWER: Highlights from NASA’s First-Ever Tech Expo and Air Show",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-11-09T17:08:54+00:00",
+      "views": 91025,
+      "fullLength": true
+    },
+    {
+      "id": "hQsM8aYR5mw",
+      "title": "NASA Expands Lunar Delivery Network to Support Moon Base Development",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-11-07T22:50:57+00:00",
+      "views": 76166,
+      "fullLength": true
+    },
+    {
+      "id": "61S764A-TKo",
+      "title": "Apply to Become A NASA Astronaut",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-11-07T17:50:03+00:00",
+      "views": 478389,
+      "fullLength": true
     },
     {
       "id": "bw5tzcoEG88",
@@ -832,7 +1118,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-05T16:00:41+00:00",
-      "views": 207307
+      "views": 207307,
+      "fullLength": true
     },
     {
       "id": "GAVqjIz5i-Q",
@@ -841,7 +1128,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-11-04T03:31:19+00:00",
-      "views": 263
+      "views": 263,
+      "fullLength": true
     },
     {
       "id": "8EtdC9Bjubk",
@@ -850,7 +1138,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-11-03T16:00:34+00:00",
-      "views": 1231916
+      "views": 1231894,
+      "fullLength": true
     },
     {
       "id": "I0W8zrkdeWU",
@@ -859,7 +1148,18 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-11-01T08:02:57+00:00",
-      "views": 505
+      "views": 505,
+      "fullLength": true
+    },
+    {
+      "id": "rsOiZE19RVo",
+      "title": "Accelerate shipping to scale with Google Antigravity",
+      "channel": "Google for Developers",
+      "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+      "category": "Technology",
+      "published": "2026-10-29T20:00:20+00:00",
+      "views": 15376,
+      "fullLength": true
     },
     {
       "id": "8RPK5KwYhgA",
@@ -868,7 +1168,28 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-10-29T15:00:29+00:00",
-      "views": 1431186
+      "views": 1431180,
+      "fullLength": true
+    },
+    {
+      "id": "0FQoo8BjGIs",
+      "title": "Wilderness Bound: Haunts & Harvest Free Sound Effects Pack",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-10-28T17:00:21+00:00",
+      "views": 1009543,
+      "fullLength": true
+    },
+    {
+      "id": "npFlBoJM2Ts",
+      "title": "Minecraft on Nintendo Switch™ 2!",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-10-27T17:00:09+00:00",
+      "views": 1285286,
+      "fullLength": true
     },
     {
       "id": "nXvKDYRvTno",
@@ -877,7 +1198,8 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-10-27T15:00:17+00:00",
-      "views": 548057
+      "views": 548046,
+      "fullLength": true
     },
     {
       "id": "a_4eFB8pPwI",
@@ -886,7 +1208,58 @@
       "channelId": "UCsooa4yRKGN_zEE8iknghZA",
       "category": "Learning",
       "published": "2026-10-22T15:01:05+00:00",
-      "views": 612455
+      "views": 612450,
+      "fullLength": true
+    },
+    {
+      "id": "cnVftw9QWgg",
+      "title": "Minecraft x Dragon Ball Z - 1.1 Legends Update",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-10-21T15:00:30+00:00",
+      "views": 1357437,
+      "fullLength": true
+    },
+    {
+      "id": "Zezt6EsG9WE",
+      "title": "NASA Moon Base: Rovers and Lunar Terrain Vehicles (October 2026 Update)",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-10-20T15:02:15+00:00",
+      "views": 1090201,
+      "fullLength": true
+    },
+    {
+      "id": "5b3n-u_0QAI",
+      "title": "Planetary Defenders: This Is Not an Exercise",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-10-14T15:05:17+00:00",
+      "views": 705700,
+      "fullLength": true
+    },
+    {
+      "id": "3ND7Vf2Aeco",
+      "title": "MINECRAFT DUNGEONS II | Accolades Trailer",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-10-09T16:01:17+00:00",
+      "views": 598811,
+      "fullLength": true
+    },
+    {
+      "id": "ErAqN6gXqZQ",
+      "title": "NASA's SpaceX Crew-13 Mission (Official NASA Trailer)",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-09-30T18:48:20+00:00",
+      "views": 110639,
+      "fullLength": true
     },
     {
       "id": "pVpFDWhPcUA",
@@ -896,6 +1269,16 @@
       "category": "Gaming",
       "published": "2026-09-29T21:27:52+00:00",
       "views": 1
+    },
+    {
+      "id": "nHW7oH_kZd4",
+      "title": "MINECRAFT DUNGEONS II | Official Launch Trailer",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-09-29T15:00:06+00:00",
+      "views": 1900675,
+      "fullLength": true
     },
     {
       "id": "ChhBBCfWVRM",
@@ -952,6 +1335,26 @@
       "views": 15
     },
     {
+      "id": "AqUMUO_36T0",
+      "title": "MINECRAFT WORLD: ROLLERCOASTER AND HOTEL REVEALED! | Minecraft LIVE – SEPT 2026",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-09-28T18:00:22+00:00",
+      "views": 354189,
+      "fullLength": true
+    },
+    {
+      "id": "GYLNBxIdQ5k",
+      "title": "Community Pre-Show with Derapchu & Katie B | Minecraft LIVE – SEPT 2026",
+      "channel": "Minecraft",
+      "channelId": "UC1sELGmy5jp5fQUugmuYlXQ",
+      "category": "Gaming",
+      "published": "2026-09-28T13:00:27+00:00",
+      "views": 204983,
+      "fullLength": true
+    },
+    {
       "id": "INMbcTFxgm0",
       "title": "Remember Me For Centuries: A Song of Legend #edit",
       "channel": "PixelRaid",
@@ -985,7 +1388,8 @@
       "channelId": "UCAjipR1MDND0A7sPTH0yvvA",
       "category": "Gaming",
       "published": "2026-09-24T07:58:56+00:00",
-      "views": 316
+      "views": 316,
+      "fullLength": true
     },
     {
       "id": "LrmPv8qN5KI",
@@ -1030,7 +1434,58 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-09-24T05:57:46+00:00",
-      "views": 1346
+      "views": 1346,
+      "fullLength": true
+    },
+    {
+      "id": "IwZVXmQdX1E",
+      "title": "NASA Moon Base: The First Six Months",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-09-08T18:33:06+00:00",
+      "views": 539506,
+      "fullLength": true
+    },
+    {
+      "id": "90Kgw_SvK4w",
+      "title": "What It Takes",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-09-04T18:01:42+00:00",
+      "views": 336271,
+      "fullLength": true
+    },
+    {
+      "id": "jHKf1eHp3eQ",
+      "title": "Artemis III: Our Next Step Back to the Moon",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-09-03T18:49:04+00:00",
+      "views": 162893,
+      "fullLength": true
+    },
+    {
+      "id": "MVt2139voxk",
+      "title": "For Earth, With Love: Artemis II",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-09-03T17:14:03+00:00",
+      "views": 446610,
+      "fullLength": true
+    },
+    {
+      "id": "_oXt3-YDih4",
+      "title": "Artemis Origins: Humanity's Return to the Moon",
+      "channel": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "Science",
+      "published": "2026-09-02T17:23:04+00:00",
+      "views": 93540,
+      "fullLength": true
     },
     {
       "id": "dH_R_FDgKAY",
@@ -1039,7 +1494,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-08-25T02:17:20+00:00",
-      "views": 574
+      "views": 574,
+      "fullLength": true
     },
     {
       "id": "FeXdk41Inic",
@@ -1048,7 +1504,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-08-19T00:47:15+00:00",
-      "views": 261
+      "views": 261,
+      "fullLength": true
     },
     {
       "id": "Hw7LZl9ldMU",
@@ -1057,7 +1514,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-08-16T23:16:35+00:00",
-      "views": 1319
+      "views": 1319,
+      "fullLength": true
     },
     {
       "id": "tWdwhA4fAjE",
@@ -1066,7 +1524,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-08-13T23:00:21+00:00",
-      "views": 148
+      "views": 148,
+      "fullLength": true
     },
     {
       "id": "7dcJEqNkIOE",
@@ -1075,7 +1534,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-08-11T23:00:29+00:00",
-      "views": 2100
+      "views": 2100,
+      "fullLength": true
     },
     {
       "id": "JDU28TbSC4Y",
@@ -1084,7 +1544,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-07-19T22:15:39+00:00",
-      "views": 638
+      "views": 638,
+      "fullLength": true
     },
     {
       "id": "jxtFMZOSyHs",
@@ -1093,7 +1554,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-07-19T22:15:37+00:00",
-      "views": 417
+      "views": 417,
+      "fullLength": true
     },
     {
       "id": "YLn20CA7Lbs",
@@ -1102,7 +1564,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-07-07T08:39:50+00:00",
-      "views": 171
+      "views": 171,
+      "fullLength": true
     },
     {
       "id": "QgQE7TcYWCg",
@@ -1111,7 +1574,8 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-06-23T08:42:49+00:00",
-      "views": 441
+      "views": 441,
+      "fullLength": true
     },
     {
       "id": "i-_l9jsJaJI",
@@ -1129,7 +1593,38 @@
       "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
       "category": "Music",
       "published": "2026-05-21T05:54:23+00:00",
-      "views": 235
+      "views": 235,
+      "fullLength": true
+    },
+    {
+      "id": "1M7tcNA_QFE",
+      "title": "Cyberpunk 2077: Cold Cypher's Record Breaking Speedrun Secrets",
+      "channel": "PixelRaid",
+      "channelId": "UCAjipR1MDND0A7sPTH0yvvA",
+      "category": "Gaming",
+      "published": "2026-05-02T04:45:16+00:00",
+      "views": 23,
+      "fullLength": true
+    },
+    {
+      "id": "f7saGcQxVjg",
+      "title": "How to unlock the Phantom Liberty DLC in Cyberpunk 2077",
+      "channel": "PixelRaid",
+      "channelId": "UCAjipR1MDND0A7sPTH0yvvA",
+      "category": "Gaming",
+      "published": "2026-04-28T08:43:46+00:00",
+      "views": 1019,
+      "fullLength": true
+    },
+    {
+      "id": "LsDPzb2s1HA",
+      "title": "Nerdatorium Shorts: The Booklet Maker",
+      "channel": "Sydney Symphony Orchestra",
+      "channelId": "UCIOEiCUe61w47MzBfMHlziQ",
+      "category": "Music",
+      "published": "2026-04-06T06:47:31+00:00",
+      "views": 174,
+      "fullLength": true
     }
   ]
 }

@@ -108,10 +108,10 @@ export default function PixelTube() {
     updateSaved([{ id, name: title.trim().slice(0,240) || "Video " + id }, ...saved]);
   }
 
-  const results = filterTubeVideos(feed.videos, submitted, category, sort);
+  const results = filterTubeVideos(submitted ? feed.videos : feed.videos.filter(v => v.fullLength === true), submitted, category, sort);
   const featured = !submitted && category === "All" && sort === "latest" ? results.filter(v => v.channelId === FEATURED_CHANNEL).slice(0, 3) : [];
   const regular = results.filter(v => !featured.some(p => p.id === v.id));
-  const related = filterTubeVideos(feed.videos.filter(v=>v.id!==current), "", active?.category || "All", "latest").slice(0,8);
+  const related = filterTubeVideos(feed.videos.filter(v=>v.id!==current && v.fullLength === true), "", active?.category || "All", "latest").slice(0,8);
   return (
     <section ref={app} className={"tube-app" + (theatre ? " tube-theatre" : "")}>
       <header className="tube-header">
@@ -136,7 +136,7 @@ export default function PixelTube() {
         </div>
         <div className="tube-feed-heading">
           <div><h1>{submitted ? 'Results for “'+submitted+'”' : category!=="All" ? category : sort==="popular" ? "Popular in this feed" : "Discover"}</h1>
-          <p>{results.length} videos · {feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
+          <p>{results.length} {submitted ? "videos" : "regular videos"} · {feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
           <label className="tube-sort"><span className="tube-sr-only">Sort videos</span><select value={sort} onChange={e=>setSort(e.target.value==="popular"?"popular":"latest")}><option value="latest">Latest uploads</option><option value="popular">Most viewed</option></select><ChevronDown size={14}/></label>
         </div>
         {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setQuery("PixelRaid");setSubmitted("PixelRaid");setCategory("All");setLimit(24);}}>View channel videos</button></div><div className="tube-grid">{featured.map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div></section>}
@@ -144,7 +144,7 @@ export default function PixelTube() {
         {results.length > 0 ? <div className="tube-grid">{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
           : <div className="tube-empty"><Search size={32}/><h2>No videos found</h2><p>Search the titles and channels in the current PixelTube feed, or paste a public YouTube video link.</p><button onClick={home}>Clear filters</button></div>}
         {regular.length > limit && <button className="tube-more" onClick={()=>setLimit(n=>n+24)}>Show more videos <ChevronDown size={16}/></button>}
-        <p className="tube-note">Source: YouTube public channel feeds. Search covers this catalogue, not all of YouTube.</p>
+        <p className="tube-note">Discover shows regular videos, not Shorts. Search covers the public channel catalogue, not all of YouTube.</p>
       </>}
       {view==="watch" && current && <main className="tube-watch">
         <div className="tube-main">
