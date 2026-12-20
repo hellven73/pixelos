@@ -88,9 +88,10 @@ function SearchPage({query,go}:{query:string;go:(url:string)=>void}) {
 }
 function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(url:string)=>void;input:string;setInput:(s:string)=>void;active:boolean;rev:number;bookmarks:string[]}) {
   const [failed,setFailed]=useState(false);
+  const [secondaryInput,setSecondaryInput]=useState("");
   if(route.kind==="home")return <div className="gx-home gx-scroll">
     <div className="gx-hero"><div className="gx-hero-art" aria-hidden="true"/><div className="gx-hero-body"><p className="gx-kicker"><Radio size={14}/> GAMING WORKSPACE</p><h1>Gear up.<br/>Game on.</h1><p>Search, play and explore. All inside PixelOS.</p>
-    <form className="gx-search gx-start-search" onSubmit={e=>{e.preventDefault();go(input);}}><Search size={20}/><input aria-label={active?"New tab search":"Split tab search"} value={active?input:""} readOnly={!active} onChange={e=>setInput(e.target.value)} placeholder="Search Pixel GX or enter an address"/><button type="submit">Go</button></form></div></div>
+    <form className="gx-search gx-start-search" onSubmit={e=>{e.preventDefault();go(active?input:secondaryInput);}}><Search size={20}/><input aria-label={active?"New tab search":"Split tab search"} value={active?input:secondaryInput} onChange={e=>active?setInput(e.target.value):setSecondaryInput(e.target.value)} placeholder="Search Pixel GX or enter an address"/><button type="submit">Go</button></form></div></div>
     <h2>Quick launch</h2><div className="gx-shortcuts">{shortcuts.map(s=><button key={s.name} style={{"--tile":s.color} as CSSProperties} onClick={()=>go(s.url)}><s.icon size={27}/><strong>{s.name}</strong><small>{s.text}</small></button>)}</div>
     <h2>Saved shortcuts</h2><div className="gx-shortcuts">{bookmarks.length?bookmarks.map(u=><button key={u} onClick={()=>go(u)}><Bookmark size={20}/><strong>{gxRoute(u).title}</strong><small>{u}</small></button>):<p className="gx-muted">Star an address to save it here.</p>}</div>
   </div>;
@@ -117,7 +118,7 @@ export default function Browser() {
   const activate=(t:Tab)=>{setSelected(t.id);setInput(current(t).url);setPanel(null);setSplit(old=>old===t.id?tab.id:old);};
   function add(g=group){const t=newTab(g);setTabs(ts=>[...ts,t]);activate(t);return t;}
   function switchGroup(g:Group){setGroup(g);setSplit(null);const t=tabs.find(t=>t.group===g);if(t)activate(t);else add(g);}
-  function close(id:string){const rest=tabs.filter(t=>t.id!==id);if(split===id)setSplit(null);if(tab.id===id){let next=rest.find(t=>t.group===group);if(!next){next=newTab(group);rest.push(next);}activate(next);}setTabs(rest);}
+  function close(id:string){const rest=tabs.filter(t=>t.id!==id);if(split===id)setSplit(null);if(tab.id===id){setSplit(null);let next=rest.find(t=>t.group===group);if(!next){next=newTab(group);rest.push(next);}activate(next);}setTabs(rest);}
   function go(raw:string,id=tab.id){const r=gxRoute(raw);setTabs(ts=>ts.map(t=>t.id===id?{...t,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
   function move(delta:number){const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
   function bookmark(){if(!route.url.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(route.url)?st.bookmarks.filter(u=>u!==route.url):[...st.bookmarks,route.url]}));}
