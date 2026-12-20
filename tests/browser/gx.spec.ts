@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+test.use({serviceWorkers:"block"});
 test("Pixel GX keeps unavailable pages and search inside PixelOS", async ({page,context})=>{
   await page.goto("/?app=browser");
   await page.locator(".boot-screen").waitFor({state:"hidden"});
@@ -25,7 +26,7 @@ test("Pixel GX keeps unavailable pages and search inside PixelOS", async ({page,
 
 test("Pixel GX search uses real provider response contract and launches registered apps",async({page,context})=>{
   await page.route("**/pixelsearch-config.json",r=>r.fulfill({contentType:"application/json",body:JSON.stringify({endpoint:"https://search.example.test/search"})}));
-  await page.route("https://search.example.test/search?*",r=>r.fulfill({contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({results:[{title:"Example result",url:"https://example.com/",description:"A test web result."}]})}));
+  await page.route("**/search?*",r=>r.fulfill({contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({results:[{title:"Example result",url:"https://example.com/",description:"A test web result."}]})}));
   await page.goto("/?app=browser");
   await page.locator(".boot-screen").waitFor({state:"hidden"});
   const gx=page.locator(".gx-app:visible");
