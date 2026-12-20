@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Bookmark, ChevronDown, Compass, Clapperboard, ExternalLink, Flame, Play, Search, Trash2, Video, X } from "lucide-react";
 import { youtubeEmbedUrl, youtubeVideoId, youtubeWatchUrl } from "../core/tube";
-import { filterTubeVideos, tubeCategories, tubeThumbnail, validateTubeFeed, type TubeCategory, type TubeFeed, type TubeVideo } from "../core/tubeFeed";
+import { filterTubeVideos, tubeCategories, tubeThumbnail, validateTubeFeed, mergeTubeVideos, searchTube, tubeDuration, type TubeCategory, type TubeFeed, type TubeVideo } from "../core/tubeFeed";
 import initialFeed from "../../public/tube-feed.json";
 import "./tube.css";
 
@@ -20,19 +20,20 @@ function readSaved(): Saved[] {
 const compact = (n: number) => Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const dateLabel = (date: string) => Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric" }).format(new Date(date));
 
-function Thumbnail({id, title, large = false, short = false}: {id: string; title: string; large?: boolean; short?: boolean}) {
+function Thumbnail({id, title, large = false, short = false, duration}: {id: string; title: string; large?: boolean; short?: boolean; duration?: number}) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [id]);
   return <div className={"tube-thumb" + (large ? " tube-thumb-large" : "") + (short ? " tube-thumb-short" : "")}>
     {!failed ? <img src={tubeThumbnail(id)} alt="" loading={large ? "eager" : "lazy"} onError={() => setFailed(true)} /> : <div className="tube-thumb-fallback"><Video size={32}/></div>}
     <span className="tube-thumb-play" aria-hidden="true"><Play size={19} fill="currentColor"/></span>
+    {tubeDuration(duration) && <span className="tube-duration">{tubeDuration(duration)}</span>}
     <span className="tube-sr-only">{title}</span>
   </div>;
 }
 function VideoCard({video, open, saved, toggleSave}: {video: TubeVideo; open: () => void; saved: boolean; toggleSave: () => void}) {
   return <article className="tube-card">
     <button type="button" className="tube-card-open" onClick={open} aria-label={"Watch " + video.title}>
-      <Thumbnail id={video.id} title={video.title} short={video.isShort === true}/>
+      <Thumbnail id={video.id} title={video.title} short={video.isShort === true} duration={video.durationSeconds}/>
       <div className="tube-card-info">
         <div className="tube-channel-dot" aria-hidden="true">{video.channel.slice(0,1)}</div>
         <div><h3>{video.title}</h3><p>{video.channel}</p><small>{typeof video.views === "number" && Number.isFinite(video.views) && video.views >= 0 ? compact(video.views) + " views · " : ""}{dateLabel(video.published)}</small></div>
@@ -47,8 +48,8 @@ export default function PixelTube() {
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [category, setCategory] = useState<TubeCategory>("All");
-  const [sort, setSort] = useState<"latest"|"popular">("latest");
-  const [view, setView] = useState<TubeView>("discover")
+  const [sort, setSort] = useState<"latest"|"popular"|"relevance">("latest");
+  const [view, setView] = useState<TubeView>("discover");
   const [previousView, setPreviousView] = useState<"discover" | "shorts" | "saved">("discover");
   const [current, setCurrent] = useState<string | null>(null);
   const [saved, setSaved] = useState<Saved[]>(readSaved);
@@ -56,9 +57,16 @@ export default function PixelTube() {
   const [message, setMessage] = useState("");
   const [theatre, setTheatre] = useState(false);
   const [limit, setLimit] = useState(24);
+  const [channelOnly, setChannelOnly] = useState(false);
+  const [remote, setRemote] = useState<{key:string;videos:TubeVideo[];next:string|null;status:"idle"|"loading"|"ready"|"error"}>({key:"",videos:[],next:null,status:"idle"});
+  const remoteAbort = useRef<AbortController | null>(null);
+  const searchKey = submitted && !channelOnly ? "search:" + submitted + ":" + sort : !submitted && category === "All" && sort === "latest" ? "discover" : "";
+  const remoteCurrent = searchKey && remote.key === searchKey ? remote : null;
+  const allVideos = mergeTubeVideos(feed.videos, remoteCurrent?.videos || []);
+  const activeRemote = useRef(new Map<string, TubeVideo>());
   const app = useRef<HTMLElement>(null);
   const more = useRef<HTMLButtonElement>(null);
-  const active = feed.videos.find(v => v.id === current);
+  const active = allVideos.find(v => v.id === current) || (current ? activeRemote.current.get(current) : undefined);
   const isSaved = saved.some(item => item.id === current);
   const selectView = (newView: TubeView) => { setView(newView); app.current?.scrollTo({top:0}); };
   useEffect(() => {
@@ -73,7 +81,7 @@ export default function PixelTube() {
   function openVideo(id: string) {
     if (view !== "watch") setPreviousView(view);
     setCurrent(id);
-    const existing = feed.videos.find(v => v.id === id);
+    const existing = allVideos.find(v => v.id === id) || activeRemote.current.get(id);
     setName(saved.find(item => item.id === id)?.name || existing?.title || "");
     setMessage("");
     setTheatre(false);
@@ -89,17 +97,38 @@ export default function PixelTube() {
     }
     setMessage("");
     setCategory("All");
-    setSubmitted(query.trim());
+    setChannelOnly(false);
+    setSubmitted(query.trim().slice(0,100));
+    setSort(query.trim() ? "relevance" : "latest");
     setLimit(24);
     selectView("discover");
   }
   function home() {
-    setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24);
+    setChannelOnly(false); setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24);
     setMessage(""); selectView("discover");
   }
   function openShorts() {
-    setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24); setMessage(""); selectView("shorts");
+    setChannelOnly(false); setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24); setMessage(""); selectView("shorts");
   }
+  function fetchRemote(key: string, next: string | null = null) {
+    if (!key || remoteCurrent?.status === "loading") return;
+    remoteAbort.current?.abort();
+    const controller = new AbortController();
+    remoteAbort.current = controller;
+    setRemote(prev => ({key,videos:next && prev.key===key?prev.videos:[],next:next || null,status:"loading"}));
+    searchTube(key === "discover" ? "" : submitted, key === "discover" ? "discover" : "search", sort, next, controller.signal)
+      .then(page => {
+        if (controller.signal.aborted) return;
+        page.videos.forEach(v => activeRemote.current.set(v.id,v));
+        setRemote(prev => prev.key===key ? {key,videos:mergeTubeVideos(prev.videos,page.videos),next:page.nextPageToken===next?null:page.nextPageToken,status:"ready"} : prev);
+      })
+      .catch(() => { if (!controller.signal.aborted) setRemote(prev => prev.key===key?{...prev,status:"error"}:prev); });
+  }
+  useEffect(() => {
+    if (searchKey.startsWith("search:")) fetchRemote(searchKey);
+    else if (remote.key !== searchKey) {remoteAbort.current?.abort();setRemote({key:searchKey,videos:[],next:null,status:"idle"});}
+    return () => remoteAbort.current?.abort();
+  }, [searchKey]);
   function updateSaved(items: Saved[]) {
     try {
       localStorage.setItem(KEY, JSON.stringify(items));
@@ -116,15 +145,27 @@ export default function PixelTube() {
   }
 
   const shorts = view === "shorts";
-  const results = filterTubeVideos(shorts ? feed.videos.filter(v => v.isShort === true) : submitted ? feed.videos : feed.videos.filter(v => v.fullLength === true), submitted, category, sort);
+  const localResults = filterTubeVideos(shorts ? feed.videos.filter(v => v.isShort === true) : channelOnly ? feed.videos.filter(v=>v.channelId===FEATURED_CHANNEL) : submitted ? feed.videos : feed.videos.filter(v => v.fullLength === true), channelOnly ? "" : submitted, category, sort);
+  const remoteSearch = !shorts && !!submitted && !channelOnly;
+  const remoteDiscover = !shorts && !submitted && searchKey === "discover";
+  const remoteVideos = remoteCurrent?.videos || [];
+  const results = remoteSearch && (remoteCurrent?.status !== "error" || remoteVideos.length > 0) && remoteCurrent?.status !== "idle" && remoteCurrent
+    ? remoteVideos.filter(v=>category==="All"||v.category===category)
+    : remoteDiscover ? mergeTubeVideos(localResults,remoteVideos.filter(v=>v.fullLength)) : localResults;
+  const canFetchMore = (remoteSearch || remoteDiscover) && remoteCurrent?.status !== "loading" && (!!remoteCurrent?.next || (remoteDiscover && (!remoteCurrent || remoteCurrent.status === "idle")));
+  const canRetry = (remoteSearch || remoteDiscover) && remoteCurrent?.status === "error";
+  const loadNext = () => {
+    if (regular.length > limit) setLimit(n=>n+24);
+    else if (canFetchMore || canRetry) {setLimit(n=>n+24);fetchRemote(searchKey,remoteCurrent?.next || null);}
+  };
   const featured = !shorts && !submitted && category === "All" && sort === "latest" ? results.filter(v => v.channelId === FEATURED_CHANNEL).slice(0, 3) : [];
   const regular = results.filter(v => !featured.some(p => p.id === v.id));
-  const related = filterTubeVideos(feed.videos.filter(v=>v.id!==current && (active?.isShort ? v.isShort === true : v.fullLength === true)), "", active?.category || "All", "latest").slice(0,8);
+  const related = filterTubeVideos(allVideos.filter(v=>v.id!==current && (active?.isShort ? v.isShort === true : v.fullLength === true)), "", active?.category || "All", "latest").slice(0,8);
   useEffect(() => {
     const node = more.current, root = app.current;
     if (!node || !root || (view !== "discover" && view !== "shorts") || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) { observer.disconnect(); setLimit(n => n + 24); }
+      if (entry?.isIntersecting && regular.length > limit) { observer.disconnect(); setLimit(n => n + 24); }
     }, {root, rootMargin:"0px 0px 300px 0px"});
     observer.observe(node);
     return () => observer.disconnect();
@@ -136,14 +177,14 @@ export default function PixelTube() {
         <form className="tube-search" onSubmit={submit}>
           <Search size={18} aria-hidden="true"/>
           <input aria-label="Search videos or paste a YouTube link" placeholder="Search videos or paste a link" value={query} onChange={e => {setQuery(e.target.value); setMessage("");}} />
-          {query && <button type="button" className="tube-clear" aria-label="Clear search" onClick={()=>{setQuery("");setSubmitted("");setLimit(24);}}><X size={16}/></button>}
+          {query && <button type="button" className="tube-clear" aria-label="Clear search" onClick={()=>{setChannelOnly(false);setQuery("");setSubmitted("");setSort("latest");setLimit(24);}}><X size={16}/></button>}
           <button type="submit" className="tube-search-button">{youtubeVideoId(query) ? "Watch" : "Search"}</button>
         </form>
         <button className="tube-header-bookmark" onClick={()=>selectView("saved")} aria-label="Open watchlist"><Bookmark size={20}/><span>{saved.length}</span></button>
       </header>
       <nav className="tube-nav" aria-label="Video library">
         <button onClick={home} aria-current={view==="discover"&&sort==="latest" ? "page":undefined}><Compass size={17}/> Discover</button>
-        <button onClick={()=>{setSort("popular");setCategory("All");setQuery("");setSubmitted("");setLimit(24);selectView("discover");}} aria-current={view==="discover"&&sort==="popular" ? "page":undefined}><Flame size={17}/> Popular in feed</button>
+        <button onClick={()=>{setSort("popular");setCategory("All");setChannelOnly(false);setQuery("");setSubmitted("");setSort("latest");setLimit(24);selectView("discover");}} aria-current={view==="discover"&&sort==="popular" ? "page":undefined}><Flame size={17}/> Popular in feed</button>
         <button onClick={openShorts} aria-current={view==="shorts" ? "page":undefined}><Clapperboard size={17}/> Shorts</button>
         <button onClick={()=>selectView("saved")} aria-current={view==="saved" ? "page":undefined}><Bookmark size={17}/> Watchlist</button>
       </nav>
@@ -154,16 +195,18 @@ export default function PixelTube() {
         </div>
         <div className="tube-feed-heading">
           <div><h1>{submitted ? 'Results for “'+submitted+'”' : shorts ? "Shorts" : category!=="All" ? category : sort==="popular" ? "Popular in this feed" : "Discover"}</h1>
-          <p>{results.length} {shorts ? "Shorts" : submitted ? "videos" : "regular videos"} · {feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
-          <label className="tube-sort"><span className="tube-sr-only">Sort videos</span><select value={sort} onChange={e=>setSort(e.target.value==="popular"?"popular":"latest")}><option value="latest">Latest uploads</option><option value="popular">Most viewed</option></select><ChevronDown size={14}/></label>
+          <p>{results.length} {shorts ? "Shorts" : submitted ? "videos" : "regular videos"} · {remoteSearch && remoteCurrent?.status==="ready" ? "YouTube search" : remoteSearch && remoteCurrent?.status==="loading" ? "Searching YouTube…" : feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
+          <label className="tube-sort"><span className="tube-sr-only">Sort videos</span><select value={sort} onChange={e=>setSort(e.target.value==="popular"?"popular":e.target.value==="relevance"?"relevance":"latest")}>{submitted && <option value="relevance">Best match</option>}<option value="latest">Latest uploads</option><option value="popular">Most viewed</option></select><ChevronDown size={14}/></label>
         </div>
-        {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setQuery("PixelRaid");setSubmitted("PixelRaid");setCategory("All");setLimit(24);}}>View channel videos</button></div><div className="tube-grid">{featured.map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div></section>}
+        {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setChannelOnly(true);setQuery("PixelRaid");setSubmitted("PixelRaid");setSort("latest");setCategory("All");setLimit(24);}}>View channel videos</button></div><div className="tube-grid">{featured.map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div></section>}
         {featured.length>0 && regular.length>0 && <h2 className="tube-latest-heading">Latest from all channels</h2>}
-        {results.length > 0 ? <div className={"tube-grid" + (shorts ? " tube-shorts-grid" : "")}>{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
-          : <div className="tube-empty"><Search size={32}/><h2>No videos found</h2><p>Search the titles and channels in the current PixelTube feed, or paste a public YouTube video link.</p><button onClick={home}>Clear filters</button></div>}
-        {regular.length > limit && <button ref={more} className="tube-more" onClick={()=>setLimit(n=>n+24)}>Show more {shorts ? "Shorts" : "videos"} <ChevronDown size={16}/></button>}
-        {regular.length <= limit && results.length > 0 && <p className="tube-end">You’re caught up with this feed. New uploads appear as it refreshes.</p>}
-        <p className="tube-note">Discover shows regular videos. Shorts has its own feed. Search covers the public channel catalogue, not all of YouTube.</p>
+        {remoteSearch && remoteCurrent?.status === "error" && <p role="status" className="tube-message">Live YouTube search is temporarily unavailable. Showing available results.</p>}
+        {remoteSearch && remoteCurrent?.status === "loading" && !results.length ? <p role="status" className="tube-message">Searching YouTube…</p> : results.length > 0 ? <div className={"tube-grid" + (shorts ? " tube-shorts-grid" : "")}>{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
+          : <div className="tube-empty"><Search size={32}/><h2>No videos found</h2><p>Try a different search, or paste a public YouTube video link.</p><button onClick={home}>Clear filters</button></div>}
+        {(regular.length > limit || canFetchMore || canRetry) && <button ref={more} className="tube-more" onClick={loadNext}>{regular.length>limit ? "Show more "+(shorts?"Shorts":"videos") : canRetry ? "Retry YouTube search" : "Load more from YouTube"} <ChevronDown size={16}/></button>}
+        {remoteCurrent?.status==="loading" && results.length>0 && <p role="status" className="tube-end">Loading more videos…</p>}
+        {regular.length <= limit && results.length > 0 && !canFetchMore && !canRetry && remoteCurrent?.status!=="loading" && <p className="tube-end">You’re caught up with this feed. New uploads appear as it refreshes.</p>}
+        <p className="tube-note">YouTube provides public video search and embedded playback. Discover features regular videos; Shorts uses verified Shorts playlists. Search and playback are subject to YouTube availability.</p>
       </>}
       {view==="watch" && current && <main className="tube-watch">
         <div className="tube-main">

@@ -63,3 +63,5 @@
 .tube-player-short iframe{aspect-ratio:9/16;max-height:650px;min-height:240px}
 .tube-end{text-align:center;font-size:12px;opacity:.65;padding:16px 0;margin:0}
 @container(max-width:440px){.tube-shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tube-thumb-short{max-height:290px}}
+
+.tube-duration{position:absolute;bottom:8px;left:8px;padding:4px 7px;color:#fff;background:#171121e0;border-radius:6px;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}

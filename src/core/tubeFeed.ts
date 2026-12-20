@@ -1,6 +1,6 @@
 import { youtubeVideoId } from "./tube";
 
-export const tubeCategories = ["All", "Gaming", "Technology", "Science", "Learning", "Sports", "Music", "Creativity"] as const;
+export const tubeCategories = ["All", "Gaming", "Technology", "Science", "Learning", "Sports", "Music", "Creativity", "Entertainment", "Other"] as const;
 export type TubeCategory = typeof tubeCategories[number];
 export type TubeVideo = {
   id: string;
@@ -10,6 +10,7 @@ export type TubeVideo = {
   category: Exclude<TubeCategory, "All">;
   published: string;
   views?: number;
+  durationSeconds?: number;
   fullLength?: boolean;
   isShort?: boolean;
 };
@@ -29,7 +30,7 @@ export function validateTubeFeed(value: unknown): TubeFeed {
   };
 }
 
-export function filterTubeVideos(videos: TubeVideo[], query: string, category: TubeCategory, sort: "latest" | "popular" = "latest") {
+export function filterTubeVideos(videos: TubeVideo[], query: string, category: TubeCategory, sort: "latest" | "popular" | "relevance" = "latest") {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return videos.filter(v => {
     if (category !== "All" && v.category !== category) return false;
@@ -40,3 +41,26 @@ export function filterTubeVideos(videos: TubeVideo[], query: string, category: T
     : Date.parse(b.published) - Date.parse(a.published));
 }
 export const tubeThumbnail = (id: string) => "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+
+export const TUBE_API = "https://pixeltube-api.wgrblx.workers.dev/search";
+export type TubePage = {videos: TubeVideo[]; nextPageToken: string | null};
+export function mergeTubeVideos(first: TubeVideo[], next: TubeVideo[]) {
+  return [...new Map([...first, ...next].map(v => [v.id, v])).values()];
+}
+export async function searchTube(query: string, mode: "search" | "discover", sort: string, token: string | null, signal: AbortSignal): Promise<TubePage> {
+  const url = new URL(TUBE_API);
+  url.searchParams.set("mode", mode);
+  if (query) url.searchParams.set("q", query);
+  url.searchParams.set("sort", sort);
+  if (token) url.searchParams.set("page", token);
+  const response = await fetch(url, {signal});
+  if (!response.ok) throw new Error("YouTube search unavailable");
+  const data = await response.json();
+  if (!Array.isArray(data.videos)) throw new Error("Invalid search response");
+  return { videos: validateTubeFeed(data).videos, nextPageToken: typeof data.nextPageToken === "string" && data.nextPageToken.length <= 300 ? data.nextPageToken : null };
+}
+export function tubeDuration(seconds?: number) {
+  if (!Number.isFinite(seconds) || !seconds || seconds < 0) return "";
+  const n = Math.floor(seconds), h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), s = String(n % 60).padStart(2,"0");
+  return h ? h + ":" + String(m).padStart(2,"0") + ":" + s : m + ":" + s;
+}

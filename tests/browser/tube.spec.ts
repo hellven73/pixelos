@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 const snapshot = JSON.parse(readFileSync(new URL("../../public/tube-feed.json", import.meta.url), "utf8")) as { videos: { title: string; fullLength?: boolean; isShort?: boolean }[] };
 
 test("PixelTube has a real feed, searchable categories, native playback and a local watchlist", async ({ page }) => {
+  await page.route("https://pixeltube-api.wgrblx.workers.dev/search**", route => route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"Test fallback"})}));
   await page.route("https://www.youtube.com/embed/**", route => route.fulfill({ contentType: "text/html", body: "<p>Mock embedded player</p>" }));
   await page.route("https://i.ytimg.com/**", route => route.fulfill({ status: 404 }));
   await page.goto("/?app=tube");
@@ -59,4 +60,28 @@ test("Discover loads more real videos on scroll and Shorts play separately", asy
   await expect(page.locator(".tube-player-short iframe")).toBeVisible();
   await page.getByRole("button", {name:"Back to Shorts"}).click();
   await expect(page.getByRole("heading", {name:"Shorts", exact:true})).toBeVisible();
+});
+
+test("YouTube public API search loads additional verified pages", async ({page}) => {
+  const v = [
+    {id:"M7lc1UVf-VE", title:"Space science first result",channel:"NASA",channelId:"NASA-channel",category:"Science",published:"2026-01-01",durationSeconds:515},
+    {id:"dQw4w9WgXcQ", title:"Space science second result",channel:"NASA",channelId:"NASA-channel",category:"Science",published:"2026-01-02",durationSeconds:240}
+  ];
+  await page.route("https://pixeltube-api.wgrblx.workers.dev/search**", route=>{
+    const next=new URL(route.request().url()).searchParams.has("page");
+    return route.fulfill({contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({videos:[v[next?1:0]],nextPageToken:next?null:"page2"})});
+  });
+  await page.route("https://i.ytimg.com/**",route=>route.fulfill({status:404}));
+  await page.route("https://www.youtube.com/embed/**",route=>route.fulfill({contentType:"text/html",body:"<p>Mock player</p>"}));
+  await page.goto("/?app=tube");
+  await page.locator(".boot-screen").waitFor({state:"hidden"});
+  await page.getByLabel("Search videos or paste a YouTube link").fill("space science");
+  await page.locator(".tube-search").getByRole("button",{name:"Search",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Space science first result"})).toBeVisible();
+  await expect(page.locator(".tube-duration")).toHaveText("8:35");
+  await page.getByRole("button",{name:"Load more from YouTube"}).click();
+  await expect(page.getByRole("heading",{name:"Space science second result"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Space science first result"})).toBeVisible();
+  await page.getByRole("button",{name:"Watch Space science second result"}).click();
+  await expect(page.getByTitle("YouTube video player")).toBeVisible();
 });
