@@ -41,6 +41,20 @@ export function gxRoute(raw: string): GXRoute {
   }
   if (host === "maps.google.com" || (["google.com","www.google.com"].includes(host) && u.pathname.startsWith("/maps")))
     return gxRoute("https://hellven73.github.io/pixelmaps/");
+  // Only documented embed endpoints; do not attempt to frame arbitrary websites.
+  if (host === "scratch.mit.edu") {
+    const project=u.pathname.match(/^\/projects\/(\d{1,12})(?:\/embed)?\/?$/);
+    if(project) return {kind:"embed",url:`https://scratch.mit.edu/projects/${project[1]}/embed`,title:"Scratch project",value:"scratch"};
+  }
+  if ((host==="www.openstreetmap.org"||host==="openstreetmap.org")&&u.pathname==="/export/embed.html") {
+    const rawBox=u.searchParams.get("bbox")||"";
+    const parts=rawBox.split(",");const box=parts.map(Number);
+    if(parts.length===4&&parts.every(x=>x.trim()!=="")&&box.every(Number.isFinite)&&box[0]>=-180&&box[2]<=180&&box[1]>=-85&&box[3]<=85&&box[0]<box[2]&&box[1]<box[3]) {
+      const params=new URLSearchParams({bbox:box.join(","),layer:"mapnik"});
+      const marker=u.searchParams.get("marker");if(marker){const m=marker.split(",");const a=m.map(Number);if(m.length===2&&m.every(x=>x.trim()!=="")&&a.every(Number.isFinite)&&Math.abs(a[0])<=85&&Math.abs(a[1])<=180)params.set("marker",a.join(","));}
+      return {kind:"embed",url:"https://www.openstreetmap.org/export/embed.html?"+params,title:"OpenStreetMap",value:"osm"};
+    }
+  }
   if (host === "hellven73.github.io") {
     if (/^\/pixelos\/?$/.test(u.pathname) && u.searchParams.get("gx-search")) {
       const q=u.searchParams.get("gx-search")!; return {kind:"search",url:gxSearchURL(q),title:q,value:q};
@@ -78,4 +92,24 @@ export function gxAppTarget(raw: string): GXAppTarget | null {
     const id=Object.hasOwn(serviceApps,part)?serviceApps[part]:undefined;
     return id?{app:id}:null;
   } catch {return null;}
+}
+
+export type GXMode="app"|"reader"|"embed"|"search"|"dashboard"|"native"|"unavailable";
+export function gxMode(raw:string,desktop=false):GXMode{
+  if(gxAppTarget(raw))return "app";
+  const r=gxRoute(raw);
+  if(r.kind==="home")return "dashboard";
+  if(r.kind==="search")return "search";
+  if(r.kind==="wiki")return "reader";
+  if(r.kind==="embed"||r.kind==="video")return "embed";
+  return desktop&&r.kind==="unavailable"&&r.url.startsWith("https://")?"native":"unavailable";
+}
+export const gxModeLabel:Record<GXMode,string>={app:"PixelOS app",reader:"Article reader",embed:"Official embed",search:"PixelSearch",dashboard:"Dashboard",native:"Desktop Chromium",unavailable:"Unavailable in web edition"};
+export type GXGroup="Gaming"|"Everyday"|"Study";
+export function suggestedGroup(route:GXRoute,previous:GXGroup):GXGroup{
+  if(route.kind==="home")return previous;
+  if(route.kind==="wiki"||route.value==="scratch")return "Study";
+  if(route.kind==="video"||route.kind==="tube"||route.title==="PixelArcade")return "Gaming";
+  if(route.kind==="search")return previous;
+  return "Everyday";
 }
