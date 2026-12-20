@@ -1,0 +1,4 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const {isShell,publicHttps}=require("./policy.cjs");
+test("IPC trusted shell exact origin and path",()=>{assert.equal(isShell("https://hellven73.github.io/pixelos/?app=browser"),true);for(const u of ["https://hellven73.github.io/pixel-arcade/","https://hellven73.github.io.evil.example/pixelos/","file:///pixelos/","https://example.org/pixelos/"])assert.equal(isShell(u),false)});
+test("native viewer accepts validated public HTTPS only",()=>{assert.equal(publicHttps("https://example.org/path"),"https://example.org/path");for(const u of ["http://example.org","file:///etc/passwd","javascript:alert(1)","https://user:pass@example.org","https://example.org:8443","https://127.0.0.1/","https://localhost/","https://example.local/"])assert.equal(publicHttps(u),null)});

@@ -37,3 +37,9 @@ Custom widgets run in opaque-origin `allow-scripts` frames without parent access
 Weather and television discovery require network access. The catalogue does not claim trending rankings, movie coverage, licensed playback or cross-origin continue-watching. PixelX delegates game history, favourites and supported scores to PixelArcade. Physical controller, Android/iOS installation and live two-account cloud isolation need device/account verification.
 
 See [release coverage](docs/PIXELUI-3.md), [architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md) and [security](docs/SECURITY.md).
+
+## PixelOS Desktop (preview)
+
+The separate Electron desktop preview loads the published PixelOS workspace and adds a native, isolated HTTPS viewer to Pixel GX. Registered Pixel apps still launch normally. On an unsupported HTTPS address, use **Open website** in desktop Pixel GX. The viewer opens in its own PixelOS desktop window with an address bar, back, forward and reload. It is not integrated into web-mode tabs, history, split screen or resource counters. Standard Chromium security and system networking remain enabled; no proxy, TLS exception, or filter bypass is added. The viewer denies permission requests, downloads and pop-up windows. Desktop OS data uses a separate browser profile. Internet is required to load PixelOS; some authentication flows, device permissions and protected media may not work in this preview. Use only where the device owner permits the application; it is not a replacement for an approved managed browser.
+
+See [desktop releases](https://github.com/hellven73/pixelos/releases). Packages are experimental and are not commercially signed/notarized. Device security warnings and installation policies must be respected. Desktop source policy tests: `node --test desktop/policy.test.cjs`. The web version remains unchanged except for the desktop download link and feature detection.
