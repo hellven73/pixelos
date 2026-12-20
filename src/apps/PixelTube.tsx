@@ -1,10 +1,13 @@
-import { useState, type FormEvent } from "react";
-import { Bookmark, ExternalLink, Play, Search, Trash2, Video } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Bookmark, ChevronDown, Compass, ExternalLink, Flame, Play, Search, Trash2, Video, X } from "lucide-react";
 import { youtubeEmbedUrl, youtubeVideoId, youtubeWatchUrl } from "../core/tube";
+import { filterTubeVideos, tubeCategories, tubeThumbnail, validateTubeFeed, type TubeCategory, type TubeFeed, type TubeVideo } from "../core/tubeFeed";
+import initialFeed from "../../public/tube-feed.json";
 import "./tube.css";
 
 type Saved = { id: string; name: string };
 const KEY = "pixelos-tube-saved";
+const FEATURED_CHANNEL = "UCAjipR1MDND0A7sPTH0yvvA";
 function readSaved(): Saved[] {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(KEY) || "[]");
@@ -13,99 +16,156 @@ function readSaved(): Saved[] {
       typeof item.name === "string").slice(0, 100) : [];
   } catch { return []; }
 }
+const compact = (n: number) => Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+const dateLabel = (date: string) => Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric" }).format(new Date(date));
+
+function Thumbnail({id, title, large = false}: {id: string; title: string; large?: boolean}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [id]);
+  return <div className={"tube-thumb" + (large ? " tube-thumb-large" : "")}>
+    {!failed ? <img src={tubeThumbnail(id)} alt="" loading={large ? "eager" : "lazy"} onError={() => setFailed(true)} /> : <div className="tube-thumb-fallback"><Video size={32}/></div>}
+    <span className="tube-thumb-play" aria-hidden="true"><Play size={19} fill="currentColor"/></span>
+    <span className="tube-sr-only">{title}</span>
+  </div>;
+}
+function VideoCard({video, open, saved, toggleSave}: {video: TubeVideo; open: () => void; saved: boolean; toggleSave: () => void}) {
+  return <article className="tube-card">
+    <button type="button" className="tube-card-open" onClick={open} aria-label={"Watch " + video.title}>
+      <Thumbnail id={video.id} title={video.title}/>
+      <div className="tube-card-info">
+        <div className="tube-channel-dot" aria-hidden="true">{video.channel.slice(0,1)}</div>
+        <div><h3>{video.title}</h3><p>{video.channel}</p><small>{typeof video.views === "number" && Number.isFinite(video.views) && video.views >= 0 ? compact(video.views) + " views · " : ""}{dateLabel(video.published)}</small></div>
+      </div>
+    </button>
+    <button className={"tube-card-save" + (saved ? " is-saved" : "")} aria-label={(saved ? "Remove saved " : "Save ") + video.title} aria-pressed={saved} onClick={toggleSave}><Bookmark size={17} fill={saved ? "currentColor" : "none"}/></button>
+  </article>;
+}
 
 export default function PixelTube() {
+  const [feed, setFeed] = useState<TubeFeed>(() => validateTubeFeed(initialFeed));
   const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const [category, setCategory] = useState<TubeCategory>("All");
+  const [sort, setSort] = useState<"latest"|"popular">("latest");
+  const [view, setView] = useState<"discover"|"saved"|"watch">("discover");
   const [current, setCurrent] = useState<string | null>(null);
   const [saved, setSaved] = useState<Saved[]>(readSaved);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [theatre, setTheatre] = useState(false);
+  const [limit, setLimit] = useState(24);
+  const app = useRef<HTMLElement>(null);
+  const active = feed.videos.find(v => v.id === current);
   const isSaved = saved.some(item => item.id === current);
+  const selectView = (newView: "discover" | "saved" | "watch") => { setView(newView); app.current?.scrollTo({top:0}); };
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("./tube-feed.json", {signal:controller.signal, cache:"no-cache"})
+      .then(r => { if (!r.ok) throw new Error("Feed unavailable"); return r.json(); })
+      .then(data => {const candidate = validateTubeFeed(data); if (candidate.videos.length) setFeed(candidate);})
+      .catch(() => {/* bundled snapshot remains usable */});
+    return () => controller.abort();
+  }, []);
 
   function openVideo(id: string) {
     setCurrent(id);
-    setQuery(youtubeWatchUrl(id));
-    setName(saved.find(item => item.id === id)?.name || "");
+    const existing = feed.videos.find(v => v.id === id);
+    setName(saved.find(item => item.id === id)?.name || existing?.title || "");
     setMessage("");
+    setTheatre(false);
+    selectView("watch");
   }
   function submit(event: FormEvent) {
     event.preventDefault();
     const id = youtubeVideoId(query);
-    if (!id) {
-      setMessage("Paste a valid public YouTube video link, or use Search YouTube to find one.");
+    if (id) { openVideo(id); return; }
+    if (/^https?:\/\//i.test(query.trim())) {
+      setMessage("Paste a valid public YouTube video link.");
       return;
     }
-    openVideo(id);
+    setMessage("");
+    setCategory("All");
+    setSubmitted(query.trim());
+    setLimit(24);
+    selectView("discover");
+  }
+  function home() {
+    setQuery(""); setSubmitted(""); setCategory("All"); setSort("latest"); setLimit(24);
+    setMessage(""); selectView("discover");
   }
   function updateSaved(items: Saved[]) {
     try {
       localStorage.setItem(KEY, JSON.stringify(items));
       setSaved(items);
       setMessage("");
-    } catch {
-      setMessage("Could not save this list in your browser.");
-    }
+    } catch { setMessage("Could not save this list in your browser."); }
   }
-  function saveCurrent() {
-    if (!current || isSaved) return;
-    if (saved.length >= 100) {
-      setMessage("Remove a saved video before adding another.");
-      return;
+  function toggleSaved(id: string, title: string) {
+    if (saved.some(item => item.id === id)) {
+      updateSaved(saved.filter(item => item.id !== id)); return;
     }
-    updateSaved([{ id: current, name: name.trim().slice(0, 100) || "Video " + current }, ...saved]);
+    if (saved.length >= 100) {setMessage("Remove a saved video before adding another."); return;}
+    updateSaved([{ id, name: title.trim().slice(0,240) || "Video " + id }, ...saved]);
   }
+
+  const results = filterTubeVideos(feed.videos, submitted, category, sort);
+  const featured = !submitted && category === "All" && sort === "latest" ? results.filter(v => v.channelId === FEATURED_CHANNEL).slice(0, 3) : [];
+  const regular = results.filter(v => !featured.some(p => p.id === v.id));
+  const related = filterTubeVideos(feed.videos.filter(v=>v.id!==current), "", active?.category || "All", "latest").slice(0,8);
   return (
-    <section className={"tube-app" + (theatre ? " tube-theatre" : "")}>
+    <section ref={app} className={"tube-app" + (theatre ? " tube-theatre" : "")}>
       <header className="tube-header">
-        <div className="tube-brand"><span><Play size={20} fill="currentColor" /></span><strong>PixelTube</strong></div>
-        <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube <ExternalLink size={14}/></a>
+        <button className="tube-brand" onClick={home} aria-label="PixelTube home"><span><Play size={19} fill="currentColor" /></span><strong>Pixel<span>Tube</span></strong></button>
+        <form className="tube-search" onSubmit={submit}>
+          <Search size={18} aria-hidden="true"/>
+          <input aria-label="Search videos or paste a YouTube link" placeholder="Search videos or paste a link" value={query} onChange={e => {setQuery(e.target.value); setMessage("");}} />
+          {query && <button type="button" className="tube-clear" aria-label="Clear search" onClick={()=>{setQuery("");setSubmitted("");setLimit(24);}}><X size={16}/></button>}
+          <button type="submit" className="tube-search-button">{youtubeVideoId(query) ? "Watch" : "Search"}</button>
+        </form>
+        <button className="tube-header-bookmark" onClick={()=>selectView("saved")} aria-label="Open watchlist"><Bookmark size={20}/><span>{saved.length}</span></button>
       </header>
-      <form className="tube-search" onSubmit={submit}>
-        <Search size={18} aria-hidden="true"/>
-        <input aria-label="YouTube video link" placeholder="Paste a link or enter a search" value={query} onChange={e => {setQuery(e.target.value); setMessage("");}} required />
-        <button type="submit"><Play size={15} /> Watch</button>
-        <a href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(youtubeVideoId(query) ? "" : query.trim())} target="_blank" rel="noopener"><Search size={15}/> Search YouTube</a>
-      </form>
+      <nav className="tube-nav" aria-label="Video library">
+        <button onClick={home} aria-current={view==="discover"&&sort==="latest" ? "page":undefined}><Compass size={17}/> Discover</button>
+        <button onClick={()=>{setSort("popular");setCategory("All");setQuery("");setSubmitted("");setLimit(24);selectView("discover");}} aria-current={view==="discover"&&sort==="popular" ? "page":undefined}><Flame size={17}/> Popular in feed</button>
+        <button onClick={()=>selectView("saved")} aria-current={view==="saved" ? "page":undefined}><Bookmark size={17}/> Watchlist</button>
+      </nav>
       {message && <p role="status" className="tube-message">{message}</p>}
-      <main className="tube-layout">
-        <div className="tube-main">
-          {current ? (
-            <>
-              <div className="tube-player">
-                <iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)}
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen />
-              </div>
-              <div className="tube-actions">
-                <a href={youtubeWatchUrl(current)} target="_blank" rel="noopener"><ExternalLink size={15}/> Open on YouTube</a>
-                <button type="button" aria-pressed={theatre} onClick={() => setTheatre(!theatre)}>{theatre ? "Exit theatre" : "Theatre mode"}</button>
-              </div>
-              <div className="tube-save">
-                <input value={name} onChange={e => setName(e.target.value)} aria-label="Saved video title" placeholder="Optional title for your watchlist" maxLength={100} />
-                <button type="button" disabled={isSaved} onClick={saveCurrent}><Bookmark size={16} /> {isSaved ? "Saved" : "Save video"}</button>
-              </div>
-              <p className="tube-note">Playback is provided by YouTube. Some videos are unavailable for embedding.</p>
-            </>
-          ) : (
-            <div className="tube-empty">
-              <div className="tube-empty-icon"><Video size={38} strokeWidth={1.5}/></div>
-              <h2>Watch a video.</h2>
-              <p>Find a public video on YouTube, then paste its link to open it here.</p>
-              <a href="https://www.youtube.com/results?search_query=" target="_blank" rel="noopener"><Search size={17}/> Find a video <ExternalLink size={14}/></a>
-            </div>
-          )}
+      {view === "discover" && <>
+        <div className="tube-category-row" role="group" aria-label="Categories">
+          {tubeCategories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);setLimit(24);}}>{c}</button>)}
         </div>
-        {!theatre && <aside className="tube-library">
-          <h3><Bookmark size={17}/> Watchlist <span>{saved.length}</span></h3>
-          {saved.length === 0 ? <p>Save videos to come back to them later. This list stays on this device.</p> :
-          <ul>{saved.map(item => <li key={item.id}>
-            <button type="button" className="tube-saved-video" onClick={() => openVideo(item.id)}><span><Play size={17}/></span><div><strong>{item.name}</strong><small>YouTube video</small></div></button>
-            <button type="button" className="tube-remove" aria-label={"Remove " + item.name} onClick={() => updateSaved(saved.filter(v => v.id !== item.id))}><Trash2 size={16}/></button>
-          </li>)}</ul>}
-        </aside>}
-      </main>
+        <div className="tube-feed-heading">
+          <div><h1>{submitted ? 'Results for “'+submitted+'”' : category!=="All" ? category : sort==="popular" ? "Popular in this feed" : "Discover"}</h1>
+          <p>{results.length} videos · {feed.updatedAt ? "Feed updated " + dateLabel(feed.updatedAt) : "Public channel catalogue"}</p></div>
+          <label className="tube-sort"><span className="tube-sr-only">Sort videos</span><select value={sort} onChange={e=>setSort(e.target.value==="popular"?"popular":"latest")}><option value="latest">Latest uploads</option><option value="popular">Most viewed</option></select><ChevronDown size={14}/></label>
+        </div>
+        {featured.length > 0 && <section className="tube-featured"><div className="tube-featured-header"><h2>Featured: PixelRaid</h2><button onClick={()=>{setQuery("PixelRaid");setSubmitted("PixelRaid");setCategory("All");setLimit(24);}}>View channel videos</button></div><div className="tube-grid">{featured.map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div></section>}
+        {featured.length>0 && regular.length>0 && <h2 className="tube-latest-heading">Latest from all channels</h2>}
+        {results.length > 0 ? <div className="tube-grid">{regular.slice(0,limit).map(video=><VideoCard key={video.id} video={video} open={()=>openVideo(video.id)} saved={saved.some(v=>v.id===video.id)} toggleSave={()=>toggleSaved(video.id,video.title)}/>)}</div>
+          : <div className="tube-empty"><Search size={32}/><h2>No videos found</h2><p>Search the titles and channels in the current PixelTube feed, or paste a public YouTube video link.</p><button onClick={home}>Clear filters</button></div>}
+        {regular.length > limit && <button className="tube-more" onClick={()=>setLimit(n=>n+24)}>Show more videos <ChevronDown size={16}/></button>}
+        <p className="tube-note">Source: YouTube public channel feeds. Search covers this catalogue, not all of YouTube.</p>
+      </>}
+      {view==="watch" && current && <main className="tube-watch">
+        <div className="tube-main">
+          <button className="tube-back" onClick={()=>selectView("discover")}><ArrowLeft size={16}/> Back to videos</button>
+          <div className="tube-player"><iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
+          <h1 className="tube-watch-title">{active?.title || saved.find(v=>v.id===current)?.name || "YouTube video"}</h1>
+          {active && <p className="tube-watch-meta">{active.channel} · {dateLabel(active.published)}</p>}
+          <div className="tube-actions">
+            <a href={youtubeWatchUrl(current)} target="_blank" rel="noopener"><ExternalLink size={15}/> Open on YouTube</a>
+            <button aria-pressed={theatre} onClick={()=>setTheatre(!theatre)}>{theatre?"Exit theatre":"Theatre mode"}</button>
+          </div>
+          <div className="tube-save"><input value={name} onChange={e=>setName(e.target.value)} aria-label="Saved video title" placeholder="Optional title for your watchlist" maxLength={240}/><button disabled={isSaved} onClick={()=>toggleSaved(current,name)}><Bookmark size={16}/> {isSaved?"Saved":"Save video"}</button></div>
+          <p className="tube-note">YouTube hosts the player and determines playback availability.</p>
+        </div>
+        {!theatre && <aside className="tube-related"><h2>More to watch</h2>{related.map(v=><button className="tube-related-item" key={v.id} aria-label={"Watch " + v.title} onClick={()=>openVideo(v.id)}><Thumbnail id={v.id} title={v.title}/><div><strong>{v.title}</strong><small>{v.channel}</small></div></button>)}</aside>}
+      </main>}
+      {view==="saved" && <main className="tube-saved-page">
+        <div className="tube-feed-heading"><div><h1>Watchlist</h1><p>{saved.length} saved videos · Stored on this device</p></div></div>
+        {saved.length === 0 ? <div className="tube-empty"><Bookmark size={32}/><h2>Nothing saved yet</h2><p>Save a video to watch later.</p><button onClick={home}>Discover videos</button></div> :
+          <div className="tube-grid">{saved.map(item=><article key={item.id} className="tube-card"><button className="tube-card-open" onClick={()=>openVideo(item.id)} aria-label={item.name+" YouTube video"}><Thumbnail id={item.id} title={item.name}/><div className="tube-card-info"><div><h3>{item.name}</h3><p>{feed.videos.find(v=>v.id===item.id)?.channel || "YouTube video"}</p></div></div></button><button className="tube-card-save" aria-label={"Remove "+item.name} onClick={()=>toggleSaved(item.id,item.name)}><Trash2 size={17}/></button></article>)}</div>}
+      </main>}
     </section>
   );
 }

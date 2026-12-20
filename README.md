@@ -6,7 +6,14 @@ A local-first browser operating system with a dedicated phone interface, a glass
 
 Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. GitHub Pages deploys the production `dist/` directory through `.github/workflows/pages.yml` (the repository's existing workflow). Build output supports relative project paths and offline precaching.
 
-## PixelTube and app icons\n\n- PixelTube is a native desktop/phone app for public videos using YouTube’s official embedded player. Paste a video URL, open official YouTube search, toggle theatre mode and save a device-local watchlist. No YouTube API key, account integration, download or alternate playback backend is required. In-app video search and trending feeds are not implemented. Videos that cannot be embedded remain unavailable in the player.\n- The shared app icon palette uses distinct colours and familiar, original symbols throughout the desktop, dock, launcher, store and phone interface. Existing layouts and data are preserved.\n\n## New in 3.0
+## PixelTube and app icons
+
+- PixelTube includes an in-app discovery feed, category and title/channel search, official YouTube embedded playback, theatre mode and a local watchlist. PixelRaid (@pixelrdx) is featured on the homepage.
+- The catalogue uses public, documented YouTube Atom channel feeds and is refreshed during CI builds; if a channel cannot be refreshed, its previous bundled snapshot remains available. The starter catalogue contains up to 15 uploads per configured channel. Search covers that catalogue, not all of YouTube; the popularity sort uses feed-provided view counts rather than claiming to be YouTube Trending. No API key, sign-in, downloads or alternate media routing.
+- YouTube remains responsible for playback, advertisements, region, age and embedding restrictions. Videos not permitted for embedding are unavailable inside the player.
+- The shared app icon palette uses distinct colours and familiar, original symbols throughout the desktop, dock, launcher, store and phone interface.
+
+## New in 3.0
 
 - Original Orbit wallpaper, unified dark/light/OLED/glass treatments, refined app icons, animated boot assembly and window/dock motion.
 - Draggable, resizable widgets on four desktops. Clock, calendar, tasks, notes, photo, system information and custom widget types use real local data.

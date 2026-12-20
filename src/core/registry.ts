@@ -355,7 +355,7 @@ const manifests: AppManifest[] = [
     icon: Play,
     color: "#ff4a58",
     category: "Entertainment",
-    description: "Watch public, embeddable YouTube videos and keep a local watchlist.",
+    description: "Discover public video uploads, search the channel catalogue and watch in PixelOS.",
     offline: false,
     permissions: ["Official YouTube video player", "Local saved video links"],
     version: "1.0",

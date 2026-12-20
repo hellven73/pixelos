@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "prebuild": "node scripts/tube-build-refresh.mjs",
     "build": "tsc -b && vite build && node scripts/pages-compat.mjs && node scripts/offline.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test"
@@ -37,3 +38,4 @@
     "vitest": "^3.0.7"
   }
 }
+
