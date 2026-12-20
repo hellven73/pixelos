@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gxRoute, gxAppTarget, gxAppURL } from "../src/core/gxRoute";
+import { gxRoute, gxAppTarget, gxAppURL, gxMode, suggestedGroup } from "../src/core/gxRoute";
 describe("Pixel GX routing", () => {
   it("opens actual PixelOS apps without accepting lookalike domains",()=>{
     expect(gxAppTarget("https://pixelarcade.com.au/")?.app).toBe("arcade");
@@ -23,4 +23,21 @@ describe("Pixel GX routing", () => {
       expect(gxRoute(url).kind).toBe("unavailable");
     }
   });
+});
+
+describe("Adaptive route selection",()=>{
+ it("uses only explicit provider embed paths",()=>{
+  expect(gxRoute("https://scratch.mit.edu/projects/123/").url).toBe("https://scratch.mit.edu/projects/123/embed");
+  expect(gxMode("https://scratch.mit.edu/projects/123")).toBe("embed");
+  expect(gxMode("https://scratch.mit.edu/projects/123/editor")).toBe("unavailable");
+  expect(gxMode("https://scratch.mit.edu.evil.example/projects/123")).toBe("unavailable");
+  const osm=gxRoute("https://www.openstreetmap.org/export/embed.html?bbox=150,-34,151,-33&layer=mapnik&extra=1");
+  expect(osm.kind).toBe("embed");expect(new URL(osm.url).searchParams.has("extra")).toBe(false);
+  expect(gxMode("https://www.openstreetmap.org/export/embed.html?bbox=0,0,999,2")).toBe("unavailable");
+  expect(gxMode("https://www.openstreetmap.org/")).toBe("unavailable");
+ });
+ it("distinguishes native apps, reader, search and desktop",()=>{
+  expect(gxMode("https://youtube.com")).toBe("app");expect(gxMode("https://en.wikipedia.org/wiki/Sydney")).toBe("reader");expect(gxMode("Sydney")).toBe("search");expect(gxMode("https://example.com")).toBe("unavailable");expect(gxMode("https://example.com",true)).toBe("native");
+  expect(suggestedGroup(gxRoute("https://en.wikipedia.org/wiki/Sydney"),"Gaming")).toBe("Study");expect(suggestedGroup(gxRoute("https://example.com"),"Gaming")).toBe("Everyday");
+ });
 });
