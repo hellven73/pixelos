@@ -49,6 +49,11 @@ export type AppManifest = {
 };
 const manifests: AppManifest[] = [
   {
+    id:"pixelcalc",name:"PixelCalc",short:"PixelCalc",icon:Calculator,color:"#b58aff",category:"Productivity",
+    description:"Scientific maths, algebra, graphs and Pixel AI running locally in your browser.",
+    offline:false,permissions:["Embedded PixelCalc toolkit", "Optional local AI model download", "Browser storage"],version:"1.0",
+  },
+  {
     id: "pixelid",
     name: "PixelID",
     short: "PixelID",
