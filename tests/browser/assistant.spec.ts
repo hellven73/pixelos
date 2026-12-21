@@ -15,7 +15,10 @@ test("PixelAI typed commands work and voice does not start without opt-in", asyn
   await field.fill("Calculate 12 * 8");
   await dialog.getByRole("button",{name:"Send command"}).click();
   await expect(dialog.getByText("The answer is 96.")).toBeVisible();
-  await field.fill("Set a timer for 5 minutes");
+  await field.fill("How do I import a calendar?");
+  await field.press("Enter");
+  await expect(dialog.getByText(/Open PixelCalendar and use Import/)).toBeVisible();
+  await field.fill("Set a timer for five minutes");
   await dialog.getByRole("button",{name:"Send command"}).click();
   await expect(dialog.getByText("Timer started for 5 minutes.")).toBeVisible();
   await dialog.getByRole("button",{name:"Close PixelAI assistant"}).click();
@@ -46,7 +49,10 @@ test("Hey Pixel starts only by opt-in, ignores unrelated speech and stops on blu
   await expect(dialog.getByRole("status")).toHaveText("Microphone off");
   expect(await page.evaluate(() => (window as any).starts)).toBe(0);
   await dialog.getByLabel(/Speak voice-command replies/).uncheck();
+  await page.clock.install();
   await dialog.getByRole("button",{name:"Enable Hey Pixel"}).click();
+  await expect(dialog.getByRole("status")).toHaveText("Listening for Hey Pixel");
+  await page.clock.fastForward(11 * 60 * 1000);
   await expect(dialog.getByRole("status")).toHaveText("Listening for Hey Pixel");
   await dialog.getByRole("button",{name:"Keep listening and minimise"}).click();
   await expect(dialog).not.toBeVisible();
@@ -56,8 +62,18 @@ test("Hey Pixel starts only by opt-in, ignores unrelated speech and stops on blu
   await expect(dialog.getByText("The answer is 21.")).toBeVisible();
   await expect(dialog.getByRole("status")).toHaveText("Listening for Hey Pixel");
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await expect(dialog.getByRole("status")).toHaveText("Microphone off");
+  await expect(dialog.getByRole("status")).toHaveText("Hey Pixel paused");
   expect(await page.evaluate(() => (window as any).emitSpeech)).toBeUndefined();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(dialog.getByRole("status")).toHaveText("Listening for Hey Pixel");
+  await dialog.getByRole("button",{name:"Close PixelAI assistant"}).click();
+  await expect(dialog).not.toBeVisible();
+  await page.evaluate(() => (window as any).emitSpeech("Hey Pixel, how do I import a calendar?"));
+  await expect(dialog.getByText(/Open PixelCalendar and use Import/)).toBeVisible();
+  await expect(dialog.getByRole("status")).toHaveText("Listening for Hey Pixel");
+  await dialog.getByRole("button",{name:"Disable Hey Pixel"}).click();
+  await expect(dialog.getByRole("status")).toHaveText("Microphone off");
   await page.reload();
   await expect(dialog).not.toBeVisible();
 });
+

@@ -68,3 +68,12 @@
 }
 @media(prefers-reduced-motion:reduce) { .pixel-orb,.pixel-orb i { animation: none !important; } }
 .pixel-assistant[data-reduce-motion=true] .pixel-orb,.pixel-assistant[data-reduce-motion=true] .pixel-orb i { animation: none !important; }
+.pixel-assistant-question { font-size:12px; color:#caacfa; text-align:center; margin:8px 0 0; overflow-wrap:anywhere; }
+.pixel-guide-sources { display:flex; gap:6px; align-items:center; justify-content:space-between; margin:-4px 0 12px; }
+.pixel-guide-sources small { color:#c2acd9; font-size:11px; }
+.pixel-guide-sources button { font-size:11px; padding:5px 8px; }
+.pixel-model-panel { margin-top:10px; }
+.pixel-model-panel button { font-size:12px; }
+.pixel-model-note,.pixel-model-explanation { padding:10px; margin:10px 0; border:1px solid #a480ff45; border-radius:12px; font-size:12px; overflow-wrap:anywhere; }
+.pixel-model-explanation strong { color:#c9afff; font-size:11px; }
+.pixel-model-explanation p { margin:6px 0 0; }
