@@ -37,12 +37,15 @@ import type { AppId } from "./core/types";
 import PhoneShell from "./phone/PhoneShell";
 import { usePhoneLayout } from "./phone/layout";
 import { DesktopWidgets } from "./core/Widgets";
+import { PixelAssistant, AssistantTrigger } from "./core/PixelAssistant";
+import { useAssistant } from "./core/assistantState";
 import { ActivityIsland } from "./core/Activity";
 import { useExperience } from "./core/experience";
 export default function Shell() {
   const experience = useExperience();
   const s = useOS();
   const phone = usePhoneLayout();
+  const assistantOpen = useAssistant(a => a.open);
   const [clock, setClock] = useState(new Date());
   const [boot, setBoot] = useState(!sessionStorage.getItem("pixelos-booted"));
   const [locked, setLocked] = useState(false);
@@ -325,6 +328,7 @@ export default function Shell() {
   };
   if (phone)
     return (
+      <>
       <PhoneShell
         clock={clock}
         online={online}
@@ -339,14 +343,17 @@ export default function Shell() {
         unlock={() => setLocked(false)}
         update={update}
       />
+      <PixelAssistant blocked={locked || boot} />
+      </>
     );
   return (
+    <>
     <div
       ref={root}
       className={`pixelos theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${!s.settings.motion ? "reduce-motion" : ""} ${focused && !overview ? "has-open-window" : ""}`}
       style={style}
       data-testid="desktop"
-      data-gx-native={String(!boot&&!locked&&!panel&&!overview&&!context&&!toast&&focused?.app==="browser")}
+      data-gx-native={String(!boot&&!locked&&!panel&&!overview&&!context&&!toast&&!assistantOpen&&focused?.app==="browser")}
     >
       <div
         className="wallpaper"
@@ -394,6 +401,7 @@ export default function Shell() {
           </button>
         </div>
         <div className="menu-right">
+          <AssistantTrigger />
           <button aria-label="Search" onClick={() => toggle("search")}>
             <Search size={16} />
           </button>
@@ -738,6 +746,8 @@ export default function Shell() {
             <strong>Control centre</strong>
             <span className="eyebrow">YOUR SPACE</span>
           </div>
+          <AssistantTrigger control onOpen={() => setPanel(null)} />
+          {s.installed.includes("pixelid") && <button className="control-row" onClick={() => { s.open("pixelid"); setPanel(null); }}><UserRound size={17} /> PixelID · private workspace backup <ChevronRight size={14} /></button>}
           <div className="control-grid">
             <button
               className={s.settings.theme === "light" ? "on" : ""}
@@ -1165,6 +1175,9 @@ export default function Shell() {
         </div>
       )}
     </div>
+    <PixelAssistant blocked={locked || boot} />
+    </>
   );
 }
+
 

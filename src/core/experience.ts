@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 export type WidgetKind =
-  "clock" | "calendar" | "tasks" | "notes" | "photo" | "system" | "custom";
+  "clock" | "calendar" | "tasks" | "notes" | "photo" | "system" | "assistant" | "custom";
 export type DesktopWidget = {
   id: string;
   kind: WidgetKind;
@@ -99,6 +99,7 @@ export function validateExperience(value: unknown): ExperienceData {
                 "notes",
                 "photo",
                 "system",
+                "assistant",
                 "custom",
               ].includes(w.kind),
           )
@@ -234,3 +235,4 @@ export const widgetTemplates = [
     js: "",
   },
 ];
+

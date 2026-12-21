@@ -1,3 +1,5 @@
+import { openAssistant, useAssistant, micLabel } from "./assistantState";
+import { Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   Plus,
@@ -18,10 +20,12 @@ import {
 import { useOS, uid } from "./store";
 function WidgetBody({ w, now }: { w: DesktopWidget; now: Date }) {
   const s = useOS();
+  const mic = useAssistant(a => a.mic);
   const doc = useMemo(
     () => sandboxDocument(w.html || "", w.css, w.js),
     [w.html, w.css, w.js],
   );
+  if (w.kind === "assistant") return <button className="pixel-assistant-widget" onClick={openAssistant}><Sparkles size={26}/><strong>PixelAI</strong><small>{micLabel(mic)}</small><small>Open assistant</small></button>;
   if (w.kind === "custom")
     return (
       <iframe
@@ -352,6 +356,7 @@ export function DesktopWidgets() {
               "notes",
               "photo",
               "system",
+              "assistant",
             ] as WidgetKind[]
           ).map((kind) => (
             <button
@@ -363,7 +368,7 @@ export function DesktopWidgets() {
                     {
                       id: uid(),
                       kind,
-                      title: kind[0].toUpperCase() + kind.slice(1),
+                      title: kind === "assistant" ? "PixelAI" : kind[0].toUpperCase() + kind.slice(1),
                       x: 480,
                       y: 86,
                       w: 280,
@@ -376,7 +381,7 @@ export function DesktopWidgets() {
               }}
             >
               <Plus size={15} />
-              {kind[0].toUpperCase() + kind.slice(1)}
+              {kind === "assistant" ? "PixelAI" : kind[0].toUpperCase() + kind.slice(1)}
             </button>
           ))}
           <hr />
@@ -394,3 +399,4 @@ export function DesktopWidgets() {
     </>
   );
 }
+

@@ -1,3 +1,5 @@
+import { UserRound } from "lucide-react";
+import { AssistantTrigger } from "../core/PixelAssistant";
 import { useExperience } from "../core/experience";
 import { ActivityIsland } from "../core/Activity";
 import { InstallButton } from "../install/InstallProvider";
@@ -295,6 +297,7 @@ export default function PhoneShell({
               <small>{battery}%</small>
             </span>
           )}
+          <AssistantTrigger />
           <button
             aria-label="Control centre"
             onClick={() => setPanel("control")}
@@ -788,6 +791,8 @@ export default function PhoneShell({
             </button>
           </header>
           <InstallButton className="phone-install-banner" />
+          <AssistantTrigger control onOpen={() => setPanel(null)} />
+          {s.installed.includes("pixelid") && <button className="phone-control-row" onClick={() => open("pixelid")}><UserRound size={18} /> PixelID · private workspace backup <ChevronLeft size={14} /></button>}
           <div className="phone-control-grid">
             <button
               className={s.settings.theme === "light" ? "on" : ""}
@@ -1065,3 +1070,4 @@ export default function PhoneShell({
     </div>
   );
 }
+
