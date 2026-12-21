@@ -59,3 +59,18 @@ export function restrictedGuide(query:string) {
   return /\b(bypass|circumvent|unblock|override|evade|disable|remove|hide)\b/i.test(query) &&
     /\b(parental|parent|school|firewall|restrictions?|filter|filters|blocked|screen\s*time|device\s*controls?|network\s*controls?|permissions|monitoring)\b/i.test(query);
 }
+
+// Only verified sentences may be presented as model-selected instructions.
+// The model chooses indices, not executable actions or free-form factual claims.
+export function guideSteps(matches: Guide[]): string[] {
+  return [...new Set(matches.flatMap(g=>g.text.split(/(?<=[.!?])\s+/)))].slice(0,12);
+}
+export function selectedGuideSteps(steps: string[], indices: unknown): string {
+  if (!Array.isArray(indices) || indices.length<1 || indices.length>3 ||
+      indices.some(i=>!Number.isInteger(i) || i<1 || i>steps.length)) return "";
+  return [...new Set(indices)].map(i=>steps[i-1]).join(" ");
+}
+export function parseGuideSelection(text: string): number[] {
+  const m=text.trim().match(/^\[?(\d{1,2}(?:\s*,\s*\d{1,2}){0,2})\]?[.!]?$/);
+  return m ? m[1].split(",").map(Number) : [];
+}

@@ -6,7 +6,7 @@ import { appById } from "./registry";
 import { calculate } from "./math";
 import { parsePixelCommand, wakeCommand } from "./assistantCommands";
 import { useAssistant, openAssistant, micLabel } from "./assistantState";
-import { findGuides, restrictedGuide, guideRefusal, type Guide } from "./assistantKnowledge";
+import { findGuides, guideSteps, selectedGuideSteps, restrictedGuide, guideRefusal, type Guide } from "./assistantKnowledge";
 import "./assistant.css";
 
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string } };
@@ -58,6 +58,7 @@ export function PixelAssistant({ blocked }: { blocked: boolean }) {
   const modelTimeout = useRef<number|undefined>(undefined);
   const lastGuide = useRef<string|undefined>(undefined);
   const modelBusy = useRef(false);
+  const modelSteps = useRef<string[]>([]);
   function stopModel() {
     modelRequest.current++; clearTimeout(modelTimeout.current);
     model.current?.terminate(); model.current=null; modelReady.current=false; modelBusy.current=false;
@@ -81,7 +82,7 @@ export function PixelAssistant({ blocked }: { blocked: boolean }) {
           modelBusy.current=false; clearTimeout(modelTimeout.current);
           if(m.id!==modelRequest.current) return;
           setModelThinking(false);
-          if(typeof m.text==="string" && !restrictedGuide(m.text)) setModelAnswer(m.text.slice(0,1400));
+          setModelAnswer(selectedGuideSteps(modelSteps.current,m.indices));
         }
       };
       worker.postMessage({type:"load"});
@@ -92,7 +93,8 @@ export function PixelAssistant({ blocked }: { blocked: boolean }) {
     const id=++modelRequest.current;
     setModelThinking(true); modelBusy.current=true;
     modelTimeout.current=window.setTimeout(()=>{stopModel();setModelStatus("error");},60000);
-    model.current.postMessage({type:"ask",id,question:value,context:matches.map(g=>g.title+": "+g.text).join("\n")});
+    modelSteps.current=guideSteps(matches);
+    model.current.postMessage({type:"ask",id,question:value,steps:modelSteps.current});
   }
   const recognition = useRef<Recognition | null>(null);
   const mode = useRef<"off" | "wake" | "manual">("off");
@@ -311,7 +313,7 @@ export function PixelAssistant({ blocked }: { blocked: boolean }) {
         <p className="pixel-assistant-answer" aria-live="polite">{reply}</p>
         {sources.length>0 && <div className="pixel-guide-sources"><small>PixelOS guide · {sources[0].title}</small>{sources[0].app && <button onClick={()=>{const app=sources[0].app!; if(useOS.getState().installed.includes(app)){useOS.getState().open(app);dismiss();}else setReply("Install this app from PixelStore first.");}}>Open {appById(sources[0].app)?.name}</button>}</div>}
         {modelThinking && <p className="pixel-model-note" role="status">Local AI is preparing an explanation…</p>}
-        {modelAnswer && <div className="pixel-model-explanation"><strong>Local AI explanation · may be inaccurate</strong><p>{modelAnswer}</p></div>}
+        {modelAnswer && <div className="pixel-model-explanation"><strong>Local AI · selected verified guide steps</strong><p>{modelAnswer}</p></div>}
         <form onSubmit={submit}>
           <input ref={field} aria-label="Ask PixelAI" placeholder="Ask PixelAI…" maxLength={350} value={input} onChange={e => setInput(e.target.value)} />
           <button type="submit" aria-label="Send command" disabled={!input.trim()}><ArrowUp size={19}/></button>
@@ -328,7 +330,7 @@ export function PixelAssistant({ blocked }: { blocked: boolean }) {
           {enabled && <button className="pixel-assistant-minimize" onClick={() => useAssistant.setState({ open: false })}>Keep listening and minimise</button>}
           {error && <p role="alert">{error}</p>}
         </div>
-        <div className="pixel-assistant-privacy pixel-model-panel"><strong><Sparkles size={15}/> Local AI model</strong><p>Optional on-device explanations grounded in the PixelOS guide. First download about 420 MB plus runtime; can be slow on some devices. No API key or account. Questions stay in the device; only model files are downloaded.</p>
+        <div className="pixel-assistant-privacy pixel-model-panel"><strong><Sparkles size={15}/> Local AI model</strong><p>Optional on-device AI selects relevant verified guide steps; the model cannot invent new instructions. First download about 420 MB plus runtime; can be slow on some devices. No API key or account. Questions stay in the device; only model files are downloaded.</p>
           {modelStatus==="loading" ? <><p role="status">Downloading model files… {Math.round(modelProgress)}%</p><button onClick={stopModel}>Cancel download</button></> : modelStatus==="ready" ? <><p>Local AI ready. Ask a PixelOS question.</p><button onClick={stopModel}>Unload local AI</button></> : <><button onClick={loadModel}>Enable local AI</button>{modelStatus==="error" && <p role="alert">Local model unavailable on this device. The verified PixelOS guide still works.</p>}</>}
         </div>
         <footer><span>Ctrl / ⌘ + Shift + P</span><button onClick={() => { if (!useOS.getState().installed.includes("ai")) { setReply("Install PixelAI from PixelStore first."); return; } close(); useOS.getState().open("ai"); }}>Open PixelAI chat</button></footer>
