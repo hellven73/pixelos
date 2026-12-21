@@ -1,9 +1,12 @@
+import { useAssistant, openAssistant, micLabel } from "./assistantState";
+import { Mic } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Timer as TimerIcon, Pause, Play, X, Music2 } from "lucide-react";
 import { useOS } from "./store";
 import { useExperience, timeLeft, timeLabel } from "./experience";
 export function ActivityIsland() {
   const x = useExperience();
+  const mic = useAssistant(a => a.mic);
   const [now, setNow] = useState(Date.now());
   const [music, setMusic] = useState<{
     title: string;
@@ -30,7 +33,7 @@ export function ActivityIsland() {
   }, [left, x.timer.active]);
   const timer =
     x.timer.active || (x.timer.remaining !== 1500 && x.timer.remaining > 0);
-  if (!timer && !music?.title) return null;
+  if (!timer && !music?.title) return mic !== "off" ? <div className="activity-island" aria-label="PixelAI live activity"><button className="island-summary" onClick={openAssistant}><Mic size={15}/><span>PixelAI</span><strong>{micLabel(mic)}</strong></button></div> : null;
   return (
     <div
       className={`activity-island ${expanded ? "expanded" : ""}`}
@@ -100,3 +103,4 @@ export function ActivityIsland() {
     </div>
   );
 }
+

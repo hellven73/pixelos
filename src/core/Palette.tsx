@@ -1,3 +1,5 @@
+import { openAssistant } from "./assistantState";
+import { Sparkles } from "lucide-react";
 import { useExperience } from "./experience";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -37,6 +39,7 @@ export function Palette({ close }: { close: () => void }) {
     if (q.trim() && /[0-9]/.test(q)) result = calculate(q);
   } catch {}
   const results = [
+    ...((!q || "pixelai assistant hey pixel voice".includes(lower)) ? [{key: "pixel-assistant", title: "PixelAI assistant", sub: "Voice and typed system commands", icon: <Sparkles />, action: openAssistant}] : []),
     ...experience.websites
       .filter((a) => (a.name + " " + a.url).toLowerCase().includes(lower))
       .map((a) => ({
@@ -262,3 +265,4 @@ export function Palette({ close }: { close: () => void }) {
     </div>
   );
 }
+
