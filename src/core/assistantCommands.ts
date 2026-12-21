@@ -22,6 +22,10 @@ const aliases: Record<string, AppId> = {
   "pixel maps": "maps", pixelmaps: "maps", maps: "maps",
   "pixel tube": "tube", pixeltube: "tube",
   "pixel gx": "browser", browser: "browser",
+  pixelstore: "store", "pixel store": "store", store: "store",
+  pixelid: "pixelid", "pixel id": "pixelid", studio: "studio", pixelstudio: "studio",
+  pixelcode: "code", "pixel code": "code", code: "code",
+  pixelweather: "weather", pixelmusic: "music", pixelphotos: "photos",
 };
 export function wakeCommand(value: string): string | null {
   const match = value.trim().match(/^hey[\s,]+pixel\b[\s,.:!?-]*(.*)$/i);
@@ -33,9 +37,10 @@ export function parsePixelCommand(input: string): PixelCommand {
   if (!q || /^(help|what can you do)$/.test(q)) return { kind: "help" };
   const app = q.match(/^(?:open|launch|show me) (.+)$/)?.[1];
   if (app && Object.prototype.hasOwnProperty.call(aliases, app)) return { kind: "open", app: aliases[app] };
-  const timer = q.match(/^(?:set|start) (?:a )?timer (?:for )?(\d+) (second|minute|hour)s?$/);
+  const timer = q.match(/^(?:set|start) (?:a )?timer (?:for )?([\d]+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|forty-five|sixty) (second|minute|hour)s?$/);
   if (timer) {
-    const seconds = Number(timer[1]) * ({ second: 1, minute: 60, hour: 3600 }[timer[2]] ?? 0);
+    const numberWords: Record<string,number> = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,thirty:30,forty:40,"forty-five":45,sixty:60};
+    const seconds = (numberWords[timer[1]] ?? Number(timer[1])) * ({ second: 1, minute: 60, hour: 3600 }[timer[2]] ?? 0);
     if (Number.isSafeInteger(seconds) && seconds >= 1 && seconds <= 86400)
       return { kind: "timer", seconds };
     return { kind: "unknown" };
@@ -51,3 +56,4 @@ export function parsePixelCommand(input: string): PixelCommand {
   if (math && math.length <= 120) return { kind: "math", expression: math };
   return { kind: "unknown" };
 }
+

@@ -4,5 +4,7 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   build: { chunkSizeWarningLimit: 700 },
+  worker: { format: "es" },
   server: { host: "0.0.0.0" },
 });
+
