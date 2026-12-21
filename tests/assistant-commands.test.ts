@@ -8,6 +8,7 @@ describe("PixelAI system commands", () => {
     expect(wakeCommand("hey pixels")).toBeNull();
   });
   it("maps explicit supported commands", () => {
+    expect(parsePixelCommand("Hey Pixel, open Pixel Chess")).toEqual({kind:"open", app:"pixelchess"});
     expect(parsePixelCommand("Hey Pixel, open PixelCalc")).toEqual({kind:"open", app:"pixelcalc"});
     expect(parsePixelCommand("Set a timer for 5 minutes")).toEqual({kind:"timer", seconds:300});
     expect(parsePixelCommand("Switch to dark mode")).toEqual({kind:"theme",theme:"dark"});

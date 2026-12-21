@@ -194,8 +194,9 @@ export const useOS = create<State>()(
       windows: [],
       settings: defaults,
       flowAdded: true,
-      experienceVersion: 6,
+      experienceVersion: 7,
       installed: [
+        "pixelchess",
         "pixelcalc",
         "studio",
         "clock",
@@ -255,9 +256,10 @@ export const useOS = create<State>()(
         const s = read();
         if (!s.installed.includes(app)) return;
         const existing = s.windows.find(
-          (w) => w.app === app && w.desk === s.desktop,
+          (w) => w.app === app && (app === "pixelchess" || w.desk === s.desktop),
         );
-        if (existing && !newInstance && !payload) {
+        if (existing && (app === "pixelchess" || (!newInstance && !payload))) {
+          if (app === "pixelchess" && existing.desk !== s.desktop) s.setDesktop(existing.desk);
           s.patchWindow(existing.id, { min: false });
           s.focus(existing.id);
           dispatchEvent(
@@ -468,6 +470,7 @@ export const useOS = create<State>()(
           installed: [
             ...new Set<AppId>([
               ...safe.installed,
+              ...((p.experienceVersion || 0) < 7 ? (["pixelchess"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 6 ? (["pixelcalc"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 5 ? (["chat"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 4 ? (["tube"] as AppId[]) : []),
@@ -490,7 +493,7 @@ export const useOS = create<State>()(
                 : []),
             ]),
           ],
-          experienceVersion: 5,
+          experienceVersion: 7,
           flowAdded: true,
           bookmarks: safe.bookmarks.map(githubLaunchUrl),
           windows,

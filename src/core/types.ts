@@ -17,6 +17,7 @@ export type AppId =
   | "calendar"
   | "calculator"
   | "pixelcalc"
+  | "pixelchess"
   | "tasks"
   | "pixelid"
   | "settings"

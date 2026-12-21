@@ -19,6 +19,7 @@ import {
   Images,
   CalendarDays,
   Calculator,
+  Crown,
   ListTodo,
   Settings,
   Gamepad2,
@@ -48,6 +49,11 @@ export type AppManifest = {
   notificationSupport?: boolean;
 };
 const manifests: AppManifest[] = [
+  {
+    id: "pixelchess", name: "PixelChess", short: "Chess", icon: Crown, color: "#b58aff", category: "Entertainment",
+    description: "Climb the World Circuit in 3D chess with eight computer rivals, ranked Elo, practice and local two-player games.",
+    offline: true, permissions: ["Local chess progress", "Optional game audio"], version: "1.0",
+  },
   {
     id:"pixelcalc",name:"PixelCalc",short:"PixelCalc",icon:Calculator,color:"#b58aff",category:"Productivity",
     description:"Scientific maths, algebra, graphs and Pixel AI running locally in your browser.",

@@ -10,6 +10,7 @@ export type PixelCommand =
 
 // Explicit, finite system actions. Never run arbitrary code or navigate to a spoken URL.
 const aliases: Record<string, AppId> = {
+  chess: "pixelchess", pixelchess: "pixelchess", "pixel chess": "pixelchess",
   calculator: "calculator", pixelcalc: "pixelcalc", "pixel calc": "pixelcalc",
   notes: "notes", pixelnotes: "notes", "pixel notes": "notes",
   calendar: "calendar", "pixel calendar": "calendar", pixelcalendar: "calendar",
