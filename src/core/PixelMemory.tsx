@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Clock3, RotateCcw, Save, Trash2 } from "lucide-react";
 import { useOS } from "../core/store";
 import { useExperience } from "../core/experience";
+import "./pixelMemory.css";
 
 type Memory = {
   id: string;
