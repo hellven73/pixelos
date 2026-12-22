@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { appById } from "./registry";
 import type { AppId } from "./types";
 import "./app-icons.css";
+
+const publicAsset = (name: string) => `${import.meta.env.BASE_URL}${name}`;
 export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -31,21 +33,21 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
       )}
       {id === "browser" ? (
         <img
-          src="./gx-icon.svg"
+          src={publicAsset("gx-icon.svg")}
           alt=""
           width={size * 0.85}
           height={size * 0.85}
         />
       ) : id === "ai" ? (
-        <img src="./openai-logo.svg" alt="OpenAI logo" width={size * 0.68} height={size * 0.68} />
+        <img src={publicAsset("openai-logo.svg")} alt="OpenAI logo" width={size * 0.68} height={size * 0.68} />
       ) : id === "tube" ? (
-        <img src="./brand-youtube.svg" alt="YouTube logo" width={size * 0.72} height={size * 0.72} />
+        <img src={publicAsset("brand-youtube.svg")} alt="YouTube logo" width={size * 0.72} height={size * 0.72} />
       ) : id === "chat" ? (
-        <img src="./brand-discord.svg" alt="Discord logo" width={size * 0.72} height={size * 0.72} />
+        <img src={publicAsset("brand-discord.svg")} alt="Discord logo" width={size * 0.72} height={size * 0.72} />
       ) : id === "mail" ? (
-        <img src="./brand-gmail.svg" alt="Gmail logo" width={size * 0.72} height={size * 0.72} />
+        <img src={publicAsset("brand-gmail.svg")} alt="Gmail logo" width={size * 0.72} height={size * 0.72} />
       ) : id === "maps" ? (
-        <img src="./brand-googlemaps.svg" alt="Google Maps logo" width={size * 0.72} height={size * 0.72} />
+        <img src={publicAsset("brand-googlemaps.svg")} alt="Google Maps logo" width={size * 0.72} height={size * 0.72} />
       ) : (
         <PixelGlyph
           id={id}
