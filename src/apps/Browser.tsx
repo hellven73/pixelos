@@ -6,6 +6,7 @@ import { apps } from "../core/registry";
 import { searchWeb, type WebResult, type InstantAnswer } from "../core/gxSearch";
 import { youtubeEmbedUrl } from "../core/tube";
 import { searchTube, tubeThumbnail, type TubeVideo } from "../core/tubeFeed";
+import { isPixelBrowserOwner, pixelBrowserOwnerOnly } from "../core/pixelid";
 import {NativePage,integratedGX,type NativeState} from "../core/gxNative";
 import GXBookmarkSync from "./GXBookmarkSync";
 import "./gx.css";
@@ -162,6 +163,8 @@ export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
   const [saver,setSaver]=useLocal("pixelgx-saver",true,isBool);
   const [motion,setMotion]=useLocal("pixelgx-motion",true,isBool);
   const [smart,setSmart]=useLocal("pixelgx-smart-groups",false,isBool);
+  const [ownerAllowed,setOwnerAllowed]=useState(!pixelBrowserOwnerOnly);
+  useEffect(()=>{ if (pixelBrowserOwnerOnly) void isPixelBrowserOwner().then(setOwnerAllowed).catch(()=>setOwnerAllowed(false)); },[]);
   const tab=tabs.find(t=>t.id===selected)||tabs[0];
   const route=current(tab);
   const native=isNative(tab)?nativeStates[nativeKey(tab)]:undefined;
@@ -200,6 +203,7 @@ export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
   const visibleIds=[tab.id,...(split?[split]:[])];
   const mounted=tabs.filter(t=>!saver||visibleIds.includes(t.id));
   const shortcut=(e:FormEvent)=>{e.preventDefault();go(input);};
+  if (!ownerAllowed) return <div className="gx-owner-gate"><Shield size={46}/><h1>PixelBrowser is private</h1><p>This browser is reserved for the PixelOS owner. Sign in with the authorised PixelID account to continue.</p><button className="gx-primary" onClick={()=>s.open("pixelid")}>Open PixelID</button></div>;
   return <div className={"gx-app "+(!motion||saver?"gx-quiet":"")} style={{"--gx-accent":accent} as CSSProperties}>
     <aside className="gx-rail"><div className="gx-logo" title="Pixel GX"><img src="./gx-icon.svg" alt="" width="32" height="32"/></div><button title="Dashboard" aria-label="Dashboard" onClick={()=>go("")}><LayoutGrid/></button>{shortcuts.map(a=><button key={a.name} title={a.name} aria-label={"Open "+a.name+" in GX"} onClick={()=>go(a.url)}><a.icon/></button>)}<div className="gx-grow"/><button title="Bookmarks" aria-label="Bookmarks" onClick={()=>flip("bookmarks")} aria-pressed={panel==="bookmarks"}><Bookmark/></button><button title="History" aria-label="History" onClick={()=>flip("history")} aria-pressed={panel==="history"}><History/></button><button title="Pixel Control" aria-label="Pixel Control" onClick={()=>flip("control")} aria-pressed={panel==="control"}><Settings2/></button></aside>
     <main className="gx-main"><div className="gx-workspaces"><strong>PIXEL<span>GX</span></strong><div className="gx-group-list">{groups.map(g=><button key={g} aria-pressed={g===group} onClick={()=>switchGroup(g)}>{g}</button>)}</div><span className="gx-indicator" title={saver?"Background tabs unloaded":"Background tabs kept mounted"}><Zap size={13}/>{saver?" Saver on":" Saver off"}</span></div>
