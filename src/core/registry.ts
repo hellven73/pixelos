@@ -28,6 +28,7 @@ import {
   Mail,
   Command,
   ScanLine,
+  BarChart3,
   type LucideIcon,
 } from "lucide-react";
 import type { AppId } from "./types";
@@ -492,8 +493,20 @@ const manifests: AppManifest[] = [
     mobileCompatible: true,
   },
 
-];
-const services: Partial<
+  {
+    id: "wrapped",
+    name: "Pixel Wrapped",
+    short: "Wrapped",
+    icon: BarChart3,
+    color: "#f2c76c",
+    category: "System",
+    description: "A private annual recap of your PixelOS year, generated from opt-in local usage data.",
+    offline: true,
+    permissions: ["Optional local usage tracking"],
+    version: "1.0",
+    mobileCompatible: true,
+  },
+];\nconst services: Partial<
   Record<
     AppId,
     { url: string; authentication: string[]; notifications?: boolean }
