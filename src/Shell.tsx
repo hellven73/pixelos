@@ -1,4 +1,4 @@
-import { wallpaperStyle } from "./core/wallpapers";
+import { wallpapers, wallpaperStyle } from "./core/wallpapers";
 import { InstallButton } from "./install/InstallProvider";
 import { useEffect, useState, useRef, type PointerEvent } from "react";
 import {
@@ -58,6 +58,7 @@ export default function Shell({
 }) {
   const experience = useExperience();
   const s = useOS();
+  const activeWallpaper = wallpapers.find((w) => w.id === s.settings.wallpaper);
   const phone = usePhoneLayout();
   const assistantOpen = useAssistant((a) => a.open);
   useEffect(() => {
@@ -474,7 +475,22 @@ export default function Shell({
             s.settings.wallpaper,
             s.settings.customWallpaper,
           )}
-        />
+        >
+          {s.settings.motion && activeWallpaper?.video && (
+            <video
+              className="wallpaper-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={activeWallpaper.poster}
+              aria-hidden="true"
+            >
+              <source src={activeWallpaper.video} type="video/mp4" />
+            </video>
+          )}
+        </div>
         <div className="wallpaper-grain" />
         <ActivityIsland />
         <header className="menubar">
