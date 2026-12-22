@@ -1,4 +1,5 @@
 export type AppId =
+  | "wallpapers"
   | "studio"
   | "clock"
   | "websites"
@@ -101,6 +102,9 @@ export type Settings = {
   accent: string;
   wallpaper: string;
   customWallpaper: string;
+  lockWallpaper: string;
+  customLockWallpaper: string;
+  wallpaperFavorites: string[];
   motion: boolean;
   blur: number;
   transparency: number;
@@ -118,4 +122,3 @@ export type Settings = {
   name: string;
   widgets: boolean;
 };
-

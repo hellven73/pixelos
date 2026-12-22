@@ -25,6 +25,9 @@ export const defaults: Settings = {
   accent: "#b69aff",
   wallpaper: "aurora",
   customWallpaper: "",
+  lockWallpaper: "",
+  customLockWallpaper: "",
+  wallpaperFavorites: [],
   motion: true,
   blur: 24,
   transparency: 88,
@@ -196,6 +199,7 @@ export const useOS = create<State>()(
       flowAdded: true,
       experienceVersion: 7,
       installed: [
+        "wallpapers",
         "pixelchess",
         "pixelcalc",
         "studio",
@@ -256,10 +260,12 @@ export const useOS = create<State>()(
         const s = read();
         if (!s.installed.includes(app)) return;
         const existing = s.windows.find(
-          (w) => w.app === app && (app === "pixelchess" || w.desk === s.desktop),
+          (w) =>
+            w.app === app && (app === "pixelchess" || w.desk === s.desktop),
         );
         if (existing && (app === "pixelchess" || (!newInstance && !payload))) {
-          if (app === "pixelchess" && existing.desk !== s.desktop) s.setDesktop(existing.desk);
+          if (app === "pixelchess" && existing.desk !== s.desktop)
+            s.setDesktop(existing.desk);
           s.patchWindow(existing.id, { min: false });
           s.focus(existing.id);
           dispatchEvent(
@@ -315,7 +321,15 @@ export const useOS = create<State>()(
       notify: (title, body, action, app = "PixelOS") =>
         put((s) => ({
           notices: [
-            { id: uid(), app, title, body, time: Date.now(), action, read: false },
+            {
+              id: uid(),
+              app,
+              title,
+              body,
+              time: Date.now(),
+              action,
+              read: false,
+            },
             ...s.notices,
           ].slice(0, 100),
         })),
@@ -470,8 +484,12 @@ export const useOS = create<State>()(
           installed: [
             ...new Set<AppId>([
               ...safe.installed,
-              ...((p.experienceVersion || 0) < 7 ? (["pixelchess"] as AppId[]) : []),
-              ...((p.experienceVersion || 0) < 6 ? (["pixelcalc"] as AppId[]) : []),
+              ...((p.experienceVersion || 0) < 7
+                ? (["pixelchess"] as AppId[])
+                : []),
+              ...((p.experienceVersion || 0) < 6
+                ? (["pixelcalc"] as AppId[])
+                : []),
               ...((p.experienceVersion || 0) < 5 ? (["chat"] as AppId[]) : []),
               ...((p.experienceVersion || 0) < 4 ? (["tube"] as AppId[]) : []),
               "study",
@@ -583,4 +601,3 @@ export async function importFiles(
     }
   }
 }
-

@@ -1,10 +1,16 @@
-import {useEffect, useState} from "react";
+import { PixelGlyph } from "./PixelGlyph";
+import { useEffect, useState } from "react";
 import { appById } from "./registry";
 import type { AppId } from "./types";
 import "./app-icons.css";
 export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
-  const [unread,setUnread] = useState(0);
-  useEffect(() => {if(id !== "mail") return;const listener=(e:Event)=>setUnread((e as CustomEvent<number>).detail);addEventListener("pixelos-mail-badge",listener);return()=>removeEventListener("pixelos-mail-badge",listener);},[id]);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (id !== "mail") return;
+    const listener = (e: Event) => setUnread((e as CustomEvent<number>).detail);
+    addEventListener("pixelos-mail-badge", listener);
+    return () => removeEventListener("pixelos-mail-badge", listener);
+  }, [id]);
   const app = appById(id);
   if (!app) return null;
   return (
@@ -18,9 +24,26 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
         } as React.CSSProperties
       }
     >
-      {id === "mail" && unread > 0 && <span className="mail-unread" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}
-      {id==="browser"?<img src="./gx-icon.svg" alt="" width={size*.85} height={size*.85}/>:<app.icon size={size * 0.56} strokeWidth={2.15} aria-hidden="true" />}
+      {id === "mail" && unread > 0 && (
+        <span className="mail-unread" aria-label={`${unread} unread messages`}>
+          {unread > 99 ? "99+" : unread}
+        </span>
+      )}
+      {id === "browser" ? (
+        <img
+          src="./gx-icon.svg"
+          alt=""
+          width={size * 0.85}
+          height={size * 0.85}
+        />
+      ) : (
+        <PixelGlyph
+          id={id}
+          fallback={
+            <app.icon size={size * 0.62} strokeWidth={2.5} aria-hidden="true" />
+          }
+        />
+      )}
     </span>
   );
 }
-

@@ -148,3 +148,47 @@ export function NotificationCentre({ close }: { close: () => void }) {
     </section>
   );
 }
+
+export function NotificationBanner({
+  notice,
+  onDismiss,
+  onOpen,
+}: {
+  notice: Notice;
+  onDismiss: () => void;
+  onOpen: () => void;
+}) {
+  const s = useOS();
+  return (
+    <aside
+      className="notification-toast pixel-notification-banner"
+      role="status"
+    >
+      <div className="px-banner-header">
+        {notice.action ? (
+          <AppIcon id={notice.action} size={25} />
+        ) : (
+          <AppIcon id="settings" size={25} />
+        )}
+        <span>{notice.app}</span>
+        <button
+          aria-label="Pause notification banners"
+          title="Enable Focus mode"
+          onClick={() => {
+            s.pref({ dnd: true });
+            onDismiss();
+          }}
+        >
+          <Focus size={16} />
+        </button>
+        <button aria-label="Dismiss banner" onClick={onDismiss}>
+          <X size={17} />
+        </button>
+      </div>
+      <button className="px-banner-content" onClick={onOpen}>
+        <strong>{notice.title}</strong>
+        <p>{notice.body}</p>
+      </button>
+    </aside>
+  );
+}

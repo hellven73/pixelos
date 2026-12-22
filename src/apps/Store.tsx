@@ -112,10 +112,10 @@ export default function Store() {
                 </small>
               </button>
             ))}
-          <button onClick={() => s.open("settings", "Wallpapers")}>
+          <button onClick={() => s.open("wallpapers")}>
             <Image size={30} />
-            <strong>Your own wallpaper</strong>
-            <small>Upload in Settings</small>
+            <strong>PixelWallpapers</strong>
+            <small>Explore the full collection</small>
           </button>
         </div>
       )}

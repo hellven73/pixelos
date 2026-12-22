@@ -1,3 +1,4 @@
+import { wallpaperStyle } from "./core/wallpapers";
 import { InstallButton } from "./install/InstallProvider";
 import { useEffect, useState, useRef, type PointerEvent } from "react";
 import {
@@ -41,7 +42,11 @@ import { PixelAssistant, AssistantTrigger } from "./core/PixelAssistant";
 import { useAssistant } from "./core/assistantState";
 import { ActivityIsland } from "./core/Activity";
 import { useExperience } from "./core/experience";
-import { NotificationCentre, markRead } from "./core/Notifications";
+import {
+  NotificationCentre,
+  markRead,
+  NotificationBanner,
+} from "./core/Notifications";
 import { workArea, tileWindow } from "./core/windowLayout";
 export default function Shell({
   locked,
@@ -97,6 +102,7 @@ export default function Shell({
   const wins = s.windows.filter((w) => w.desk === s.desktop);
   const focused = wins.filter((w) => !w.min).sort((a, b) => b.z - a.z)[0];
   const desktopApps: AppId[] = [
+    "wallpapers",
     "pixelid",
     "files",
     "notes",
@@ -435,11 +441,10 @@ export default function Shell({
       >
         <div
           className="wallpaper"
-          style={
-            s.settings.wallpaper === "custom" && s.settings.customWallpaper
-              ? { backgroundImage: `url(${s.settings.customWallpaper})` }
-              : undefined
-          }
+          style={wallpaperStyle(
+            s.settings.wallpaper,
+            s.settings.customWallpaper,
+          )}
         />
         <div className="wallpaper-grain" />
         <ActivityIsland />
@@ -1155,7 +1160,7 @@ export default function Shell({
                 </button>
                 <button
                   onClick={() => {
-                    s.open("settings", "Wallpapers");
+                    s.open("wallpapers");
                     setContext(null);
                   }}
                 >
@@ -1194,36 +1199,19 @@ export default function Shell({
           </div>
         )}
         {toast && s.notices.find((n) => n.id === toast) && (
-          <div className="notification-toast">
-            <Bell size={20} />
-            <div>
-              <strong>{s.notices.find((n) => n.id === toast)!.title}</strong>
-              <p>{s.notices.find((n) => n.id === toast)!.body}</p>
-              {s.notices.find((n) => n.id === toast)?.action && (
-                <button
-                  className="toast-open"
-                  onClick={() => {
-                    const n = s.notices.find((n) => n.id === toast);
-                    if (n?.action) {
-                      markRead(n.id);
-                      s.open(n.action);
-                    }
-                    setToast(null);
-                  }}
-                >
-                  Open app
-                </button>
-              )}
-            </div>
-            <button
-              aria-label="Dismiss banner"
-              onClick={() => {
-                setToast(null);
-              }}
-            >
-              <X size={16} />
-            </button>
-          </div>
+          <NotificationBanner
+            notice={s.notices.find((n) => n.id === toast)!}
+            onDismiss={() => setToast(null)}
+            onOpen={() => {
+              const n = s.notices.find((n) => n.id === toast);
+              if (n) {
+                markRead(n.id);
+                if (n.action) s.open(n.action);
+                else setPanel("notifications");
+              }
+              setToast(null);
+            }}
+          />
         )}
         {boot && (
           <div

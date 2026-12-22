@@ -1,3 +1,4 @@
+import { validWallpaper } from "./wallpapers";
 import { validateExperience, type ExperienceData } from "./experience";
 import { githubLaunchUrl } from "./links";
 import { apps } from "./registry";
@@ -144,13 +145,27 @@ export function parseBackup(input: unknown): Backup {
   if (["dark", "light", "oled", "glass"].includes(t.theme))
     settings.theme = t.theme;
   if (/^#[0-9a-f]{6}$/i.test(t.accent)) settings.accent = t.accent;
-  if (["aurora", "midnight", "dawn", "grid", "custom"].includes(t.wallpaper))
-    settings.wallpaper = t.wallpaper;
+  if (validWallpaper(t.wallpaper)) settings.wallpaper = t.wallpaper;
   if (
     str(t.customWallpaper, 7000000) &&
     t.customWallpaper.startsWith("data:image/")
   )
     settings.customWallpaper = t.customWallpaper;
+  if (validWallpaper(t.lockWallpaper)) settings.lockWallpaper = t.lockWallpaper;
+  if (
+    str(t.customLockWallpaper, 7000000) &&
+    t.customLockWallpaper.startsWith("data:image/")
+  )
+    settings.customLockWallpaper = t.customLockWallpaper;
+  if (Array.isArray(t.wallpaperFavorites))
+    settings.wallpaperFavorites = [
+      ...new Set<string>(
+        t.wallpaperFavorites.filter(
+          (id: unknown): id is string =>
+            typeof id === "string" && validWallpaper(id),
+        ),
+      ),
+    ];
   if (str(t.name, 40)) settings.name = t.name;
   if (["left", "right", "bottom"].includes(t.dockPosition))
     settings.dockPosition = t.dockPosition;

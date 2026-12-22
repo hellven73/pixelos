@@ -1,0 +1,232 @@
+.px-wall-gallery {
+  height: 100%;
+  overflow: auto;
+  color: var(--text);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.px-wall-gallery header,
+.px-wall-toolbar,
+.px-wall-detail-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.px-wall-gallery h1 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.px-wall-gallery h2 {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  margin: 4px 0;
+}
+.px-wall-gallery p {
+  margin: 5px 0;
+  color: var(--muted);
+}
+.px-wall-gallery button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  cursor: pointer;
+}
+.px-wall-gallery button:hover {
+  border-color: var(--accent);
+}
+.px-wall-gallery button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.px-wall-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: 9px;
+  flex: 1;
+  min-width: 130px;
+}
+.px-wall-toolbar input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+}
+.px-wall-tabs,
+.px-wall-categories {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.px-wall-categories button {
+  border-radius: 100px;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.px-wall-gallery .px-wall-feature {
+  min-height: 175px;
+  flex-shrink: 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  padding: 20px;
+  color: white;
+}
+.px-wall-feature:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #07080bd9, transparent);
+}
+.px-wall-feature > div {
+  position: relative;
+  text-shadow: 0 2px 8px #000;
+}
+.px-wall-feature small {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  font-weight: bold;
+}
+.px-wall-feature h2 {
+  font-size: 29px;
+}
+.px-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+.px-wall-grid article {
+  min-width: 0;
+}
+.px-wall-gallery .px-wall-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #ffffff25;
+}
+.px-wall-applied {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background: #101015d9;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 10px;
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.px-wall-grid article > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+}
+.px-wall-gallery .px-wall-name {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 4px 0;
+}
+.px-wall-name strong {
+  font-size: 12px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.px-wall-name small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.px-wall-grid article > div > button:last-child {
+  background: none;
+  border: 0;
+  padding: 7px;
+}
+.px-wall-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.px-wall-gallery .px-wall-back {
+  align-self: flex-start;
+}
+.px-wall-detail-image {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  max-height: 430px;
+}
+.px-wall-detail-info a {
+  color: var(--accent);
+}
+.px-wall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.px-wall-gallery .px-wall-primary {
+  background: var(--accent);
+  color: #171121;
+  border-color: transparent;
+  font-weight: 700;
+}
+.px-wall-empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .px-wall-gallery {
+    padding: 14px;
+    gap: 13px;
+  }
+  .px-wall-gallery h1 {
+    font-size: 21px;
+  }
+  .px-wall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .px-wall-toolbar {
+    gap: 7px;
+  }
+  .px-wall-feature {
+    min-height: 145px;
+  }
+  .px-wall-actions button {
+    flex: 1;
+    white-space: nowrap;
+  }
+}

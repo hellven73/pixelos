@@ -1,3 +1,4 @@
+import { wallpaperStyle } from "./wallpapers";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   KeyRound,
@@ -378,6 +379,7 @@ export function WorkspaceLockScreen({
     [busy, setBusy] = useState(false);
   const [clock, setClock] = useState(new Date());
   const name = useOS((s) => s.settings.name);
+  const settings = useOS((s) => s.settings);
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
     if (active)
@@ -415,7 +417,15 @@ export function WorkspaceLockScreen({
   return (
     <main
       ref={root}
-      className="px-workspace-lock"
+      className={
+        "px-workspace-lock" +
+        (settings.lockWallpaper ? " px-lock-wallpaper" : "")
+      }
+      style={
+        settings.lockWallpaper
+          ? wallpaperStyle(settings.lockWallpaper, settings.customLockWallpaper)
+          : undefined
+      }
       aria-label="PixelOS lock screen"
       onKeyDown={(e) => e.stopPropagation()}
     >

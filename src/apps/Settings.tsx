@@ -1,3 +1,4 @@
+import { wallpaperStyle } from "../core/wallpapers";
 import { useExperience } from "../core/experience";
 import PixelIDAccount from "./PixelIDAccount";
 import { LockSettings } from "../core/LockControls";
@@ -321,24 +322,25 @@ export default function Settings({ initial }: { initial?: string }) {
         )}
         {section === "Wallpapers" && (
           <>
-            <div className="wallpaper-choices">
-              {[
-                { id: "aurora", name: "Violet horizon" },
-                { id: "midnight", name: "Midnight" },
-                { id: "dawn", name: "Soft dawn" },
-                { id: "grid", name: "Dot matrix" },
-              ].map((w) => (
-                <button
-                  key={w.id}
-                  className={s.settings.wallpaper === w.id ? "selected" : ""}
-                  onClick={() => s.pref({ wallpaper: w.id })}
-                >
-                  <span className={"wallpaper-thumb wallpaper-" + w.id} />
-                  <strong>{w.name}</strong>
-                  {s.settings.wallpaper === w.id && <Check size={14} />}
-                </button>
-              ))}
-            </div>
+            <div
+              className="wallpaper-thumb"
+              style={wallpaperStyle(
+                s.settings.wallpaper,
+                s.settings.customWallpaper,
+              )}
+            />
+            <button className="primary" onClick={() => s.open("wallpapers")}>
+              <Image size={17} /> Open PixelWallpapers
+            </button>
+            {s.settings.lockWallpaper && (
+              <button
+                onClick={() =>
+                  s.pref({ lockWallpaper: "", customLockWallpaper: "" })
+                }
+              >
+                Reset lock-screen wallpaper
+              </button>
+            )}
             <button
               className="primary"
               onClick={() => wallpaper.current?.click()}

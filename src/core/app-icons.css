@@ -37,3 +37,14 @@
 .pixelos .icon-tube > svg { fill: currentColor; stroke-width: 1.5; transform: translateX(2%); }
 
 .pixelos .icon-chat { --icon-top:#b2a0ff; --icon-bottom:#6541c3; }
+.pixelos .icon-wallpapers {--icon-top:#50c4d1;--icon-bottom:#235a99;}
+.pixelos .app-icon{border-radius:24%;background:radial-gradient(ellipse at 22% 0%,#ffffff24,transparent 55%),linear-gradient(155deg,var(--icon-top,#7f70d0),var(--icon-bottom,#484080));box-shadow:inset 0 1px 1px #ffffff42,inset 0 -1px 1px #0002,0 5px 10px #0004}
+.pixelos .app-icon svg.pixel-glyph{width:67%;height:67%;filter:drop-shadow(0 2px 1px #0002)}
+.pixelos .icon-mail{--icon-top:#53aaff;--icon-bottom:#225bd7;--icon-ink:#fff}
+.pixelos .icon-chat{--icon-top:#36b69b;--icon-bottom:#136b80}
+.pixelos .icon-tube{--icon-top:#ff6275;--icon-bottom:#ac1940}
+.pixelos .icon-music{--icon-top:#374954;--icon-bottom:#17252c;--icon-ink:#70f2ac}
+.pixelos .icon-settings{--icon-top:#a6afbe;--icon-bottom:#4b5667}
+.pixelos .icon-pixelchess{--icon-top:#c09bed;--icon-bottom:#6e4cae}
+.pixelos .icon-pixelcalc{--icon-top:#42485d;--icon-bottom:#202331;--icon-ink:#c5a6ff}
+.pixelos .icon-browser{background:#0b0812}

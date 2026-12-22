@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import type { Win } from "../core/types";
 import { ErrorBoundary } from "../core/ErrorBoundary";
+const WallpaperGallery = lazy(() => import("./WallpaperGallery"));
 const Studio = lazy(() => import("./Studio"));
 const Clock = lazy(() => import("./Clock"));
 const Websites = lazy(() => import("./Websites"));
@@ -37,7 +38,9 @@ export function Application({ win }: { win: Win }) {
           </div>
         }
       >
-        {app === "studio" ? (
+        {app === "wallpapers" ? (
+          <WallpaperGallery />
+        ) : app === "studio" ? (
           <Studio />
         ) : app === "clock" ? (
           <Clock />
@@ -90,4 +93,3 @@ export function Application({ win }: { win: Win }) {
     </ErrorBoundary>
   );
 }
-

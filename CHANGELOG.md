@@ -1,5 +1,8 @@
 # 4.1.0 — 22 December 2026
 
+- Added PixelWallpapers with 38 curated designs, original local art, credited online NASA images, favourites, category search, random previews, imports and independent desktop/lock-screen selection.
+- New original app pictograms and compact top-right notification cards with app identity, focus and dismiss controls on desktop and phone.
+
 - Monolith plays on each fresh visit, including direct app links, without repeating first-run setup. Optional local password, PIN and pattern lock in setup and Settings → Screen lock; credential verification gates startup and Lock workspace, uses a local salted verifier and does not encrypt workspace data.
 - Redesigned first-run setup in monochrome with an original 9.2-second 3D chrome sculpture, experimental wordmark, camera motion and live desktop reveal. Skipping and reduced-motion support remain available.
 - New cinematic first-run entrance with PixelID registration and sign-in, guest personalisation, accessible reduced-motion transitions and a replay link at `?welcome=1`. Direct app links bypass the entrance; existing local workspaces remain intact.

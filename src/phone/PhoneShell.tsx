@@ -1,3 +1,5 @@
+import { NotificationBanner, markRead } from "../core/Notifications";
+import { wallpaperStyle } from "../core/wallpapers";
 import { UserRound } from "lucide-react";
 import { AssistantTrigger } from "../core/PixelAssistant";
 import { useExperience } from "../core/experience";
@@ -225,11 +227,7 @@ export default function PhoneShell({
     >
       <div
         className="wallpaper"
-        style={
-          s.settings.wallpaper === "custom"
-            ? { backgroundImage: `url(${s.settings.customWallpaper})` }
-            : undefined
-        }
+        style={wallpaperStyle(s.settings.wallpaper, s.settings.customWallpaper)}
       />
       <div className="wallpaper-grain" />
       <ActivityIsland />
@@ -998,30 +996,25 @@ export default function PhoneShell({
           }}
         />
       )}
-      {banner && !panel && s.notices.find((n) => n.id === banner) && (
-        <button
-          className="phone-banner"
-          onClick={() => {
-            const n = s.notices.find((n) => n.id === banner);
-            setBanner(null);
-            if (n?.action) open(n.action);
-            else setPanel("notifications");
-          }}
-        >
-          <Bell size={19} />
-          <span>
-            <strong>{s.notices.find((n) => n.id === banner)!.title}</strong>
-            <small>{s.notices.find((n) => n.id === banner)!.body}</small>
-          </span>
-          <X
-            size={16}
-            onClick={(e) => {
-              e.stopPropagation();
+      {banner &&
+        !panel &&
+        !s.settings.dnd &&
+        s.settings.notifications &&
+        s.notices.find((n) => n.id === banner) && (
+          <NotificationBanner
+            notice={s.notices.find((n) => n.id === banner)!}
+            onDismiss={() => setBanner(null)}
+            onOpen={() => {
+              const n = s.notices.find((n) => n.id === banner);
               setBanner(null);
+              if (n) {
+                markRead(n.id);
+                if (n.action) open(n.action);
+                else setPanel("notifications");
+              }
             }}
           />
-        </button>
-      )}
+        )}
       {boot && (
         <button
           className="boot-screen"

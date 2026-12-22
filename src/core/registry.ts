@@ -50,14 +50,48 @@ export type AppManifest = {
 };
 const manifests: AppManifest[] = [
   {
-    id: "pixelchess", name: "PixelChess", short: "Chess", icon: Crown, color: "#b58aff", category: "Entertainment",
-    description: "Climb the World Circuit in 3D chess with eight computer rivals, ranked Elo, practice and local two-player games.",
-    offline: true, permissions: ["Local chess progress", "Optional game audio"], version: "1.0",
+    id: "wallpapers",
+    name: "PixelWallpapers",
+    short: "Wallpapers",
+    icon: Images,
+    color: "#55c4dd",
+    category: "System",
+    description:
+      "Explore, preview and apply original wallpapers to your desktop and lock screen.",
+    offline: true,
+    permissions: ["Local wallpaper preferences", "Optional image imports"],
+    version: "1.0",
+    core: true,
   },
   {
-    id:"pixelcalc",name:"PixelCalc",short:"PixelCalc",icon:Calculator,color:"#b58aff",category:"Productivity",
-    description:"Scientific maths, algebra, graphs and Pixel AI running locally in your browser.",
-    offline:false,permissions:["Embedded PixelCalc toolkit", "Optional local AI model download", "Browser storage"],version:"1.0",
+    id: "pixelchess",
+    name: "PixelChess",
+    short: "Chess",
+    icon: Crown,
+    color: "#b58aff",
+    category: "Entertainment",
+    description:
+      "Climb the World Circuit in 3D chess with eight computer rivals, ranked Elo, practice and local two-player games.",
+    offline: true,
+    permissions: ["Local chess progress", "Optional game audio"],
+    version: "1.0",
+  },
+  {
+    id: "pixelcalc",
+    name: "PixelCalc",
+    short: "PixelCalc",
+    icon: Calculator,
+    color: "#b58aff",
+    category: "Productivity",
+    description:
+      "Scientific maths, algebra, graphs and Pixel AI running locally in your browser.",
+    offline: false,
+    permissions: [
+      "Embedded PixelCalc toolkit",
+      "Optional local AI model download",
+      "Browser storage",
+    ],
+    version: "1.0",
   },
   {
     id: "pixelid",
@@ -97,7 +131,11 @@ const manifests: AppManifest[] = [
     description:
       "Gaming browser workspace with supported in-app browsing, PixelSearch, tabs and resource controls.",
     offline: false,
-    permissions: ["Supported embeds", "Wikipedia and YouTube APIs", "Local browsing history"],
+    permissions: [
+      "Supported embeds",
+      "Wikipedia and YouTube APIs",
+      "Local browsing history",
+    ],
     version: "2.0",
   },
   {
@@ -275,7 +313,8 @@ const manifests: AppManifest[] = [
     icon: MapPin,
     color: "#35b985",
     category: "Travel",
-    description: "Explore real maps, scenic routes, directions and private saved places. No account required.",
+    description:
+      "Explore real maps, scenic routes, directions and private saved places. No account required.",
     offline: false,
     permissions: ["Optional browser location for navigation"],
     version: "8.0",
@@ -367,7 +406,8 @@ const manifests: AppManifest[] = [
     icon: MessagesSquare,
     color: "#a78bfa",
     category: "Communication",
-    description: "Private conversations and invitation-only groups with PixelID.",
+    description:
+      "Private conversations and invitation-only groups with PixelID.",
     offline: false,
     permissions: ["PixelID authentication", "Private messages"],
     version: "1.0",
@@ -380,7 +420,8 @@ const manifests: AppManifest[] = [
     icon: Play,
     color: "#ff4a58",
     category: "Entertainment",
-    description: "Discover public video uploads, search the channel catalogue and watch in PixelOS.",
+    description:
+      "Discover public video uploads, search the channel catalogue and watch in PixelOS.",
     offline: false,
     permissions: ["Official YouTube video player", "Local saved video links"],
     version: "1.0",
@@ -474,4 +515,3 @@ export const apps: AppManifest[] = manifests.map((app) => ({
   notificationSupport: services[app.id]?.notifications || false,
 }));
 export const appById = (id: AppId) => apps.find((a) => a.id === id)!;
-
