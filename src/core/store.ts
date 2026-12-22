@@ -223,6 +223,7 @@ export const useOS = create<State>()(
         "browser",
         "gamehub",
         "lens",
+        "wrapped",
         "code",
         "terminal",
         "music",
