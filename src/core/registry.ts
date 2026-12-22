@@ -477,7 +477,20 @@ const manifests: AppManifest[] = [
     permissions: ["External game project links", "Pixel GX browser"],
     version: "1.0",
     mobileCompatible: true,
+  },  {
+    id: "lens",
+    name: "Pixel Lens",
+    short: "Lens",
+    icon: ScanLine,
+    color: "#67d9ff",
+    category: "Create",
+    description: "Scan images for readable text, QR codes and barcodes, then translate or send the result to PixelAI.",
+    offline: false,
+    permissions: ["Camera", "Local image analysis", "Optional translation service"],
+    version: "1.0",
+    mobileCompatible: true,
   },
+
 ];
 const services: Partial<
   Record<
