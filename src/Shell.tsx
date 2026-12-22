@@ -58,7 +58,10 @@ export default function Shell({
   const experience = useExperience();
   const s = useOS();
   const phone = usePhoneLayout();
-  const assistantOpen = useAssistant((a) => a.open);\n  useEffect(() => {\n    if (!s.installed.includes("gamehub")) s.install("gamehub", true);\n  }, [s.installed, s.install]);
+  const assistantOpen = useAssistant((a) => a.open);
+  useEffect(() => {
+    if (!s.installed.includes("gamehub")) s.install("gamehub", true);
+  }, [s.installed, s.install]);
   const [clock, setClock] = useState(new Date());
   const [boot, setBoot] = useState(!sessionStorage.getItem("pixelos-booted"));
   const [panel, setPanel] = useState<
