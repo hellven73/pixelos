@@ -15,7 +15,7 @@ import { appById } from "./core/registry";
 import type { Settings } from "./core/types";
 
 export const entranceKey = "pixelos-entrance-v1";
-type Step = "start" | "choose" | "guest" | "account" | "launch";
+type Step = "start" | "choose" | "guest" | "account";
 type Destination = "guest" | "account";
 const portal = appById("pixelid").launchUrl!;
 
@@ -30,25 +30,17 @@ export default function Entrance({
     useOS.getState().settings.theme,
   );
   const heading = useRef<HTMLHeadingElement>(null);
-  const timeout = useRef<number | undefined>(undefined);
   const started = useRef(false);
   const motion = useOS((s) => s.settings.motion);
   useEffect(() => {
     if (step !== "start") heading.current?.focus({ preventScroll: true });
   }, [step]);
-  useEffect(() => () => window.clearTimeout(timeout.current), []);
   function enter(destination: Destination, personalize = false) {
     if (started.current) return;
     started.current = true;
     if (personalize)
       useOS.getState().pref({ name: name.trim() || "Guest", theme });
-    setStep("launch");
-    const reduced =
-      !motion || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timeout.current = window.setTimeout(
-      () => onEnter(destination),
-      reduced ? 0 : 950,
-    );
+    onEnter(destination);
   }
   const stepNumber = step === "start" ? 1 : step === "choose" ? 2 : 3;
   return (
@@ -69,21 +61,11 @@ export default function Entrance({
         <span className="px-entry-brand">
           <img src={"./icon.svg"} alt="" /> PixelOS
         </span>
-        {step !== "launch" && (
-          <button className="px-entry-subtle" onClick={() => enter("guest")}>
-            Skip setup <ArrowDownRight size={14} />
-          </button>
-        )}
+        <button className="px-entry-subtle" onClick={() => enter("guest")}>
+          Skip setup <ArrowDownRight size={14} />
+        </button>
       </header>
-      {step === "launch" ? (
-        <section className="px-entry-launch" role="status">
-          <img src={"./icon.svg"} alt="" />
-          <h1 ref={heading} tabIndex={-1}>
-            Your workspace awaits.
-          </h1>
-          <div className="px-entry-loading" />
-        </section>
-      ) : step === "start" ? (
+      {step === "start" ? (
         <section className="px-entry-hero">
           <div className="px-entry-mark">
             <img src={"./icon.svg"} alt="" />

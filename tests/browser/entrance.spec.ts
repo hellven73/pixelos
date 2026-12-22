@@ -11,6 +11,7 @@ test("first-run guest setup, preferences and repeat visit", async ({
   await page.getByLabel("Display name").fill("Guest test");
   await page.getByRole("button", { name: "Light", exact: true }).click();
   await page.getByRole("button", { name: "Enter PixelOS" }).click();
+  await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toHaveClass(/theme-light/);
   await page.reload();
   await expect(page.getByTestId("desktop")).toHaveClass(/theme-light/);
@@ -30,6 +31,7 @@ test("PixelID registration points to the existing portal and sign-in opens Pixel
   await page
     .getByRole("button", { name: "Continue to PixelID sign-in" })
     .click();
+  await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(
     page.getByText("One account. Everything Pixel.", { exact: true }),
   ).toBeVisible();
@@ -44,6 +46,44 @@ test("deep links bypass entrance; welcome replay is optional", async ({
     page.getByRole("heading", { name: "Make it yours." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Skip setup" }).click();
+  await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
   await expect(page).not.toHaveURL(/welcome=1/);
+});
+
+test("cinematic runs to completion and hands control to the desktop", async ({
+  page,
+}) => {
+  await page.goto("/?welcome=1");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  const cinematic = page.getByRole("dialog", {
+    name: "PixelOS cinematic entrance",
+  });
+  await expect(cinematic).toBeVisible();
+  await expect(
+    page.locator('[data-testid="workspace-shell"][inert]'),
+  ).toHaveCount(1);
+  await expect(page.getByTestId("desktop")).toBeVisible();
+  await expect(cinematic).toHaveCount(0, { timeout: 12000 });
+  await expect(
+    page.locator('[data-testid="workspace-shell"][inert]'),
+  ).toHaveCount(0);
+  await expect(page.getByTestId("desktop")).toBeVisible();
+});
+test("reduced motion skips cinematic", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?welcome=1");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.getByTestId("desktop")).toBeVisible();
+  await expect(page.getByTestId("cinematic-boot")).toHaveCount(0);
+});
+test("Escape skips the cinema without invoking desktop shortcuts", async ({
+  page,
+}) => {
+  await page.goto("/?welcome=1");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.getByTestId("cinematic-boot")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("cinematic-boot")).toHaveCount(0);
+  await expect(page.getByTestId("desktop")).toBeVisible();
 });

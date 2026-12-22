@@ -1,5 +1,6 @@
 # 4.1.0 — 22 December 2026
 
+- Expanded first-run setup into a separate, skippable 7.4-second cinematic: procedural PixelOS logo assembly, orbital motion, wordmark and live desktop reveal. Reduced-motion users enter directly.
 - New cinematic first-run entrance with PixelID registration and sign-in, guest personalisation, accessible reduced-motion transitions and a replay link at `?welcome=1`. Direct app links bypass the entrance; existing local workspaces remain intact.
 - Refined glass desktop chrome, active window and dock states, dock-aware layouts and keyboard tiling.
 - Improved PixelFiles navigation, sorting, selection, previews and recursive trash recovery.

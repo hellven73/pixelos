@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import Shell from "./Shell";
 import Entrance, { entranceKey } from "./Entrance";
+import CinematicBoot from "./CinematicBoot";
 import { initSystemSounds } from "./core/systemSounds";
 import { InstallProvider } from "./install/InstallProvider";
 import { useOS, recoveredCorruptData } from "./core/store";
@@ -38,6 +39,7 @@ async function start() {
   }
   function Workspace() {
     const [entrance, setEntrance] = React.useState(showEntrance);
+    const [cinematic, setCinematic] = React.useState(false);
     return entrance ? (
       <Entrance
         onEnter={(destination) => {
@@ -58,11 +60,24 @@ async function start() {
             if (accountWindow)
               sessionStorage.setItem("pixelos-phone-active", accountWindow.id);
           }
+          setCinematic(
+            useOS.getState().settings.motion &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches,
+          );
           setEntrance(false);
         }}
       />
     ) : (
-      <Shell />
+      <>
+        <div
+          data-testid="workspace-shell"
+          inert={cinematic}
+          aria-hidden={cinematic || undefined}
+        >
+          <Shell />
+        </div>
+        {cinematic && <CinematicBoot onFinish={() => setCinematic(false)} />}
+      </>
     );
   }
   createRoot(document.getElementById("root")!).render(

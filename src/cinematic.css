@@ -1,0 +1,460 @@
+/* PixelOS: original 7.4-second logo assembly and desktop reveal. */
+.px-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  overflow: hidden;
+  isolation: isolate;
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #f5efff;
+}
+.px-cinema-curtain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #07060d;
+  animation: px-cinema-curtain 7.4s linear both;
+}
+.px-cinema-nebula {
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      #5123ab8c 0,
+      #25114880 17%,
+      transparent 40%
+    ),
+    radial-gradient(ellipse at 54% 59%, #9b5bf62a 0, transparent 30%);
+  opacity: 0;
+  animation: px-cinema-nebula 6.6s ease-in-out both;
+}
+.px-cinema-perspective {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#bd9bff12 1px, transparent 1px),
+    linear-gradient(90deg, #bd9bff12 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 66%);
+  transform: perspective(650px) rotateX(60deg) scale(1.8) translateY(24%);
+  opacity: 0;
+  animation: px-cinema-grid 5.9s ease-out both;
+}
+.px-cinema-stars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.px-cinema-stars i {
+  position: absolute;
+  width: var(--star-size);
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: #ceb0ff;
+  box-shadow: 0 0 12px #ac73ffb8;
+  opacity: 0;
+  animation: px-cinema-star 2.8s cubic-bezier(0.22, 0.7, 0.4, 1)
+    var(--star-delay) both;
+}
+.px-cinema-rings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.px-cinema-rings i {
+  position: absolute;
+  width: min(92vmin, 850px);
+  aspect-ratio: 1;
+  border: 1px solid #a57bff55;
+  border-radius: 50%;
+  box-shadow:
+    0 0 30px #8a50f31e,
+    inset 0 0 30px #8a50f315;
+  opacity: 0;
+  animation: px-cinema-ring 5.7s cubic-bezier(0.16, 0.75, 0.25, 1) both;
+}
+.px-cinema-rings i:nth-child(2) {
+  width: min(72vmin, 680px);
+  animation-delay: 0.16s;
+  border-color: #a57bff37;
+}
+.px-cinema-rings i:nth-child(3) {
+  width: min(52vmin, 490px);
+  animation-delay: 0.32s;
+  border-color: #bf9cff65;
+}
+.px-cinema-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(14px);
+  animation: px-cinema-centre 7.4s cubic-bezier(0.16, 0.7, 0.2, 1) both;
+}
+.px-cinema-emblem {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 26px;
+}
+.px-cinema-fragments {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: px-cinema-fragments 3.25s linear both;
+}
+.px-cinema-fragments i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: hsl(var(--hue) 91% 77%);
+  box-shadow: 0 0 14px hsl(var(--hue) 80% 58% / 0.65);
+  opacity: 0;
+  animation: px-cinema-pixel 1.95s cubic-bezier(0.13, 0.71, 0.25, 1)
+    calc(220ms + var(--delay)) both;
+}
+.px-cinema-logo {
+  width: 152px;
+  height: 152px;
+  filter: drop-shadow(0 12px 50px #9a5eff81);
+  opacity: 0;
+  animation: px-cinema-logo 7.4s cubic-bezier(0.18, 0.8, 0.2, 1) both;
+}
+.px-cinema-halo {
+  position: absolute;
+  inset: -14px;
+  border: 1px solid #d8c0ff;
+  border-radius: 40px;
+  opacity: 0;
+  animation: px-cinema-halo 1.5s ease-out 2.4s both;
+}
+.px-cinema-wordmark {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: clamp(54px, 9vw, 104px);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  color: #f6f0ff;
+  opacity: 0;
+  animation: px-cinema-wordmark 3.8s cubic-bezier(0.15, 0.75, 0.2, 1) 2.65s both;
+}
+.px-cinema-wordmark span {
+  color: #b997ff;
+}
+.px-cinema-track {
+  position: relative;
+  overflow: hidden;
+  width: clamp(96px, 16vw, 175px);
+  height: 2px;
+  margin-top: 28px;
+  border-radius: 8px;
+  background: #cdb2ff20;
+  opacity: 0;
+  animation: px-cinema-track 3.5s ease 3.05s both;
+}
+.px-cinema-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #8553e7, #e3d3ff);
+  box-shadow: 0 0 10px #ad85ff;
+  animation: px-cinema-fill 2.65s cubic-bezier(0.26, 0.7, 0.3, 1) 3.15s both;
+}
+.px-cinema-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #baa0ff;
+  background: radial-gradient(transparent 50%, #8855d82c);
+  box-shadow: 0 0 90px #a567ff4f;
+  opacity: 0;
+  animation: px-cinema-ripple 1.65s cubic-bezier(0.12, 0.65, 0.25, 1) 5.55s both;
+}
+.px-cinema .px-cinema-skip {
+  position: absolute;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(25px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: #110b20bb;
+  border: 1px solid #ba9cff40;
+  color: #ddd0f7;
+  font-size: 13px;
+  animation: px-cinema-skip 7.4s linear both;
+}
+.px-cinema .px-cinema-skip:hover {
+  background: #372651;
+  color: white;
+}
+.px-cinema .px-cinema-skip:focus-visible {
+  outline: 2px solid #c6aaff;
+  outline-offset: 3px;
+}
+.px-cinema-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes px-cinema-curtain {
+  0%,
+  79% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes px-cinema-nebula {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  27% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  73% {
+    opacity: 0.82;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes px-cinema-grid {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  32% {
+    opacity: 0.45;
+  }
+  78% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes px-cinema-star {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--azimuth)) translateX(var(--distance)) scaleX(4);
+  }
+  25% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.3;
+    transform: rotate(var(--azimuth)) translateX(7vmin) scaleX(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--azimuth)) translateX(0) scale(0);
+  }
+}
+@keyframes px-cinema-ring {
+  0% {
+    opacity: 0;
+    transform: rotate(-23deg) scale(0.2, 0.12);
+  }
+  43% {
+    opacity: 0.7;
+    transform: rotate(-12deg) scale(1, 0.48);
+  }
+  72% {
+    opacity: 0.35;
+    transform: rotate(9deg) scale(1.08, 0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(18deg) scale(1.9, 1.4);
+  }
+}
+@keyframes px-cinema-pixel {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rotation))
+      scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  78% {
+    transform: translate(var(--x), var(--y)) rotate(0) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(0) scale(1);
+  }
+}
+@keyframes px-cinema-fragments {
+  0%,
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes px-cinema-logo {
+  0%,
+  32% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  43%,
+  73% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes px-cinema-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes px-cinema-wordmark {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(8px);
+  }
+  25%,
+  73% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px);
+    filter: blur(5px);
+  }
+}
+@keyframes px-cinema-track {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes px-cinema-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes px-cinema-centre {
+  0%,
+  30% {
+    transform: translateY(48px);
+  }
+  53%,
+  77% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-12px) scale(1.1);
+  }
+}
+@keyframes px-cinema-ripple {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(5.5);
+  }
+}
+@keyframes px-cinema-skip {
+  0%,
+  5% {
+    opacity: 0;
+  }
+  11%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 600px) {
+  .px-cinema-emblem {
+    margin-bottom: 19px;
+  }
+  .px-cinema .px-cinema-skip {
+    right: 18px;
+    bottom: 20px;
+  }
+  .px-cinema-perspective {
+    background-size: 34px 34px;
+  }
+}
+@media (max-height: 460px) {
+  .px-cinema-emblem {
+    transform: scale(0.7);
+    margin-bottom: -4px;
+  }
+  .px-cinema-wordmark {
+    font-size: 52px;
+  }
+  .px-cinema-track {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .px-cinema * {
+    animation: none !important;
+  }
+  .px-cinema-curtain {
+    display: none;
+  }
+}

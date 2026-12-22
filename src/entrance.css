@@ -100,8 +100,7 @@
   width: 30px;
   height: 30px;
 }
-.px-entry-hero,
-.px-entry-launch {
+.px-entry-hero {
   text-align: center;
   max-width: 720px;
   display: flex;
@@ -399,33 +398,6 @@
   border-radius: 4px;
   background: #b99aff;
 }
-.px-entry-launch img {
-  width: 84px;
-  height: 84px;
-  margin-bottom: 24px;
-  animation: px-entry-mark 0.6s both;
-}
-.px-entry-launch h1 {
-  font-size: clamp(29px, 5vw, 48px);
-}
-.px-entry-loading {
-  height: 3px;
-  width: 135px;
-  border-radius: 5px;
-  background: #fff2;
-  margin-top: 24px;
-  overflow: hidden;
-}
-.px-entry-loading:after {
-  content: "";
-  display: block;
-  height: 100%;
-  background: #d0b4ff;
-  animation: px-entry-load 0.8s ease-in-out forwards;
-}
-.px-entry--launch .px-entry-scene {
-  animation: px-entry-reveal 0.95s ease-in-out forwards;
-}
 .px-entry :is(button, a, input):focus-visible {
   outline: 2px solid #e1cdff;
   outline-offset: 4px;
@@ -458,20 +430,6 @@
 @keyframes px-entry-orbit {
   to {
     transform: translate(-50%, -50%) rotate(-15deg) scaleY(0.54);
-  }
-}
-@keyframes px-entry-load {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-@keyframes px-entry-reveal {
-  to {
-    opacity: 0.3;
-    transform: scale(1.15);
   }
 }
 @media (max-width: 520px) {
