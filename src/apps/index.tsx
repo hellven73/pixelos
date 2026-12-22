@@ -18,6 +18,7 @@ const Settings = lazy(() => import("./Settings"));
 const Browser = lazy(() => import("./Browser"));
 const GameHub = lazy(() => import("./GameHub"));
 const PixelLens = lazy(() => import("./PixelLens"));
+const PixelWrapped = lazy(() => import("./PixelWrapped"));
 const Terminal = lazy(() => import("./Terminal"));
 const PixelChess = lazy(() => import("./PixelChess"));
 const PixelCalc = lazy(() => import("./PixelCalc"));
@@ -76,6 +77,8 @@ export function Application({ win }: { win: Win }) {
           <GameHub />
         ) : app === "lens" ? (
           <PixelLens />
+        ) : app === "wrapped" ? (
+          <PixelWrapped />
         ) : app === "terminal" ? (
           <Terminal />
         ) : app === "pixelchess" ? (
