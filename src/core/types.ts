@@ -122,4 +122,7 @@ export type Settings = {
   keyboardVolume: number;
   name: string;
   widgets: boolean;
+  iconPack?: "glass" | "mono" | "neon";
+  fontPack?: "system" | "editorial" | "mono";
+  soundPack?: "ambient" | "minimal" | "arcade";
 };
