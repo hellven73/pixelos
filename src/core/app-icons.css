@@ -57,3 +57,5 @@
 .pixelos.font-pack-editorial button, .pixelos.font-pack-editorial input, .pixelos.font-pack-editorial select { font-family: inherit; }
 
 .pixelos .icon-lens { --icon-top:#7ce7ff; --icon-bottom:#2874bb; --icon-ink:#fff; }
+
+.pixelos .icon-wrapped { --icon-top:#ffe58d; --icon-bottom:#b779d5; --icon-ink:#241c33; }
