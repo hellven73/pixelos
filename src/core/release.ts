@@ -1,9 +1,12 @@
-export const PIXELOS_RELEASE = "4.1.1";
+export const PIXELOS_RELEASE = "4.2.0";
 
 export const PIXELOS_PATCH_NOTES = [
   "Pixel Game Hub now opens curated game ports directly inside Pixel GX.",
-  "Added an allowlist for supported game embeds.",
-  "Enabled fullscreen, pointer lock and popup controls for browser games.",
+  "Added recognisable app marks plus Liquid Glass, Mono and Neon icon packs.",
+  "Added Pixel Lens for image scanning, text extraction, codes and translation.",
+  "Added Pixel Memory workspace snapshots and restore points.",
+  "Added Pixel Wrapped with private, opt-in local usage tracking.",
+  "Added Pixel Themes controls for fonts and sound packs."
 ];
 
 export const PIXELOS_PATCH_NOTE_BODY = PIXELOS_PATCH_NOTES.map(
