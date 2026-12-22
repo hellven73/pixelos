@@ -12,6 +12,7 @@ export type AppId =
   | "browser"
   | "gamehub"
   | "lens"
+  | "wrapped"
   | "code"
   | "notes"
   | "terminal"
