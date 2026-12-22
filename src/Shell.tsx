@@ -41,16 +41,24 @@ import { PixelAssistant, AssistantTrigger } from "./core/PixelAssistant";
 import { useAssistant } from "./core/assistantState";
 import { ActivityIsland } from "./core/Activity";
 import { useExperience } from "./core/experience";
+import { NotificationCentre, markRead } from "./core/Notifications";
+import { workArea, tileWindow } from "./core/windowLayout";
 export default function Shell() {
   const experience = useExperience();
   const s = useOS();
   const phone = usePhoneLayout();
-  const assistantOpen = useAssistant(a => a.open);
+  const assistantOpen = useAssistant((a) => a.open);
   const [clock, setClock] = useState(new Date());
   const [boot, setBoot] = useState(!sessionStorage.getItem("pixelos-booted"));
   const [locked, setLocked] = useState(false);
   const [panel, setPanel] = useState<
-    "control" | "notifications" | "launcher" | "search" | "menu" | null
+    | "control"
+    | "notifications"
+    | "launcher"
+    | "search"
+    | "menu"
+    | "windows"
+    | null
   >(null);
   const [overview, setOverview] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
@@ -72,6 +80,15 @@ export default function Shell() {
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
   const dragDock = useRef<AppId | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const knownNotices = useRef(new Set(s.notices.map((n) => n.id)));
+  const [viewport, setViewport] = useState({ w: innerWidth, h: innerHeight });
+  useEffect(() => {
+    const resize = () => setViewport({ w: innerWidth, h: innerHeight });
+    addEventListener("resize", resize);
+    return () => removeEventListener("resize", resize);
+  }, []);
+  const area = workArea(viewport.w, viewport.h, s.settings);
+  const unreadCount = s.notices.filter((n) => !n.read).length;
   const wins = s.windows.filter((w) => w.desk === s.desktop);
   const focused = wins.filter((w) => !w.min).sort((a, b) => b.z - a.z)[0];
   const desktopApps: AppId[] = [
@@ -88,7 +105,27 @@ export default function Shell() {
     "store",
     "tube",
   ];
+  const visibleDesktopApps = desktopApps.filter((id) =>
+    s.installed.includes(id),
+  );
+  const desktopIconPosition = (id: AppId, i: number) => {
+    const pitch = Math.max(96, s.settings.iconSize + 36);
+    const rows = Math.max(3, Math.min(5, Math.floor((area.h - 38) / pitch)));
+    return (
+      s.icons[id] || {
+        x: Math.max(
+          area.x,
+          area.x + area.w - 88 - Math.floor(i / rows) * pitch,
+        ),
+        y: 64 + (i % rows) * pitch,
+      }
+    );
+  };
   const style = {
+    "--work-x": area.x + "px",
+    "--work-y": area.y + "px",
+    "--work-w": area.w + "px",
+    "--work-h": area.h + "px",
     "--brightness": experience.brightness / 100,
     "--accent": s.settings.accent,
     "--blur": s.settings.blur + "px",
@@ -176,6 +213,28 @@ export default function Shell() {
         const ws = wins.filter((w) => !w.min).sort((a, b) => b.z - a.z);
         if (ws.length) s.focus(ws[1]?.id || ws[0].id);
       }
+      if (
+        !phone &&
+        !locked &&
+        focused &&
+        e.ctrlKey &&
+        e.shiftKey &&
+        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)
+      ) {
+        e.preventDefault();
+        const side =
+          e.key === "ArrowLeft"
+            ? "left"
+            : e.key === "ArrowRight"
+              ? "right"
+              : e.key === "ArrowUp"
+                ? "max"
+                : "center";
+        s.patchWindow(
+          focused.id,
+          tileWindow(side, innerWidth, innerHeight, s.settings),
+        );
+      }
       if ((e.ctrlKey || e.metaKey) && e.altKey) {
         if (e.key === "ArrowRight") {
           e.preventDefault();
@@ -205,15 +264,28 @@ export default function Shell() {
       removeEventListener("pixelos-overview", over);
       removeEventListener("keydown", key);
     };
-  }, [wins, s.desktop, locked]);
+  }, [wins, s.desktop, locked, phone, focused, s.settings]);
   useEffect(() => {
     const n = s.notices[0];
-    if (n && !s.settings.dnd && s.settings.notifications) {
+    if (!n || knownNotices.current.has(n.id)) {
+      setToast(null);
+      return;
+    }
+    knownNotices.current.add(n.id);
+    if (!n.read && !s.settings.dnd && s.settings.notifications) {
       setToast(n.id);
       const t = setTimeout(() => setToast(null), 5000);
       return () => clearTimeout(t);
-    }
+    } else setToast(null);
   }, [s.notices[0]?.id]);
+  useEffect(() => {
+    if (
+      s.settings.dnd ||
+      !s.settings.notifications ||
+      panel === "notifications"
+    )
+      setToast(null);
+  }, [s.settings.dnd, s.settings.notifications, panel]);
   useEffect(() => {
     const tick = () => {
       const now = new Date();
@@ -268,11 +340,8 @@ export default function Shell() {
         h: Math.abs(p.clientY - start.y),
       };
       setSelection(rect);
-      const ids = desktopApps.filter((id, i) => {
-        const pos = s.icons[id] || {
-          x: 20 + Math.floor(i / 5) * 96,
-          y: 70 + (i % 5) * 100,
-        };
+      const ids = visibleDesktopApps.filter((id, i) => {
+        const pos = desktopIconPosition(id, i);
         return (
           pos.x >= rect.x - 55 &&
           pos.x <= rect.x + rect.w &&
@@ -329,158 +398,175 @@ export default function Shell() {
   if (phone)
     return (
       <>
-      <PhoneShell
-        clock={clock}
-        online={online}
-        battery={battery}
-        boot={boot}
-        finishBoot={() => {
-          setBoot(false);
-          sessionStorage.setItem("pixelos-booted", "1");
-        }}
-        locked={locked}
-        lock={() => setLocked(true)}
-        unlock={() => setLocked(false)}
-        update={update}
-      />
-      <PixelAssistant blocked={locked || boot} />
+        <PhoneShell
+          clock={clock}
+          online={online}
+          battery={battery}
+          boot={boot}
+          finishBoot={() => {
+            setBoot(false);
+            sessionStorage.setItem("pixelos-booted", "1");
+          }}
+          locked={locked}
+          lock={() => setLocked(true)}
+          unlock={() => setLocked(false)}
+          update={update}
+        />
+        <PixelAssistant blocked={locked || boot} />
       </>
     );
   return (
     <>
-    <div
-      ref={root}
-      className={`pixelos theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${!s.settings.motion ? "reduce-motion" : ""} ${focused && !overview ? "has-open-window" : ""}`}
-      style={style}
-      data-testid="desktop"
-      data-gx-native={String(!boot&&!locked&&!panel&&!overview&&!context&&!toast&&!assistantOpen&&focused?.app==="browser")}
-    >
       <div
-        className="wallpaper"
-        style={
-          s.settings.wallpaper === "custom" && s.settings.customWallpaper
-            ? { backgroundImage: `url(${s.settings.customWallpaper})` }
-            : undefined
-        }
-      />
-      <div className="wallpaper-grain" />
-      <ActivityIsland />
-      <header className="menubar">
-        <div className="menu-left">
-          <button
-            className="os-logo"
-            aria-label="System menu"
-            onClick={() => toggle("menu")}
-          >
-            <img src="./icon.svg" width={23} height={23} alt="" />
-          </button>
-          <button
-            className="app-menu-name"
-            onClick={() =>
-              focused
-                ? s.open(focused.app, undefined, true)
-                : toggle("launcher")
-            }
-          >
-            {focused ? appById(focused.app)?.name : "PixelOS"}
-          </button>
-          <button className="desktop-menu-item" onClick={() => s.open("files")}>
-            File
-          </button>
-          <button
-            className="desktop-menu-item"
-            onClick={() => setOverview((v) => !v)}
-          >
-            Window
-          </button>
-          <button
-            className="desktop-menu-item"
-            onClick={() => s.open("welcome")}
-          >
-            Help
-          </button>
-        </div>
-        <div className="menu-right">
-          <AssistantTrigger />
-          <button aria-label="Search" onClick={() => toggle("search")}>
-            <Search size={16} />
-          </button>
-          <span
-            role="img"
-            className="network"
-            title={
-              online ? "Browser reports online" : "Browser reports offline"
-            }
-            aria-label={online ? "Browser online" : "Browser offline"}
-          >
-            {online ? <Wifi size={16} /> : <WifiOff size={16} />}
-          </span>
-          {battery !== null && (
-            <span className="battery">
-              <Battery size={18} />
-              {battery}%
-            </span>
-          )}
-          <button
-            aria-label="Notification centre"
-            className={s.notices.length ? "has-notice" : ""}
-            onClick={() => toggle("notifications")}
-          >
-            <Bell size={15} />
-          </button>
-          <button
-            aria-label="Control centre"
-            onClick={() => toggle("control")}
-            className={panel === "control" ? "active" : ""}
-          >
-            <SlidersHorizontal size={17} />
-          </button>
-          <button className="menu-clock" onClick={() => s.open("calendar")}>
-            {clock.toLocaleDateString(undefined, {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-            })}
-            <span>
-              {clock.toLocaleTimeString(undefined, {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-          </button>
-          <button
-            className="profile"
-            aria-label="Account settings"
-            onClick={() => s.open("settings", "Account")}
-          >
-            <UserRound size={15} />
-          </button>
-        </div>
-      </header>
-      <main
-        className="desktop"
-        aria-label="Desktop"
-        onPointerDown={selectArea}
-        onContextMenu={(e) => {
-          if (e.target === e.currentTarget) {
-            e.preventDefault();
-            setContext({
-              x: Math.min(e.clientX, innerWidth - 240),
-              y: Math.min(e.clientY, innerHeight - 280),
-            });
-          }
-        }}
+        ref={root}
+        className={`pixelos theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${!s.settings.motion ? "reduce-motion" : ""} ${focused && !overview ? "has-open-window" : ""}`}
+        style={style}
+        data-testid="desktop"
+        data-gx-native={String(
+          !boot &&
+            !locked &&
+            !panel &&
+            !overview &&
+            !context &&
+            !toast &&
+            !assistantOpen &&
+            focused?.app === "browser",
+        )}
       >
-        <div className="mobile-heading">
-          <span className="eyebrow">YOUR DIGITAL WORLD</span>
-          <h1>
-            Hello, {s.settings.name === "Guest" ? "there" : s.settings.name}.
-          </h1>
-          <p>Make a little room for possibility.</p>
-        </div>
-        {desktopApps
-          .filter((id) => s.installed.includes(id))
-          .map((id, i) => (
+        <div
+          className="wallpaper"
+          style={
+            s.settings.wallpaper === "custom" && s.settings.customWallpaper
+              ? { backgroundImage: `url(${s.settings.customWallpaper})` }
+              : undefined
+          }
+        />
+        <div className="wallpaper-grain" />
+        <ActivityIsland />
+        <header className="menubar">
+          <div className="menu-left">
+            <button
+              className="os-logo"
+              aria-label="System menu"
+              onClick={() => toggle("menu")}
+            >
+              <img src="./icon.svg" width={23} height={23} alt="" />
+            </button>
+            <button
+              className="app-menu-name"
+              onClick={() =>
+                focused
+                  ? s.open(focused.app, undefined, true)
+                  : toggle("launcher")
+              }
+            >
+              {focused ? appById(focused.app)?.name : "PixelOS"}
+            </button>
+            <button
+              className="desktop-menu-item"
+              onClick={() => s.open("files")}
+            >
+              File
+            </button>
+            <button
+              className="desktop-menu-item"
+              onClick={() => toggle("windows")}
+              aria-expanded={panel === "windows"}
+            >
+              Window
+            </button>
+            <button
+              className="desktop-menu-item"
+              onClick={() => s.open("welcome")}
+            >
+              Help
+            </button>
+          </div>
+          <div className="menu-right">
+            <AssistantTrigger />
+            <button aria-label="Search" onClick={() => toggle("search")}>
+              <Search size={16} />
+            </button>
+            <span
+              role="img"
+              className="network"
+              title={
+                online ? "Browser reports online" : "Browser reports offline"
+              }
+              aria-label={online ? "Browser online" : "Browser offline"}
+            >
+              {online ? <Wifi size={16} /> : <WifiOff size={16} />}
+            </span>
+            {battery !== null && (
+              <span className="battery">
+                <Battery size={18} />
+                {battery}%
+              </span>
+            )}
+            <button
+              aria-label="Notification centre"
+              className={unreadCount ? "has-notice" : ""}
+              aria-expanded={panel === "notifications"}
+              onClick={() => toggle("notifications")}
+            >
+              <Bell size={15} />
+              {unreadCount > 0 && (
+                <span className="notice-count">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </button>
+            <button
+              aria-label="Control centre"
+              onClick={() => toggle("control")}
+              className={panel === "control" ? "active" : ""}
+            >
+              <SlidersHorizontal size={17} />
+            </button>
+            <button className="menu-clock" onClick={() => s.open("calendar")}>
+              {clock.toLocaleDateString(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              })}
+              <span>
+                {clock.toLocaleTimeString(undefined, {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </button>
+            <button
+              className="profile"
+              aria-label="Account settings"
+              onClick={() => s.open("settings", "Account")}
+            >
+              <UserRound size={15} />
+            </button>
+          </div>
+        </header>
+        <main
+          className="desktop"
+          aria-label="Desktop"
+          onPointerDown={selectArea}
+          onContextMenu={(e) => {
+            if (e.target === e.currentTarget) {
+              e.preventDefault();
+              setContext({
+                x: Math.min(e.clientX, innerWidth - 240),
+                y: Math.min(e.clientY, innerHeight - 280),
+              });
+            }
+          }}
+        >
+          <div className="mobile-heading">
+            <span className="eyebrow">YOUR DIGITAL WORLD</span>
+            <h1>
+              Hello, {s.settings.name === "Guest" ? "there" : s.settings.name}.
+            </h1>
+            <p>Make a little room for possibility.</p>
+          </div>
+          {visibleDesktopApps.map((id, i) => (
             <button
               key={id}
               data-dock-app={id}
@@ -488,8 +574,8 @@ export default function Shell() {
                 "desktop-icon " + (selected.includes(id) ? "selected" : "")
               }
               style={{
-                left: s.icons[id]?.x ?? 20 + Math.floor(i / 5) * 96,
-                top: s.icons[id]?.y ?? 70 + (i % 5) * 100,
+                left: desktopIconPosition(id, i).x,
+                top: desktopIconPosition(id, i).y,
               }}
               onPointerDown={(e) => moveIcon(e, id)}
               onDoubleClick={() => s.open(id)}
@@ -513,671 +599,698 @@ export default function Shell() {
               <span>{appById(id).name}</span>
             </button>
           ))}
-        {s.settings.widgets && <DesktopWidgets />}
-        <div className="desktop-signature">
-          <Command size={16} />
-          <strong>
-            pixel<span>os</span>
-            <sup>3</sup>
-          </strong>
-          <span className="signature-line" />
-          <small>One account. Every app. Everything connected.</small>
-        </div>
-      </main>
-      {selection && (
-        <div
-          className="selection-rect"
-          style={{
-            left: selection.x,
-            top: selection.y,
-            width: selection.w,
-            height: selection.h,
-          }}
-        />
-      )}
-      {overview && (
-        <div className="overview-backdrop">
-          <div className="overview-top">
-            <h2>Your workspaces</h2>
-            <button onClick={() => setOverview(false)}>
-              <X size={18} />
-              Done
-            </button>
+          {s.settings.widgets && <DesktopWidgets />}
+          <div className="desktop-signature">
+            <Command size={16} />
+            <strong>
+              pixel<span>os</span>
+              <sup>4.1</sup>
+            </strong>
           </div>
-          <div className="workspace-choices">
-            {[0, 1, 2, 3].map((n) => (
-              <button
-                className={n === s.desktop ? "selected" : ""}
-                key={n}
-                onClick={() => s.setDesktop(n)}
-              >
-                <span className="workspace-mini">
-                  <Command size={24} />
-                </span>
-                <span>Desktop {n + 1}</span>
-                <small>
-                  {s.windows.filter((w) => w.desk === n).length} windows
-                </small>
+        </main>
+        {selection && (
+          <div
+            className="selection-rect"
+            style={{
+              left: selection.x,
+              top: selection.y,
+              width: selection.w,
+              height: selection.h,
+            }}
+          />
+        )}
+        {overview && (
+          <div className="overview-backdrop">
+            <div className="overview-top">
+              <h2>Your workspaces</h2>
+              <button onClick={() => setOverview(false)}>
+                <X size={18} />
+                Done
               </button>
-            ))}
-          </div>
-          <div className="overview-list">
-            {wins.map((w) => (
-              <button
-                key={w.id}
-                onClick={() => {
-                  s.patchWindow(w.id, { min: false });
-                  s.focus(w.id);
-                  setOverview(false);
-                }}
-              >
-                <AppIcon id={w.app} />
-                <span>{appById(w.app).name}</span>
-                <select
-                  aria-label={"Move " + appById(w.app).name + " to desktop"}
-                  value={w.desk}
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={(e) =>
-                    s.patchWindow(w.id, { desk: Number(e.target.value) })
-                  }
+            </div>
+            <div className="workspace-choices">
+              {[0, 1, 2, 3].map((n) => (
+                <button
+                  className={n === s.desktop ? "selected" : ""}
+                  key={n}
+                  onClick={() => s.setDesktop(n)}
                 >
-                  {[0, 1, 2, 3].map((n) => (
-                    <option key={n} value={n}>
-                      Desktop {n + 1}
-                    </option>
-                  ))}
-                </select>
-              </button>
-            ))}
+                  <span className="workspace-mini">
+                    <Command size={24} />
+                  </span>
+                  <span>Desktop {n + 1}</span>
+                  <small>
+                    {s.windows.filter((w) => w.desk === n).length} windows
+                  </small>
+                </button>
+              ))}
+            </div>
+            <div className="overview-list">
+              {wins.map((w) => (
+                <button
+                  key={w.id}
+                  onClick={() => {
+                    s.patchWindow(w.id, { min: false });
+                    s.focus(w.id);
+                    setOverview(false);
+                  }}
+                >
+                  <AppIcon id={w.app} />
+                  <span>{appById(w.app).name}</span>
+                  <select
+                    aria-label={"Move " + appById(w.app).name + " to desktop"}
+                    value={w.desk}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) =>
+                      s.patchWindow(w.id, { desk: Number(e.target.value) })
+                    }
+                  >
+                    {[0, 1, 2, 3].map((n) => (
+                      <option key={n} value={n}>
+                        Desktop {n + 1}
+                      </option>
+                    ))}
+                  </select>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-      {s.windows.map((w) => (
-        <div
-          key={w.id}
-          data-gx-front={String(w.id===focused?.id&&!w.min)}
-          style={{
-            display: w.desk === s.desktop && !overview ? "contents" : "none",
-          }}
-        >
-          <Window win={w} overview={false}>
-            <Application win={w} />
-          </Window>
-        </div>
-      ))}
-      <div
-        className={`dock-region position-${s.settings.dockPosition} ${s.settings.autoHide ? "autohide" : ""}`}
-      >
-        <nav className="dock" aria-label="Application dock">
-          <button
-            className="dock-item"
-            title="Application launcher"
-            aria-label="Application launcher"
-            onClick={() => toggle("launcher")}
+        )}
+        {s.windows.map((w) => (
+          <div
+            key={w.id}
+            data-gx-front={String(w.id === focused?.id && !w.min)}
+            style={{
+              display: w.desk === s.desktop && !overview ? "contents" : "none",
+            }}
           >
-            <span className="launcher-icon">
-              <Grid2X2 size={25} />
-            </span>
-          </button>
-          <span className="dock-divider" />
-          {[...new Set([...s.dock, ...wins.map((w) => w.app)])].map((id) => (
+            <Window win={w} overview={false} focused={w.id === focused?.id}>
+              <Application win={w} />
+            </Window>
+          </div>
+        ))}
+        <div
+          className={`dock-region position-${s.settings.dockPosition} ${s.settings.autoHide ? "autohide" : ""}`}
+        >
+          <nav className="dock" aria-label="Application dock">
             <button
-              key={id}
-              data-dock-app={id}
-              className={
-                "dock-item " + (wins.some((w) => w.app === id) ? "running" : "")
-              }
-              title={appById(id).name}
-              aria-label={"Launch " + appById(id).name}
-              onClick={() => s.open(id)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setContext({
-                  x: Math.min(e.clientX, innerWidth - 240),
-                  y: Math.min(e.clientY - 180, innerHeight - 240),
-                  app: id,
-                });
-              }}
-              draggable
-              onDragStart={() => (dragDock.current = id)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => {
-                const from = dragDock.current;
-                if (from && s.dock.includes(from) && s.dock.includes(id)) {
-                  const dock = s.dock.filter((v) => v !== from);
-                  dock.splice(dock.indexOf(id), 0, from);
-                  useOS.setState({ dock });
-                }
-              }}
+              className="dock-item"
+              title="Application launcher"
+              aria-label="Application launcher"
+              onClick={() => toggle("launcher")}
             >
-              <AppIcon id={id} size={s.settings.dockSize} />
-              <span className="dock-tooltip">
-                {appById(id).name}
-                {wins.some((w) => w.app === id && w.min) && (
-                  <small>Minimised · click to restore</small>
-                )}
+              <span className="launcher-icon">
+                <Grid2X2 size={25} />
               </span>
             </button>
-          ))}
-          <span className="dock-divider" />
-          <button
-            className="dock-item"
-            aria-label="Workspace overview"
-            title="Workspace overview"
-            onClick={() => setOverview((v) => !v)}
-          >
-            <span className="launcher-icon overview-icon">
-              <Layers size={24} />
-            </span>
-          </button>
-        </nav>
-      </div>
-      <div className="workspace-pager" aria-label="Virtual desktops">
-        {[0, 1, 2, 3].map((n) => (
-          <button
-            key={n}
-            aria-label={"Switch to desktop " + (n + 1)}
-            aria-current={n === s.desktop}
-            onClick={() => s.setDesktop(n)}
-          />
-        ))}
-      </div>
-      {panel && panel !== "search" && (
-        <div className="panel-dismiss" onPointerDown={() => setPanel(null)} />
-      )}
-      {panel === "menu" && (
-        <div className="system-menu floating-panel">
-          <strong>
-            PixelOS <span className="muted">3.0</span>
-          </strong>
-          <button
-            onClick={() => {
-              s.open("welcome");
-              setPanel(null);
-            }}
-          >
-            <Command size={16} />
-            About this workspace
-          </button>
-          <button
-            onClick={() => {
-              s.open("settings");
-              setPanel(null);
-            }}
-          >
-            <SlidersHorizontal size={16} />
-            System settings
-          </button>
-          <InstallButton />
-          {update && (
-            <button
-              onClick={() => {
-                navigator.serviceWorker.addEventListener(
-                  "controllerchange",
-                  () => location.reload(),
-                  { once: true },
-                );
-                update.postMessage("SKIP_WAITING");
-              }}
-            >
-              <RefreshCw size={16} />
-              Apply available update
-            </button>
-          )}
-          <hr />
-          <button
-            onClick={() => {
-              setLocked(true);
-              setPanel(null);
-            }}
-          >
-            <Lock size={16} />
-            Lock workspace
-          </button>
-          <small>Visual privacy screen · guest session</small>
-        </div>
-      )}
-      {panel === "control" && (
-        <section
-          className="control-centre floating-panel"
-          aria-label="Control centre"
-        >
-          <div className="panel-title">
-            <strong>Control centre</strong>
-            <span className="eyebrow">YOUR SPACE</span>
-          </div>
-          <AssistantTrigger control onOpen={() => setPanel(null)} />
-          {s.installed.includes("pixelid") && <button className="control-row" onClick={() => { s.open("pixelid"); setPanel(null); }}><UserRound size={17} /> PixelID · private workspace backup <ChevronRight size={14} /></button>}
-          <div className="control-grid">
-            <button
-              className={s.settings.theme === "light" ? "on" : ""}
-              onClick={() =>
-                s.pref({
-                  theme: s.settings.theme === "light" ? "dark" : "light",
-                })
-              }
-            >
-              {s.settings.theme === "light" ? <Sun /> : <Moon />}
-              <strong>Appearance</strong>
-              <small>{s.settings.theme === "light" ? "Light" : "Dark"}</small>
-            </button>
-            <button
-              className={s.settings.dnd ? "on" : ""}
-              onClick={() => s.pref({ dnd: !s.settings.dnd })}
-            >
-              <Focus />
-              <strong>Focus</strong>
-              <small>{s.settings.dnd ? "On" : "Off"}</small>
-            </button>
-            <button
-              onClick={() => {
-                if (document.fullscreenElement) document.exitFullscreen?.();
-                else
-                  root.current
-                    ?.requestFullscreen?.()
-                    .catch(() =>
-                      s.notify(
-                        "Fullscreen unavailable",
-                        "Use your browser’s fullscreen menu.",
-                      ),
-                    );
-              }}
-            >
-              <Expand />
-              <strong>Fullscreen</strong>
-              <small>Workspace display</small>
-            </button>
-            <button
-              className={s.settings.motion ? "on" : ""}
-              onClick={() => s.pref({ motion: !s.settings.motion })}
-            >
-              <Layers />
-              <strong>Motion</strong>
-              <small>{s.settings.motion ? "Fluid" : "Reduced"}</small>
-            </button>
-          </div>
-          <label className="volume-control">
-            <Sun size={18} />
-            <span>Interface brightness</span>
-            <input
-              aria-label="Interface brightness"
-              type="range"
-              min="35"
-              max="100"
-              value={experience.brightness}
-              onChange={(e) =>
-                experience.patch({ brightness: Number(e.target.value) })
-              }
-            />
-          </label>
-          <label className="volume-control">
-            <Volume2 size={18} />
-            <span>PixelMusic volume</span>
-            <input
-              aria-label="PixelMusic volume"
-              type="range"
-              min="0"
-              max="1"
-              step=".01"
-              value={s.settings.volume}
-              onChange={(e) => s.pref({ volume: Number(e.target.value) })}
-            />
-          </label>
-          <button
-            className="control-row"
-            onClick={() => s.pref({ notifications: !s.settings.notifications })}
-          >
-            <Bell size={17} />
-            Notification banners
-            <span
-              className={
-                "mini-switch " + (s.settings.notifications ? "on" : "")
-              }
-            />
-          </button>
-          <div className="system-status">
-            {online ? <Wifi size={16} /> : <WifiOff size={16} />} Browser{" "}
-            {online ? "online" : "offline"}
-            <span className="spacer" />
-            <HardDrive size={15} /> Local storage
-          </div>
-          <button
-            className="plain-link"
-            onClick={() => {
-              s.open("settings");
-              setPanel(null);
-            }}
-          >
-            Open all settings <ChevronRight size={14} />
-          </button>
-        </section>
-      )}
-      {panel === "notifications" && (
-        <section
-          className="notification-centre floating-panel"
-          aria-label="Notification centre"
-        >
-          <div className="panel-title">
-            <strong>Notifications</strong>
-            <button onClick={() => useOS.setState({ notices: [] })}>
-              Clear all
-            </button>
-          </div>
-          <small className="muted">Reminders run while PixelOS is open.</small>
-          {!s.notices.length && (
-            <div className="empty">
-              <Bell size={30} />
-              <h3>All caught up.</h3>
-              <p>A little peace and quiet.</p>
-            </div>
-          )}
-          {s.notices.map((n) => (
-            <article key={n.id}>
-              <div>
-                <small>
-                  {n.app} ·{" "}
-                  {new Date(n.time).toLocaleTimeString(undefined, {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </small>
-                <button
-                  aria-label="Dismiss notification"
-                  onClick={() =>
-                    useOS.setState({
-                      notices: s.notices.filter((v) => v.id !== n.id),
-                    })
+            <span className="dock-divider" />
+            {[...new Set([...s.dock, ...wins.map((w) => w.app)])].map((id) => (
+              <button
+                key={id}
+                data-dock-app={id}
+                className={
+                  "dock-item " +
+                  (wins.some((w) => w.app === id) ? "running" : "") +
+                  (focused?.app === id ? " dock-focused" : "")
+                }
+                title={appById(id).name}
+                aria-label={"Launch " + appById(id).name}
+                onClick={() => s.open(id)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setContext({
+                    x: Math.min(e.clientX, innerWidth - 240),
+                    y: Math.min(e.clientY - 180, innerHeight - 240),
+                    app: id,
+                  });
+                }}
+                draggable
+                onDragStart={() => (dragDock.current = id)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  const from = dragDock.current;
+                  if (from && s.dock.includes(from) && s.dock.includes(id)) {
+                    const dock = s.dock.filter((v) => v !== from);
+                    dock.splice(dock.indexOf(id), 0, from);
+                    useOS.setState({ dock });
                   }
-                >
-                  <X size={13} />
-                </button>
-              </div>
-              <strong>{n.title}</strong>
-              <p>{n.body}</p>
-              {n.action && (
-                <button
-                  onClick={() => {
-                    s.open(n.action!);
-                    setPanel(null);
-                  }}
-                >
-                  Open {appById(n.action).short}
-                </button>
-              )}
-            </article>
-          ))}
-        </section>
-      )}
-      {panel === "launcher" && (
-        <section className="launcher floating-panel" aria-label="Applications">
-          <div className="launcher-header">
-            <div>
-              <span className="eyebrow">EVERYTHING, IN ONE PLACE</span>
-              <h2>Your applications</h2>
-            </div>
-            <button aria-label="Close launcher" onClick={() => setPanel(null)}>
-              <X size={19} />
+                }}
+              >
+                <AppIcon id={id} size={s.settings.dockSize} />
+                <span className="dock-tooltip">
+                  {appById(id).name}
+                  {wins.some((w) => w.app === id && w.min) && (
+                    <small>Minimised · click to restore</small>
+                  )}
+                </span>
+              </button>
+            ))}
+            <span className="dock-divider" />
+            <button
+              className="dock-item"
+              aria-label="Workspace overview"
+              title="Workspace overview"
+              onClick={() => setOverview((v) => !v)}
+            >
+              <span className="launcher-icon overview-icon">
+                <Layers size={24} />
+              </span>
             </button>
-          </div>
-          <label className="search-field">
-            <Search size={18} />
-            <input
-              autoFocus
-              placeholder="Find an application"
-              value={launcherQ}
-              onChange={(e) => setLauncherQ(e.target.value)}
+          </nav>
+        </div>
+        <div className="workspace-pager" aria-label="Virtual desktops">
+          {[0, 1, 2, 3].map((n) => (
+            <button
+              key={n}
+              aria-label={"Switch to desktop " + (n + 1)}
+              aria-current={n === s.desktop}
+              onClick={() => s.setDesktop(n)}
             />
-          </label>
-          <div className="launcher-grid">
-            {experience.websites
-              .filter((a) =>
-                a.name.toLowerCase().includes(launcherQ.toLowerCase()),
-              )
-              .map((a) => (
-                <button
-                  key={a.id}
-                  onClick={() => {
-                    window.open(a.url, "_blank", "noopener,noreferrer");
-                    setPanel(null);
-                  }}
-                >
-                  <span className="website-app-icon">
-                    <Globe size={26} />
-                  </span>
-                  <strong>{a.name}</strong>
-                  <small>Website app</small>
-                </button>
-              ))}
-            {apps
-              .filter(
-                (a) =>
-                  s.installed.includes(a.id) &&
-                  a.name.toLowerCase().includes(launcherQ.toLowerCase()),
-              )
-              .map((a) => (
-                <button
-                  key={a.id}
-                  onClick={() => {
-                    s.open(a.id);
-                    setPanel(null);
-                  }}
-                >
-                  <AppIcon id={a.id} size={52} />
-                  <strong>{a.name}</strong>
-                  <small>{a.category}</small>
-                </button>
-              ))}
-          </div>
-          <footer>
-            <span>
-              {s.installed.length + experience.websites.length} apps in your
-              workspace
-            </span>
+          ))}
+        </div>
+        {panel && panel !== "search" && (
+          <div className="panel-dismiss" onPointerDown={() => setPanel(null)} />
+        )}
+        {panel === "menu" && (
+          <div className="system-menu floating-panel">
+            <strong>
+              PixelOS <span className="muted">4.1</span>
+            </strong>
             <button
               onClick={() => {
-                s.open("store");
+                s.open("welcome");
                 setPanel(null);
               }}
             >
-              Explore PixelStore <ChevronRight size={14} />
+              <Command size={16} />
+              About this workspace
             </button>
-          </footer>
-        </section>
-      )}
-      {panel === "search" && <Palette close={() => setPanel(null)} />}
-      {context && (
-        <div
-          className="context-menu floating-panel"
-          style={{ left: context.x, top: context.y }}
-          onPointerLeave={() => {}}
-        >
-          {context.app ? (
-            <>
-              <strong>{appById(context.app).name}</strong>
+            <button
+              onClick={() => {
+                s.open("settings");
+                setPanel(null);
+              }}
+            >
+              <SlidersHorizontal size={16} />
+              System settings
+            </button>
+            <InstallButton />
+            {update && (
               <button
                 onClick={() => {
-                  s.open(context.app!, undefined, true);
-                  setContext(null);
-                }}
-              >
-                Open new window
-              </button>
-              <button
-                onClick={() => {
-                  useOS.setState({
-                    dock: s.dock.includes(context.app!)
-                      ? s.dock.filter((a) => a !== context.app)
-                      : [...s.dock, context.app!],
-                  });
-                  setContext(null);
-                }}
-              >
-                {s.dock.includes(context.app)
-                  ? "Unpin from dock"
-                  : "Pin to dock"}
-              </button>
-              <button
-                onClick={() => {
-                  s.windows
-                    .filter((w) => w.app === context.app)
-                    .forEach((w) => s.close(w.id));
-                  setContext(null);
-                }}
-              >
-                Close app windows
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => {
-                  setSelected([]);
-                  setContext(null);
-                  s.notify(
-                    "Desktop refreshed",
-                    "Your saved arrangement is up to date.",
+                  navigator.serviceWorker.addEventListener(
+                    "controllerchange",
+                    () => location.reload(),
+                    { once: true },
                   );
+                  update.postMessage("SKIP_WAITING");
                 }}
               >
-                <RefreshCw size={15} />
-                Refresh desktop
+                <RefreshCw size={16} />
+                Apply available update
               </button>
-              <button
-                onClick={() => {
-                  s.addFile({
-                    name:
-                      "New folder " +
-                      new Date().toLocaleTimeString().replaceAll(":", "-"),
-                    parent: null,
-                    kind: "folder",
-                  });
-                  s.open("files");
-                  setContext(null);
-                }}
-              >
-                <FolderPlus size={15} />
-                New folder
-              </button>
-              <button
-                onClick={() => {
-                  s.open("settings", "Wallpapers");
-                  setContext(null);
-                }}
-              >
-                <Image size={15} />
-                Change wallpaper
-              </button>
-              <button
-                onClick={() => {
-                  useOS.setState({ icons: {} });
-                  setContext(null);
-                }}
-              >
-                <Grid2X2 size={15} />
-                Arrange icons
-              </button>
-              <button
-                onClick={() => {
-                  s.pref({ widgets: !s.settings.widgets });
-                  setContext(null);
-                }}
-              >
-                {s.settings.widgets && <Check size={15} />}Desktop widgets
-              </button>
-              <hr />
-              <button
-                onClick={() => {
-                  setOverview(true);
-                  setContext(null);
-                }}
-              >
-                <Layers size={15} />
-                Show workspaces
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {toast && s.notices.find((n) => n.id === toast) && (
-        <div className="notification-toast">
-          <Bell size={20} />
-          <div>
-            <strong>{s.notices.find((n) => n.id === toast)!.title}</strong>
-            <p>{s.notices.find((n) => n.id === toast)!.body}</p>
-          </div>
-          <button aria-label="Dismiss banner" onClick={() => setToast(null)}>
-            <X size={16} />
-          </button>
-        </div>
-      )}
-      {locked && (
-        <div
-          className={"lock-screen lock-font-" + experience.lockFont}
-          onPointerDown={(e) => {
-            const start = e.clientY;
-            const el = e.currentTarget;
-            el.setPointerCapture(e.pointerId);
-            const up = (p: globalThis.PointerEvent) => {
-              if (start - p.clientY > 60) setLocked(false);
-              el.removeEventListener("pointerup", up);
-            };
-            el.addEventListener("pointerup", up);
-          }}
-        >
-          <div className="lock-clock">
-            {clock.toLocaleTimeString(undefined, {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-            <p>
-              {clock.toLocaleDateString(undefined, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-            </p>
-          </div>
-          <div className="lock-user">
-            <span>
-              <UserRound size={28} />
-            </span>
-            <h2>{s.settings.name}</h2>
-            <button className="primary" onClick={() => setLocked(false)}>
-              Return to your desktop
+            )}
+            <hr />
+            <button
+              onClick={() => {
+                setLocked(true);
+                setPanel(null);
+              }}
+            >
+              <Lock size={16} />
+              Lock workspace
             </button>
-            <small>
-              Visual privacy screen · Press Enter or swipe up to return
-            </small>
+            <small>Visual privacy screen · guest session</small>
           </div>
-        </div>
-      )}
-      {boot && (
-        <div
-          className="boot-screen"
-          onClick={() => {
-            setBoot(false);
-            sessionStorage.setItem("pixelos-booted", "1");
-          }}
-        >
-          <div className="pixel-assembly" aria-hidden="true">
-            {Array.from({ length: 9 }, (_, i) => (
-              <span key={i} style={{ animationDelay: i * 35 + "ms" }} />
+        )}
+        {panel === "control" && (
+          <section
+            className="control-centre floating-panel"
+            aria-label="Control centre"
+          >
+            <div className="panel-title">
+              <strong>Control centre</strong>
+              <span className="eyebrow">YOUR SPACE</span>
+            </div>
+            <AssistantTrigger control onOpen={() => setPanel(null)} />
+            {s.installed.includes("pixelid") && (
+              <button
+                className="control-row"
+                onClick={() => {
+                  s.open("pixelid");
+                  setPanel(null);
+                }}
+              >
+                <UserRound size={17} /> PixelID · private workspace backup{" "}
+                <ChevronRight size={14} />
+              </button>
+            )}
+            <div className="control-grid">
+              <button
+                className={s.settings.theme === "light" ? "on" : ""}
+                onClick={() =>
+                  s.pref({
+                    theme: s.settings.theme === "light" ? "dark" : "light",
+                  })
+                }
+              >
+                {s.settings.theme === "light" ? <Sun /> : <Moon />}
+                <strong>Appearance</strong>
+                <small>{s.settings.theme === "light" ? "Light" : "Dark"}</small>
+              </button>
+              <button
+                className={s.settings.dnd ? "on" : ""}
+                onClick={() => s.pref({ dnd: !s.settings.dnd })}
+              >
+                <Focus />
+                <strong>Focus</strong>
+                <small>{s.settings.dnd ? "On" : "Off"}</small>
+              </button>
+              <button
+                onClick={() => {
+                  if (document.fullscreenElement) document.exitFullscreen?.();
+                  else
+                    root.current
+                      ?.requestFullscreen?.()
+                      .catch(() =>
+                        s.notify(
+                          "Fullscreen unavailable",
+                          "Use your browser’s fullscreen menu.",
+                        ),
+                      );
+                }}
+              >
+                <Expand />
+                <strong>Fullscreen</strong>
+                <small>Workspace display</small>
+              </button>
+              <button
+                className={s.settings.motion ? "on" : ""}
+                onClick={() => s.pref({ motion: !s.settings.motion })}
+              >
+                <Layers />
+                <strong>Motion</strong>
+                <small>{s.settings.motion ? "Fluid" : "Reduced"}</small>
+              </button>
+            </div>
+            <label className="volume-control">
+              <Sun size={18} />
+              <span>Interface brightness</span>
+              <input
+                aria-label="Interface brightness"
+                type="range"
+                min="35"
+                max="100"
+                value={experience.brightness}
+                onChange={(e) =>
+                  experience.patch({ brightness: Number(e.target.value) })
+                }
+              />
+            </label>
+            <label className="volume-control">
+              <Volume2 size={18} />
+              <span>PixelMusic volume</span>
+              <input
+                aria-label="PixelMusic volume"
+                type="range"
+                min="0"
+                max="1"
+                step=".01"
+                value={s.settings.volume}
+                onChange={(e) => s.pref({ volume: Number(e.target.value) })}
+              />
+            </label>
+            <button
+              className="control-row"
+              onClick={() =>
+                s.pref({ notifications: !s.settings.notifications })
+              }
+            >
+              <Bell size={17} />
+              Notification banners
+              <span
+                className={
+                  "mini-switch " + (s.settings.notifications ? "on" : "")
+                }
+              />
+            </button>
+            <div className="system-status">
+              {online ? <Wifi size={16} /> : <WifiOff size={16} />} Browser{" "}
+              {online ? "online" : "offline"}
+              <span className="spacer" />
+              <HardDrive size={15} /> Local storage
+            </div>
+            <button
+              className="plain-link"
+              onClick={() => {
+                s.open("settings");
+                setPanel(null);
+              }}
+            >
+              Open all settings <ChevronRight size={14} />
+            </button>
+          </section>
+        )}
+        {panel === "notifications" && (
+          <NotificationCentre close={() => setPanel(null)} />
+        )}
+        {panel === "windows" && (
+          <section
+            className="window-menu floating-panel"
+            aria-label="Window layouts"
+          >
+            <strong>Window layouts</strong>
+            {(["left", "right", "max", "center"] as const).map((side, i) => (
+              <button
+                key={side}
+                disabled={!focused}
+                onClick={() => {
+                  if (focused)
+                    s.patchWindow(
+                      focused.id,
+                      tileWindow(side, innerWidth, innerHeight, s.settings),
+                    );
+                  setPanel(null);
+                }}
+              >
+                <span className={"tile-glyph tile-" + side} />
+                <span>
+                  {
+                    [
+                      "Tile left",
+                      "Tile right",
+                      "Fill workspace",
+                      "Centre window",
+                    ][i]
+                  }
+                </span>
+              </button>
             ))}
+            <hr />
+            <button
+              onClick={() => {
+                setPanel(null);
+                setOverview(true);
+              }}
+            >
+              <Layers size={16} /> All workspaces
+            </button>
+          </section>
+        )}
+        {panel === "launcher" && (
+          <section
+            className="launcher floating-panel"
+            aria-label="Applications"
+          >
+            <div className="launcher-header">
+              <div>
+                <span className="eyebrow">EVERYTHING, IN ONE PLACE</span>
+                <h2>Your applications</h2>
+              </div>
+              <button
+                aria-label="Close launcher"
+                onClick={() => setPanel(null)}
+              >
+                <X size={19} />
+              </button>
+            </div>
+            <label className="search-field">
+              <Search size={18} />
+              <input
+                autoFocus
+                placeholder="Find an application"
+                value={launcherQ}
+                onChange={(e) => setLauncherQ(e.target.value)}
+              />
+            </label>
+            <div className="launcher-grid">
+              {experience.websites
+                .filter((a) =>
+                  a.name.toLowerCase().includes(launcherQ.toLowerCase()),
+                )
+                .map((a) => (
+                  <button
+                    key={a.id}
+                    onClick={() => {
+                      window.open(a.url, "_blank", "noopener,noreferrer");
+                      setPanel(null);
+                    }}
+                  >
+                    <span className="website-app-icon">
+                      <Globe size={26} />
+                    </span>
+                    <strong>{a.name}</strong>
+                    <small>Website app</small>
+                  </button>
+                ))}
+              {apps
+                .filter(
+                  (a) =>
+                    s.installed.includes(a.id) &&
+                    a.name.toLowerCase().includes(launcherQ.toLowerCase()),
+                )
+                .map((a) => (
+                  <button
+                    key={a.id}
+                    onClick={() => {
+                      s.open(a.id);
+                      setPanel(null);
+                    }}
+                  >
+                    <AppIcon id={a.id} size={52} />
+                    <strong>{a.name}</strong>
+                    <small>{a.category}</small>
+                  </button>
+                ))}
+            </div>
+            <footer>
+              <span>
+                {s.installed.length + experience.websites.length} apps in your
+                workspace
+              </span>
+              <button
+                onClick={() => {
+                  s.open("store");
+                  setPanel(null);
+                }}
+              >
+                Explore PixelStore <ChevronRight size={14} />
+              </button>
+            </footer>
+          </section>
+        )}
+        {panel === "search" && <Palette close={() => setPanel(null)} />}
+        {context && (
+          <div
+            className="context-menu floating-panel"
+            style={{ left: context.x, top: context.y }}
+            onPointerLeave={() => {}}
+          >
+            {context.app ? (
+              <>
+                <strong>{appById(context.app).name}</strong>
+                <button
+                  onClick={() => {
+                    s.open(context.app!, undefined, true);
+                    setContext(null);
+                  }}
+                >
+                  Open new window
+                </button>
+                <button
+                  onClick={() => {
+                    useOS.setState({
+                      dock: s.dock.includes(context.app!)
+                        ? s.dock.filter((a) => a !== context.app)
+                        : [...s.dock, context.app!],
+                    });
+                    setContext(null);
+                  }}
+                >
+                  {s.dock.includes(context.app)
+                    ? "Unpin from dock"
+                    : "Pin to dock"}
+                </button>
+                <button
+                  onClick={() => {
+                    s.windows
+                      .filter((w) => w.app === context.app)
+                      .forEach((w) => s.close(w.id));
+                    setContext(null);
+                  }}
+                >
+                  Close app windows
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => {
+                    setSelected([]);
+                    setContext(null);
+                    s.notify(
+                      "Desktop refreshed",
+                      "Your saved arrangement is up to date.",
+                    );
+                  }}
+                >
+                  <RefreshCw size={15} />
+                  Refresh desktop
+                </button>
+                <button
+                  onClick={() => {
+                    s.addFile({
+                      name:
+                        "New folder " +
+                        new Date().toLocaleTimeString().replaceAll(":", "-"),
+                      parent: null,
+                      kind: "folder",
+                    });
+                    s.open("files");
+                    setContext(null);
+                  }}
+                >
+                  <FolderPlus size={15} />
+                  New folder
+                </button>
+                <button
+                  onClick={() => {
+                    s.open("settings", "Wallpapers");
+                    setContext(null);
+                  }}
+                >
+                  <Image size={15} />
+                  Change wallpaper
+                </button>
+                <button
+                  onClick={() => {
+                    useOS.setState({ icons: {} });
+                    setContext(null);
+                  }}
+                >
+                  <Grid2X2 size={15} />
+                  Arrange icons
+                </button>
+                <button
+                  onClick={() => {
+                    s.pref({ widgets: !s.settings.widgets });
+                    setContext(null);
+                  }}
+                >
+                  {s.settings.widgets && <Check size={15} />}Desktop widgets
+                </button>
+                <hr />
+                <button
+                  onClick={() => {
+                    setOverview(true);
+                    setContext(null);
+                  }}
+                >
+                  <Layers size={15} />
+                  Show workspaces
+                </button>
+              </>
+            )}
           </div>
-          <h1>
-            pixel<span>os</span>
-          </h1>
-          <p>One account. Every app. Everything connected.</p>
-          <div className="boot-progress">
-            <span />
+        )}
+        {toast && s.notices.find((n) => n.id === toast) && (
+          <div className="notification-toast">
+            <Bell size={20} />
+            <div>
+              <strong>{s.notices.find((n) => n.id === toast)!.title}</strong>
+              <p>{s.notices.find((n) => n.id === toast)!.body}</p>
+              {s.notices.find((n) => n.id === toast)?.action && (
+                <button
+                  className="toast-open"
+                  onClick={() => {
+                    const n = s.notices.find((n) => n.id === toast);
+                    if (n?.action) {
+                      markRead(n.id);
+                      s.open(n.action);
+                    }
+                    setToast(null);
+                  }}
+                >
+                  Open app
+                </button>
+              )}
+            </div>
+            <button
+              aria-label="Dismiss banner"
+              onClick={() => {
+                setToast(null);
+              }}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <small>Click anywhere to begin</small>
-        </div>
-      )}
-    </div>
-    <PixelAssistant blocked={locked || boot} />
+        )}
+        {locked && (
+          <div
+            className={"lock-screen lock-font-" + experience.lockFont}
+            onPointerDown={(e) => {
+              const start = e.clientY;
+              const el = e.currentTarget;
+              el.setPointerCapture(e.pointerId);
+              const up = (p: globalThis.PointerEvent) => {
+                if (start - p.clientY > 60) setLocked(false);
+                el.removeEventListener("pointerup", up);
+              };
+              el.addEventListener("pointerup", up);
+            }}
+          >
+            <div className="lock-clock">
+              {clock.toLocaleTimeString(undefined, {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+              <p>
+                {clock.toLocaleDateString(undefined, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+            </div>
+            <div className="lock-user">
+              <span>
+                <UserRound size={28} />
+              </span>
+              <h2>{s.settings.name}</h2>
+              <button className="primary" onClick={() => setLocked(false)}>
+                Return to your desktop
+              </button>
+              <small>
+                Visual privacy screen · Press Enter or swipe up to return
+              </small>
+            </div>
+          </div>
+        )}
+        {boot && (
+          <div
+            className="boot-screen"
+            onClick={() => {
+              setBoot(false);
+              sessionStorage.setItem("pixelos-booted", "1");
+            }}
+          >
+            <div className="pixel-assembly" aria-hidden="true">
+              {Array.from({ length: 9 }, (_, i) => (
+                <span key={i} style={{ animationDelay: i * 35 + "ms" }} />
+              ))}
+            </div>
+            <h1>
+              pixel<span>os</span>
+            </h1>
+            <p>One account. Every app. Everything connected.</p>
+            <div className="boot-progress">
+              <span />
+            </div>
+            <small>Click anywhere to begin</small>
+          </div>
+        )}
+      </div>
+      <PixelAssistant blocked={locked || boot} />
     </>
   );
 }
-
-

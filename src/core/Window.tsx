@@ -16,14 +16,17 @@ import {
 import { useOS } from "./store";
 import { appById } from "./registry";
 import type { Win } from "./types";
+import { tileWindow, workArea } from "./windowLayout";
 export function Window({
   win,
   children,
   overview,
+  focused,
 }: {
   win: Win;
   children: ReactNode;
   overview: boolean;
+  focused: boolean;
 }) {
   const s = useOS();
   const ref = useRef<HTMLElement>(null);
@@ -33,8 +36,9 @@ export function Window({
     const target = document.querySelector(`.dock [data-dock-app="${win.app}"]`);
     if (!ref.current || !target) return;
     const icon = target.getBoundingClientRect();
-    const cx = win.max ? innerWidth / 2 : win.x + win.w / 2;
-    const cy = win.max ? (innerHeight + 38) / 2 : win.y + win.h / 2;
+    const bounds = ref.current.getBoundingClientRect();
+    const cx = win.max ? bounds.x + bounds.width / 2 : win.x + win.w / 2;
+    const cy = win.max ? bounds.y + bounds.height / 2 : win.y + win.h / 2;
     ref.current.style.setProperty(
       "--dock-x",
       `${icon.x + icon.width / 2 - cx}px`,
@@ -45,6 +49,9 @@ export function Window({
     );
   }, [win.x, win.y, win.w, win.h, win.max, win.min, win.app]);
   if (!a) return null;
+  const area = workArea(innerWidth, innerHeight, s.settings);
+  const tile = (side: "left" | "right" | "max") =>
+    tileWindow(side, innerWidth, innerHeight, s.settings);
   function pointer(e: PointerEvent, edge = "move") {
     if (e.button !== 0) return;
     if (matchMedia("(max-width:700px)").matches) {
@@ -110,13 +117,7 @@ export function Window({
       handle.removeEventListener("pointerup", up);
       handle.removeEventListener("pointercancel", up);
       if (target === "max") s.patchWindow(win.id, { ...patch, max: true });
-      else if (target)
-        s.patchWindow(win.id, {
-          x: target === "left" ? 8 : innerWidth / 2 + 4,
-          y: 44,
-          w: innerWidth / 2 - 12,
-          h: innerHeight - 132,
-        });
+      else if (target) s.patchWindow(win.id, tile(target));
       else s.patchWindow(win.id, patch);
       el.style.transition = "";
       setSnap(null);
@@ -127,10 +128,27 @@ export function Window({
   }
   return (
     <>
-      {snap && <div className={"snap-preview " + snap} />}
+      {snap &&
+        (() => {
+          const rect = tile(snap);
+          const r = rect.max ? area : rect;
+          return (
+            <div
+              className={"snap-preview " + snap}
+              style={{
+                left: r.x,
+                top: r.y,
+                width: r.w,
+                height: r.h,
+                right: "auto",
+                bottom: "auto",
+              }}
+            />
+          );
+        })()}
       <section
         ref={ref}
-        className={`os-window ${win.max ? "maximised" : ""} ${win.min ? "minimised" : ""} ${overview ? "overview-window" : ""}`}
+        className={`os-window ${focused ? "focused-window" : ""} ${win.max ? "maximised" : ""} ${win.min ? "minimised" : ""} ${overview ? "overview-window" : ""}`}
         style={{
           left: win.x,
           top: win.y,
@@ -147,65 +165,56 @@ export function Window({
           onPointerDown={(e) => {
             if (!(e.target as HTMLElement).closest("button")) pointer(e);
           }}
-          onDoubleClick={() => s.patchWindow(win.id, { max: !win.max })}
+          onDoubleClick={(e) => {
+            if (!(e.target as HTMLElement).closest("button"))
+              s.patchWindow(win.id, { max: !win.max });
+          }}
         >
           <div className="window-app">
             <a.icon size={15} />
             <span>{a.name}</span>
           </div>
-          <span className="window-state">
-            {a.offline ? "LOCAL WORKSPACE" : "CONNECTED APP"}
-          </span>
           <div className="window-controls">
-            <button
-              title="Snap left"
-              aria-label={"Snap " + a.name + " left"}
-              onClick={() =>
-                s.patchWindow(win.id, {
-                  max: false,
-                  x: 8,
-                  y: 44,
-                  w: innerWidth / 2 - 12,
-                  h: innerHeight - 132,
-                })
-              }
-            >
-              <PanelLeftClose size={13} />
-            </button>
-            <button
-              title="Snap right"
-              aria-label={"Snap " + a.name + " right"}
-              onClick={() =>
-                s.patchWindow(win.id, {
-                  max: false,
-                  x: innerWidth / 2 + 4,
-                  y: 44,
-                  w: innerWidth / 2 - 12,
-                  h: innerHeight - 132,
-                })
-              }
-            >
-              <PanelRightClose size={13} />
-            </button>
-            <button
-              aria-label={"Minimise " + a.name}
-              onClick={() => s.patchWindow(win.id, { min: true })}
-            >
-              <Minus size={15} />
-            </button>
-            <button
-              aria-label={"Maximise " + a.name}
-              onClick={() => s.patchWindow(win.id, { max: !win.max })}
-            >
-              {win.max ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-            <button
-              className="close"
-              aria-label={"Close " + a.name}
-              onClick={() => s.close(win.id)}
-            >
-              <X size={16} />
-            </button>
+            <div className="window-tiles">
+              <button
+                title="Snap left"
+                aria-label={"Snap " + a.name + " left"}
+                onClick={() => s.patchWindow(win.id, tile("left"))}
+              >
+                <PanelLeftClose size={13} />
+              </button>
+              <button
+                title="Snap right"
+                aria-label={"Snap " + a.name + " right"}
+                onClick={() => s.patchWindow(win.id, tile("right"))}
+              >
+                <PanelRightClose size={13} />
+              </button>
+            </div>
+            <div className="window-actions">
+              <button
+                title="Minimise"
+                aria-label={"Minimise " + a.name}
+                onClick={() => s.patchWindow(win.id, { min: true })}
+              >
+                <Minus size={15} />
+              </button>
+              <button
+                title={win.max ? "Restore" : "Maximise"}
+                aria-label={"Maximise " + a.name}
+                onClick={() => s.patchWindow(win.id, { max: !win.max })}
+              >
+                {win.max ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+              <button
+                title="Close"
+                className="close"
+                aria-label={"Close " + a.name}
+                onClick={() => s.close(win.id)}
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
         </header>
         <div className="window-content">{children}</div>

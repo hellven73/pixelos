@@ -315,7 +315,7 @@ export const useOS = create<State>()(
       notify: (title, body, action, app = "PixelOS") =>
         put((s) => ({
           notices: [
-            { id: uid(), app, title, body, time: Date.now(), action },
+            { id: uid(), app, title, body, time: Date.now(), action, read: false },
             ...s.notices,
           ].slice(0, 100),
         })),

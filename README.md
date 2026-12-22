@@ -1,10 +1,17 @@
-# PixelOS 3.0
+# PixelOS 4.1
 
 **One account. Every app. Everything connected.**
 
 A local-first browser operating system with a dedicated phone interface, a glass desktop, movable windows and a floating dock. Built on the existing PixelOS workspace and PixelID integration.
 
 Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. GitHub Pages deploys the production `dist/` directory through `.github/workflows/pages.yml` (the repository's existing workflow). Build output supports relative project paths and offline precaching.
+
+## New in 4.1
+
+- Refined original desktop chrome with adaptive translucent panels, compact window controls and an active-app dock indicator.
+- Window layouts respect dock position and size. Use the Window menu or Ctrl+Shift+arrow keys (left/right/fill/centre).
+- PixelFiles adds clickable breadcrumbs, sort controls, range selection, quick preview and improved trash recovery. Files remain browser-local.
+- Notifications have unread counts, Today/Earlier sections, mark-as-read controls and a Focus toggle. Existing local data and the phone shell are retained.
 
 ## PixelTube and app icons
 

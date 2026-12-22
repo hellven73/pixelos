@@ -1,3 +1,10 @@
+# 4.1.0 — 22 December 2026
+
+- Refined glass desktop chrome, active window and dock states, dock-aware layouts and keyboard tiling.
+- Improved PixelFiles navigation, sorting, selection, previews and recursive trash recovery.
+- Notification centre with unread filtering, read status, date groups and Focus control.
+- Existing workspace data, app catalogue, branding, and phone shell retained.
+
 # 3.0.0 — 13 December 2026
 
 - New Orbit desktop, unified glass UI, refined dock, window motion, boot and phone treatments.

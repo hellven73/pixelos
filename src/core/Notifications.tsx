@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { Bell, CheckCheck, Focus, X } from "lucide-react";
+import { useOS } from "./store";
+import { AppIcon } from "./Icon";
+import { appById } from "./registry";
+import type { Notice } from "./types";
+
+export function markRead(id?: string) {
+  useOS.setState((s) => ({
+    notices: s.notices.map((n) =>
+      !id || n.id === id ? { ...n, read: true } : n,
+    ),
+  }));
+}
+
+export function NotificationCentre({ close }: { close: () => void }) {
+  const s = useOS();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const unread = s.notices.filter((n) => !n.read).length;
+  const notices = s.notices.filter((n) => !unreadOnly || !n.read);
+  const today = new Date().toDateString();
+  const groups: [string, Notice[]][] = [
+    ["Today", notices.filter((n) => new Date(n.time).toDateString() === today)],
+    [
+      "Earlier",
+      notices.filter((n) => new Date(n.time).toDateString() !== today),
+    ],
+  ];
+  return (
+    <section
+      className="notification-centre floating-panel notification-v41"
+      aria-label="Notification centre"
+    >
+      <div className="notification-heading">
+        <div>
+          <h2>Notifications</h2>
+          <small>{unread ? unread + " unread" : "You're up to date"}</small>
+        </div>
+        <button aria-label="Close notification centre" onClick={close}>
+          <X size={19} />
+        </button>
+      </div>
+      <button
+        className="notification-focus"
+        aria-pressed={s.settings.dnd}
+        onClick={() => s.pref({ dnd: !s.settings.dnd })}
+      >
+        <Focus size={18} />
+        <span>
+          Focus mode
+          <small>{s.settings.dnd ? "Banners paused" : "Banners enabled"}</small>
+        </span>
+        <span className={"mini-switch " + (s.settings.dnd ? "on" : "")} />
+      </button>
+      <div className="notification-filter">
+        <div className="notification-tabs">
+          <button
+            aria-pressed={!unreadOnly}
+            onClick={() => setUnreadOnly(false)}
+          >
+            All
+          </button>
+          <button aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>
+            Unread
+          </button>
+        </div>
+        <button
+          onClick={() => markRead()}
+          disabled={!unread}
+          title="Mark all as read"
+          aria-label="Mark all as read"
+        >
+          <CheckCheck size={17} />
+        </button>
+        <button
+          onClick={() => useOS.setState({ notices: [] })}
+          disabled={!s.notices.length}
+        >
+          Clear all
+        </button>
+      </div>
+      {!notices.length && (
+        <div className="empty">
+          <Bell size={30} />
+          <h3>{unreadOnly ? "No unread notifications" : "No notifications"}</h3>
+          <p>Reminders appear while PixelOS is open.</p>
+        </div>
+      )}
+      {groups.map(
+        ([label, items]) =>
+          items.length > 0 && (
+            <div className="notification-group" key={label}>
+              <h3>{label}</h3>
+              {items.map((n) => (
+                <article className={!n.read ? "unread" : ""} key={n.id}>
+                  <div className="notification-meta">
+                    {n.action ? (
+                      <AppIcon id={n.action} size={24} />
+                    ) : (
+                      <Bell size={20} />
+                    )}
+                    <small>
+                      {n.app} ·{" "}
+                      {new Date(n.time).toLocaleTimeString(undefined, {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </small>
+                    {!n.read && (
+                      <span className="unread-dot" aria-label="Unread" />
+                    )}
+                    <button
+                      aria-label="Dismiss notification"
+                      onClick={() =>
+                        useOS.setState((st) => ({
+                          notices: st.notices.filter((v) => v.id !== n.id),
+                        }))
+                      }
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                  <strong>{n.title}</strong>
+                  <p>{n.body}</p>
+                  <div className="notification-actions">
+                    {n.action && (
+                      <button
+                        onClick={() => {
+                          markRead(n.id);
+                          s.open(n.action!);
+                          close();
+                        }}
+                      >
+                        Open {appById(n.action).short}
+                      </button>
+                    )}
+                    {!n.read && (
+                      <button onClick={() => markRead(n.id)}>
+                        Mark as read
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ),
+      )}
+    </section>
+  );
+}

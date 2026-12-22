@@ -94,6 +94,7 @@ export type Notice = {
   body: string;
   time: number;
   action?: AppId;
+  read?: boolean;
 };
 export type Settings = {
   theme: "dark" | "light" | "oled" | "glass";

@@ -38,6 +38,7 @@ export default function Files({ payload }: { payload?: string }) {
   const [section, setSection] = useState("home");
   const [q, setQ] = useState("");
   const [view, setView] = useState("grid");
+  const [sort, setSort] = useState<"name" | "modified" | "size">("name");
   const [selected, setSelected] = useState<string[]>(
     target?.kind === "file" ? [target.id] : [],
   );
@@ -64,15 +65,32 @@ export default function Files({ payload }: { payload?: string }) {
                 ? f.kind === "file"
                 : f.parent === folder),
     )
-    .sort((a, b) =>
-      section === "recent"
-        ? b.modified - a.modified
-        : a.kind === b.kind
-          ? a.name.localeCompare(b.name)
-          : a.kind === "folder"
-            ? -1
-            : 1,
-    );
+    .sort((a, b) => {
+      if (section === "recent") return b.modified - a.modified;
+      if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
+      if (sort === "modified")
+        return b.modified - a.modified || a.name.localeCompare(b.name);
+      if (sort === "size")
+        return (
+          b.content.length - a.content.length || a.name.localeCompare(b.name)
+        );
+      return a.name.localeCompare(b.name);
+    });
+  const path: VFile[] = [];
+  let ancestor = folder;
+  while (ancestor && !path.some((v) => v.id === ancestor)) {
+    const parent = s.files.find((f) => f.id === ancestor);
+    if (!parent) break;
+    path.unshift(parent);
+    ancestor = parent.parent;
+  }
+  const navigate = (next: string | null) => {
+    setFolder(next);
+    setSection("home");
+    setSelected([]);
+    setQ("");
+    setError("");
+  };
   const current = folder
     ? s.files.find((f) => f.id === folder)?.name
     : "All files";
@@ -87,9 +105,7 @@ export default function Files({ payload }: { payload?: string }) {
   };
   function open(file: VFile) {
     if (file.kind === "folder") {
-      setFolder(file.id);
-      setSection("home");
-      setSelected([]);
+      navigate(file.id);
     } else setPreview(file.id);
   }
   function copyTree(id: string, parent: string | null) {
@@ -157,11 +173,15 @@ export default function Files({ payload }: { payload?: string }) {
         ].map((v) => (
           <button
             key={v.id}
-            className={section === v.id ? "selected" : ""}
+            className={
+              section === v.id && (v.id !== "home" || !folder) ? "selected" : ""
+            }
             onClick={() => {
               setSection(v.id);
               setFolder(null);
               setSelected([]);
+              setQ("");
+              setError("");
             }}
           >
             <v.icon size={17} />
@@ -176,8 +196,7 @@ export default function Files({ payload }: { payload?: string }) {
               key={f.id}
               className={folder === f.id ? "selected" : ""}
               onClick={() => {
-                setFolder(f.id);
-                setSection("home");
+                navigate(f.id);
               }}
             >
               <Folder size={17} />
@@ -198,8 +217,7 @@ export default function Files({ payload }: { payload?: string }) {
             aria-label="Parent folder"
             disabled={!folder}
             onClick={() => {
-              setFolder(s.files.find((f) => f.id === folder)?.parent ?? null);
-              setSection("home");
+              navigate(s.files.find((f) => f.id === folder)?.parent ?? null);
             }}
           >
             <ChevronLeft size={17} />
@@ -223,6 +241,18 @@ export default function Files({ payload }: { payload?: string }) {
               onChange={(e) => setQ(e.target.value)}
             />
           </label>
+          {!phone && (
+            <select
+              className="files-sort"
+              aria-label="Sort files"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+            >
+              <option value="name">Name</option>
+              <option value="modified">Modified</option>
+              <option value="size">Size</option>
+            </select>
+          )}
           <button
             aria-label="Grid view"
             onClick={() => setView("grid")}
@@ -238,9 +268,34 @@ export default function Files({ payload }: { payload?: string }) {
             <List size={17} />
           </button>
         </div>
+        {!phone && section === "home" && (
+          <nav className="file-breadcrumbs" aria-label="File path">
+            <button
+              onClick={() => navigate(null)}
+              aria-current={!folder ? "page" : undefined}
+            >
+              <Home size={14} /> All files
+            </button>
+            {path.map((item) => (
+              <span key={item.id}>
+                <ChevronRight size={13} />
+                <button
+                  onClick={() => navigate(item.id)}
+                  aria-current={folder === item.id ? "page" : undefined}
+                >
+                  {item.name}
+                </button>
+              </span>
+            ))}
+          </nav>
+        )}
         <div className="file-actions">
           <button
-            className="phone-file-preview-action"
+            className={
+              phone
+                ? "phone-file-preview-action"
+                : "desktop-file-preview-action"
+            }
             aria-label="Preview selected file"
             disabled={
               selected.length !== 1 ||
@@ -251,15 +306,24 @@ export default function Files({ payload }: { payload?: string }) {
             <Eye size={15} />
             Open
           </button>
-          <button onClick={() => setDialog({ kind: "folder", name: "" })}>
+          <button
+            disabled={section === "trash"}
+            onClick={() => setDialog({ kind: "folder", name: "" })}
+          >
             <Plus size={15} />
             Folder
           </button>
-          <button onClick={() => setDialog({ kind: "file", name: "" })}>
+          <button
+            disabled={section === "trash"}
+            onClick={() => setDialog({ kind: "file", name: "" })}
+          >
             <FileText size={15} />
             File
           </button>
-          <button onClick={() => upload.current?.click()}>
+          <button
+            disabled={section === "trash"}
+            onClick={() => upload.current?.click()}
+          >
             <Upload size={15} />
             Upload
           </button>
@@ -295,7 +359,10 @@ export default function Files({ payload }: { payload?: string }) {
           <button
             disabled={!selected.length}
             title="Move to recycle bin"
-            onClick={() => selected.forEach((id) => s.deleteFile(id))}
+            onClick={() => {
+              selected.forEach((id) => s.deleteFile(id));
+              setSelected([]);
+            }}
           >
             <Trash2 size={15} />
           </button>
@@ -338,15 +405,33 @@ export default function Files({ payload }: { payload?: string }) {
                   open(file);
                   return;
                 }
-                setSelected(
-                  e.ctrlKey || e.metaKey
-                    ? [...new Set([...selected, file.id])]
-                    : [file.id],
+                setSelected((prev) =>
+                  e.shiftKey && prev.length
+                    ? (() => {
+                        const from = visible.findIndex(
+                          (v) => v.id === prev[prev.length - 1],
+                        );
+                        const to = visible.findIndex((v) => v.id === file.id);
+                        return from < 0
+                          ? [file.id]
+                          : visible
+                              .slice(Math.min(from, to), Math.max(from, to) + 1)
+                              .map((v) => v.id);
+                      })()
+                    : e.ctrlKey || e.metaKey
+                      ? prev.includes(file.id)
+                        ? prev.filter((id) => id !== file.id)
+                        : [...prev, file.id]
+                      : [file.id],
                 );
               }}
               onDoubleClick={() => open(file)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") open(file);
+                if (e.key === " " && file.kind === "file" && !phone) {
+                  e.preventDefault();
+                  setPreview(file.id);
+                }
               }}
             >
               {file.mime.startsWith("image/") &&
@@ -379,9 +464,7 @@ export default function Files({ payload }: { payload?: string }) {
           {!visible.length && (
             <div className="empty">
               <Folder size={38} />
-              <h3>
-                {q ? "Nothing found" : "A little room for something new."}
-              </h3>
+              <h3>{q ? "Nothing found" : "This folder is empty."}</h3>
               <p>
                 {section === "trash"
                   ? "Deleted files will appear here."
@@ -398,11 +481,43 @@ export default function Files({ payload }: { payload?: string }) {
               <button
                 onClick={() => {
                   const ids = new Set(selected);
-                  s.files
-                    .filter((f) => f.parent && ids.has(f.parent))
-                    .forEach((f) => ids.add(f.id));
+                  let count = 0;
+                  while (count !== ids.size) {
+                    count = ids.size;
+                    s.files
+                      .filter((f) => f.parent && ids.has(f.parent))
+                      .forEach((f) => ids.add(f.id));
+                  }
+                  // Restoring a child alone should not leave it hidden inside a trashed folder.
+                  // If recovering just a child, restore its ancestors too so it stays reachable.
+                  for (const id of selected) {
+                    let parent = s.files.find((f) => f.id === id)?.parent;
+                    while (parent && !ids.has(parent)) {
+                      ids.add(parent);
+                      parent = s.files.find((f) => f.id === parent)?.parent;
+                    }
+                  }
+                  const restoring = s.files.filter((f) => ids.has(f.id));
+                  const conflict = restoring.find((f) =>
+                    s.files.some(
+                      (other) =>
+                        other.id !== f.id &&
+                        other.parent === f.parent &&
+                        other.name === f.name &&
+                        (!other.trash || ids.has(other.id)),
+                    ),
+                  );
+                  if (conflict) {
+                    setError(
+                      "A live item or another selected item already has the name " +
+                        conflict.name +
+                        ". Rename it before restoring.",
+                    );
+                    return;
+                  }
                   ids.forEach((id) => s.updateFile(id, { trash: false }));
                   setSelected([]);
+                  setError("");
                 }}
               >
                 Restore selected
@@ -413,8 +528,10 @@ export default function Files({ payload }: { payload?: string }) {
                     confirm(
                       "Permanently delete selected files and their contents?",
                     )
-                  )
+                  ) {
                     selected.forEach((id) => s.deleteFile(id, true));
+                    setSelected([]);
+                  }
                 }}
               >
                 Delete permanently

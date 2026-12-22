@@ -1,0 +1,566 @@
+/* PixelOS 4.1 desktop chrome. The phone shell keeps its existing layout. */
+@media (min-width: 701px) {
+  .pixelos {
+    --chrome: color-mix(in srgb, var(--panel) 85%, transparent);
+    --chrome-border: color-mix(in srgb, var(--text) 13%, transparent);
+    --chrome-radius: 16px;
+  }
+  .pixelos .menubar {
+    inset: 0 0 auto;
+    height: 38px;
+    padding-inline: 12px;
+    background: var(--chrome);
+    color: var(--text);
+    border-bottom: 1px solid var(--chrome-border);
+    backdrop-filter: blur(var(--blur)) saturate(1.55);
+    box-shadow: 0 2px 18px #0002;
+  }
+  .pixelos .menubar button {
+    border-radius: 7px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .pixelos .menubar .os-logo {
+    padding: 0 7px;
+  }
+  .pixelos .menu-left {
+    gap: 1px;
+    min-width: 0;
+  }
+  .pixelos .menu-right {
+    gap: 4px;
+  }
+  .pixelos .menubar .app-menu-name {
+    margin-right: 4px;
+    max-width: 170px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .pixelos .desktop-menu-item {
+    opacity: 0.85;
+  }
+  .pixelos .menu-clock {
+    gap: 9px;
+    font-weight: 500;
+  }
+  .pixelos .menubar .profile {
+    border-color: var(--chrome-border);
+    background: var(--hover);
+    color: var(--text);
+  }
+  .pixelos .has-notice:after {
+    display: none;
+  }
+  .pixelos .notice-count {
+    position: absolute;
+    inset: -1px -3px auto auto;
+    min-width: 15px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #211632;
+    border: 1px solid var(--panel);
+    border-radius: 9px;
+    padding: 0 3px;
+    font-size: 9px;
+    font-weight: 750;
+  }
+  .pixelos .desktop-signature {
+    right: 5vw;
+    bottom: 16vh;
+    opacity: 0.65;
+    gap: 0;
+  }
+  .pixelos .desktop-signature strong {
+    font-size: clamp(27px, 4vw, 65px);
+    letter-spacing: -0.065em;
+  }
+  .pixelos .desktop-signature sup {
+    font-size: 10px;
+    margin: 4px 0 0 9px;
+    padding: 3px 6px;
+    border-radius: 8px;
+  }
+  .pixelos .desktop-icon {
+    border-radius: 11px;
+  }
+  .pixelos .desktop-icon:hover,
+  .pixelos .desktop-icon.selected {
+    background: #fff2;
+    outline: 1px solid #fff2;
+  }
+  .pixelos .desktop-icon > span:last-child {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+  .pixelos .dock-region.position-bottom {
+    bottom: 12px;
+  }
+  .pixelos .dock {
+    gap: 7px;
+    border-radius: 21px;
+    padding: 9px 11px 11px;
+    background: color-mix(
+      in srgb,
+      var(--panel) calc(var(--opacity) * 100%),
+      transparent
+    );
+    border: 1px solid var(--chrome-border);
+    backdrop-filter: blur(var(--blur)) saturate(1.6);
+    box-shadow:
+      0 12px 45px #0004,
+      inset 0 1px 0 #fff2;
+  }
+  .pixelos .dock-item:hover {
+    transform: translateY(-7px) scale(1.13);
+  }
+  .pixelos .dock-item:has(+ .dock-item:hover),
+  .pixelos .dock-item:hover + .dock-item {
+    transform: translateY(-3px) scale(1.05);
+  }
+  .pixelos .dock-item.running:after {
+    background: var(--muted);
+  }
+  .pixelos .dock-item.dock-focused:after {
+    background: var(--accent);
+    width: 15px;
+    border-radius: 6px;
+  }
+  .pixelos .dock .launcher-icon {
+    color: var(--text);
+    border-color: var(--chrome-border);
+    background: var(--hover);
+  }
+  .pixelos .dock .overview-icon {
+    background: transparent;
+    border-color: transparent;
+  }
+  .pixelos .dock-divider {
+    background: var(--chrome-border);
+    opacity: 1;
+  }
+  .pixelos .workspace-pager {
+    bottom: calc(var(--dock-size) + 52px);
+  }
+  .pixelos .os-window {
+    border-radius: var(--chrome-radius);
+    border: 1px solid var(--chrome-border);
+    box-shadow: 0 12px 45px #0004;
+  }
+  .pixelos .os-window.focused-window {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--chrome-border));
+    box-shadow:
+      0 24px 80px #0007,
+      0 1px 0 #fff1;
+  }
+  .pixelos.theme-light .os-window.focused-window {
+    box-shadow:
+      0 25px 65px #1d19362b,
+      0 2px 8px #21173115;
+  }
+  .pixelos .os-window.maximised {
+    left: var(--work-x) !important;
+    top: var(--work-y) !important;
+    width: var(--work-w) !important;
+    height: var(--work-h) !important;
+    border-radius: var(--chrome-radius);
+  }
+  .pixelos .window-title {
+    border-radius: 15px 15px 0 0;
+    height: 45px;
+    padding: 0 12px;
+    gap: 12px;
+    background: var(--chrome);
+    border-bottom: 1px solid var(--chrome-border);
+  }
+  .pixelos .window-content {
+    border-radius: 0 0 15px 15px;
+  }
+  .pixelos .window-app {
+    min-width: 0;
+    font-size: 12px;
+    gap: 8px;
+  }
+  .pixelos .window-app span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pixelos .focused-window .window-app svg {
+    color: var(--accent);
+  }
+  .pixelos .window-controls {
+    gap: 9px;
+    align-items: center;
+  }
+  .pixelos .window-tiles,
+  .pixelos .window-actions {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    background: var(--hover);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 2px;
+  }
+  .pixelos .window-controls button {
+    opacity: 1;
+    height: 24px;
+    min-width: 25px;
+    border-radius: 6px;
+    padding: 4px 5px;
+  }
+  .pixelos .window-controls button:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .pixelos .window-controls .close:hover {
+    background: #c64d62;
+    color: white;
+  }
+  .pixelos .snap-preview {
+    border-radius: 16px;
+    z-index: 9900;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 21%, transparent);
+    box-shadow: inset 0 0 30px #fff1;
+  }
+  .pixelos .floating-panel {
+    border: 1px solid var(--chrome-border);
+    border-radius: 18px;
+    backdrop-filter: blur(var(--blur)) saturate(1.45);
+  }
+  .pixelos .window-menu {
+    position: absolute;
+    left: 155px;
+    top: 44px;
+    width: 220px;
+    padding: 10px;
+  }
+  .pixelos .window-menu strong {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 8px;
+  }
+  .pixelos .window-menu button {
+    width: 100%;
+    justify-content: flex-start;
+    font-size: 12px;
+    padding: 9px;
+  }
+  .tile-glyph {
+    width: 20px;
+    height: 15px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    position: relative;
+  }
+  .tile-glyph:after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    opacity: 0.65;
+  }
+  .tile-left:after {
+    right: 50%;
+  }
+  .tile-right:after {
+    left: 50%;
+  }
+  .tile-center:after {
+    inset: 3px 5px;
+  }
+  .pixelos .control-centre {
+    padding: 16px;
+    width: 340px;
+  }
+  .pixelos .control-grid button {
+    min-height: 78px;
+    padding: 11px;
+    border-radius: 14px;
+  }
+  .pixelos .control-grid button svg {
+    margin-bottom: 2px;
+  }
+  .pixelos .control-centre .panel-title .eyebrow {
+    display: none;
+  }
+  .pixelos .notification-v41 {
+    width: min(365px, calc(100vw - 24px));
+    right: 12px;
+    top: 46px;
+    padding: 15px;
+  }
+  .notification-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 1px 0 14px;
+  }
+  .notification-heading h2 {
+    font-size: 21px;
+    font-weight: 680;
+    margin: 0 0 4px;
+    letter-spacing: -0.04em;
+  }
+  .notification-heading small {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .notification-focus {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--hover);
+    text-align: left;
+    gap: 10px;
+    justify-content: flex-start;
+    font-size: 12px;
+  }
+  .notification-focus > span:first-of-type {
+    flex: 1;
+  }
+  .notification-focus small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
+  }
+  .notification-filter {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 13px;
+  }
+  .notification-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--hover);
+    border-radius: 9px;
+    margin-right: auto;
+  }
+  .notification-filter button {
+    font-size: 11px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  .notification-tabs button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px #0002;
+  }
+  .notification-group h3 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 16px 3px 7px;
+  }
+  .pixelos .notification-v41 article {
+    margin-bottom: 7px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px;
+    background: var(--hover);
+  }
+  .pixelos .notification-v41 article.unread {
+    border-left: 3px solid var(--accent);
+  }
+  .pixelos .notification-v41 article > .notification-meta {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+  .notification-meta small {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .notification-meta .unread-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .pixelos .notification-v41 article > .notification-actions {
+    justify-content: flex-start;
+    margin: 5px 0 0;
+    gap: 6px;
+  }
+  .notification-actions button {
+    background: var(--surface);
+    border-radius: 7px;
+  }
+  .notification-toast .toast-open {
+    margin-top: 5px;
+    color: var(--accent);
+    padding: 3px 0;
+    font-size: 11px;
+  }
+  .pixelos .files-app .app-sidebar {
+    width: 174px;
+    background: color-mix(in srgb, var(--panel) 91%, var(--accent) 9%);
+    padding: 12px 9px;
+  }
+  .pixelos .files-app .app-sidebar > button {
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .pixelos .files-app .app-sidebar > button.selected {
+    background: color-mix(in srgb, var(--accent) 19%, transparent);
+  }
+  .pixelos .files-app .sidebar-label {
+    font-size: 10px;
+    letter-spacing: 0.035em;
+    font-weight: 600;
+  }
+  .pixelos .files-app .app-toolbar {
+    min-height: 48px;
+    background: var(--panel);
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .pixelos .files-app .app-toolbar strong {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pixelos .files-app .compact-search {
+    background: var(--hover);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 6px;
+    min-width: 0;
+  }
+  .pixelos .files-app .compact-search input {
+    width: clamp(55px, 10vw, 130px);
+    font-size: 11px;
+    min-width: 0;
+  }
+  .files-sort {
+    max-width: 96px;
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .file-breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 4px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .file-breadcrumbs span {
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    gap: 3px;
+  }
+  .file-breadcrumbs button {
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 6px;
+  }
+  .file-breadcrumbs button[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .pixelos .files-app .file-actions {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .pixelos .files-app .file-actions button {
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+  .pixelos .files-app .file-item {
+    border-radius: 10px;
+    min-height: 100px;
+    gap: 8px;
+  }
+  .pixelos .files-app .file-item > svg {
+    color: var(--accent);
+    stroke-width: 1.6;
+  }
+  .pixelos .files-app .file-item .file-folder {
+    fill: color-mix(in srgb, var(--accent) 25%, transparent);
+    color: var(--accent);
+  }
+  .pixelos .files-app .file-item > span:not(.file-star) {
+    font-size: 12px;
+  }
+  .pixelos .files-app .file-list .file-item {
+    min-height: 40px;
+  }
+  .pixelos .files-app .file-list .file-item:nth-child(2n):not(.selected) {
+    background: var(--hover);
+  }
+  .pixelos .files-app .file-list .file-item small {
+    padding-right: 20px;
+    font-size: 10px;
+  }
+  .pixelos .overview-backdrop {
+    backdrop-filter: blur(26px) saturate(0.8);
+  }
+  @media (max-width: 1000px) {
+    .pixelos .desktop-menu-item:last-child {
+      display: none;
+    }
+    .pixelos .menu-clock {
+      font-size: 11px;
+    }
+    .pixelos .files-app .files-sort {
+      max-width: 76px;
+    }
+  }
+  @media (max-width: 820px) {
+    .pixelos .menu-right .network,
+    .pixelos .menu-right .battery {
+      display: none;
+    }
+    .pixelos .menu-left .desktop-menu-item {
+      padding: 4px 6px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixelos .dock-item,
+  .pixelos .os-window,
+  .pixelos .floating-panel {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (min-width: 701px) {
+  .pixelos .desktop-signature {
+    right: auto;
+    left: 24px;
+    bottom: calc(var(--dock-size) + 92px);
+    align-items: flex-start;
+    opacity: 0.46;
+  }
+  .pixelos .desktop-icon {
+    width: 85px;
+  }
+  .pixelos .desktop-icon > span:last-child {
+    padding-inline: 2px;
+  }
+  .pixelos .files-app .app-sidebar {
+    background: color-mix(in srgb, var(--panel) 93%, var(--accent) 7%);
+  }
+  @media (max-width: 900px) {
+    .pixelos .desktop-signature {
+      display: none;
+    }
+  }
+}

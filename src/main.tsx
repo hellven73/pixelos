@@ -8,6 +8,7 @@ import { ErrorBoundary } from "./core/ErrorBoundary";
 import { apps } from "./core/registry";
 import "./style.css";
 import "./pixelui.css";
+import "./desktop41.css";
 async function start() {
   await useOS.persist.rehydrate();
   initSystemSounds();
