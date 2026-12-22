@@ -226,9 +226,12 @@ test("desktop controls, windows, lock keyboard and mobile appearance retain thei
     await page
       .getByRole("button", { name: "Lock workspace", exact: true })
       .click();
-    await expect(page.locator(".lock-screen")).toBeVisible();
+    const lockScreen = page.getByRole("main", { name: "PixelOS lock screen" });
+    await expect(lockScreen).toBeVisible();
+    await expect(lockScreen.getByRole("button", { name: "Enter PixelOS" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".lock-screen")).toHaveCount(0);
+    await expect(lockScreen).toHaveCount(0);
+    await expect(win).toBeVisible();
   } else {
     await page.getByRole("button", { name: "Home", exact: true }).click();
   }
