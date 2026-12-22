@@ -133,3 +133,24 @@
   object-fit: contain;
   display: block;
 }
+
+
+/* Dedicated recognisable icon assets for the complete launcher catalogue. */
+.pixelos .icon-wallpapers { --icon-bg:#111111; border-color:#111111; }
+.pixelos .icon-pixelchess { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .icon-files { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .icon-notes { --icon-bg:#111111; border-color:#111111; }
+.pixelos .icon-music { --icon-bg:#000000; border-color:#000000; }
+.pixelos .icon-photos { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .icon-calendar { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .icon-tasks { --icon-bg:#e44332; border-color:#e44332; }
+.pixelos .icon-study { --icon-bg:#1a73e8; border-color:#1a73e8; }
+.pixelos .icon-store { --icon-bg:#1a73e8; border-color:#1a73e8; }
+.pixelos .icon-studio { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .icon-entertainment { --icon-bg:#000000; border-color:#000000; }
+.pixelos .icon-websites { --icon-bg:#1f2937; border-color:#1f2937; }
+.pixelos .icon-gamehub { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .app-icon > img {
+  object-fit: contain;
+  display: block;
+}
