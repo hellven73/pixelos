@@ -11,6 +11,7 @@ export type AppId =
   | "files"
   | "browser"
   | "gamehub"
+  | "lens"
   | "code"
   | "notes"
   | "terminal"
