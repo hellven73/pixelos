@@ -162,7 +162,8 @@ export function NotificationBanner({
   return (
     <aside
       className="notification-toast pixel-notification-banner"
-      role="status"
+      role="region"
+      aria-label="Notification banner"
     >
       <div className="px-banner-header">
         {notice.action ? (
