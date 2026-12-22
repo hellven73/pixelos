@@ -26,22 +26,14 @@ export function PixelGlyph({
     ),
     chat: (
       <>
-        <path
-          fill="currentColor"
-          d="M5 3h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-5 4v-4a4 4 0 0 1-3-4V7a4 4 0 0 1 3-4Z"
-        />
-        <path
-          stroke="#248a84"
-          strokeWidth="2"
-          strokeLinecap="round"
-          d="M7 9h10M7 13h6"
-        />
+        <path d="M4 7.2c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v5.2c0 2.2-1.8 4-4 4h-1.2l-2.8 3-2.8-3H8c-2.2 0-4-1.8-4-4Z" fill="currentColor"/>
+        <path d="M8 9h1.5M14.5 9H16M8 13h8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
       </>
     ),
     tube: (
       <>
-        <path fill="currentColor" d="M5 3 21 12 5 21Z" />
-        <path stroke="#cc3154" strokeWidth="1.5" d="M9 8v8" />
+        <rect x="2.5" y="5" width="19" height="14" rx="4" fill="currentColor" />
+        <path d="m10 8 6 4-6 4Z" fill="#fff" />
       </>
     ),
     music: (
@@ -137,13 +129,9 @@ export function PixelGlyph({
     ),
     arcade: (
       <>
-        <path
-          d="M7 6h10c3 0 5 6 5 9s-2 5-5 2l-2-2H9l-2 2c-3 3-5 1-5-2s2-9 5-9Z"
-          fill="currentColor"
-        />
-        <path d="M7 9v5m-2.5-2.5h5" stroke="#6743b8" strokeWidth="1.7" />
-        <circle cx="17" cy="10" r="1.2" fill="#6743b8" />
-        <circle cx="19" cy="13" r="1.2" fill="#6743b8" />
+        <path d="M7 6h10c3 0 5 6 5 9s-2 5-5 2l-2-2H9l-2 2c-3 3-5 1-5-2s2-9 5-9Z" fill="currentColor"/>
+        <path d="M7 9v5m-2.5-2.5h5" stroke="#fff" stroke-width="1.7"/>
+        <circle cx="17" cy="10" r="1.2" fill="#fff"/><circle cx="19" cy="13" r="1.2" fill="#fff"/>
       </>
     ),
     store: (
@@ -185,11 +173,8 @@ export function PixelGlyph({
     ),
     ai: (
       <>
-        <path
-          d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z"
-          fill="currentColor"
-        />
-        <circle cx="12" cy="12" r="3" fill="#1d333b" />
+        <path d="M12 2.5c1.7 0 3.3 1.3 3.7 3l.4 1.7 1.7-.4c1.7-.4 3.5.4 4.3 1.9.8 1.5.4 3.4-.9 4.5l-1.3 1.1 1.3 1.1c1.3 1.1 1.7 3 .9 4.5-.8 1.5-2.6 2.3-4.3 1.9l-1.7-.4-.4 1.7c-.4 1.7-2 3-3.7 3s-3.3-1.3-3.7-3l-.4-1.7-1.7.4c-1.7.4-3.5-.4-4.3-1.9-.8-1.5-.4-3.4.9-4.5l1.3-1.1-1.3-1.1c-1.3-1.1-1.7-3-.9-4.5.8-1.5 2.6-2.3 4.3-1.9l1.7.4.4-1.7c.4-1.7 2-3 3.7-3Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
       </>
     ),
     code: (
