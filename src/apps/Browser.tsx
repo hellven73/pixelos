@@ -148,7 +148,7 @@ function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(
   if(route.kind==="unavailable"||failed)return <section className="gx-empty"><Shield size={43}/><h2>Unavailable inside Pixel GX</h2><p>This website does not have an approved internal integration, or its embed did not load. Pixel GX respects website and device restrictions.</p><small>{route.url}</small><button className="gx-primary" onClick={()=>go("")}>Return to dashboard</button></section>;
   return <div className="gx-embed"><div className="gx-embed-bar"><Shield size={14}/><span>{route.kind==="video"?"Official YouTube player":route.value==="scratch"?"Official Scratch project player":route.value==="osm"?"OpenStreetMap official embed":"Supported Pixel app"}</span><button onClick={()=>setFailed(true)}>Not loading?</button></div><iframe key={rev} title={route.kind==="video"?"YouTube video player":"Embedded website"} src={route.kind==="video"?youtubeEmbedUrl(route.value!):route.url} sandbox={route.kind==="video"?"allow-scripts allow-same-origin allow-presentation":route.value==="osm"?"allow-scripts":route.value==="scratch"?"allow-scripts allow-same-origin":"allow-scripts allow-same-origin allow-forms"} allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>;
 }
-export default function Browser() {
+export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
   const s=useOS();
   const [group,setGroup]=useState<Group>("Gaming");
   const [tabs,setTabs]=useState<Tab[]>(()=>[newTab("Gaming")]);
@@ -186,7 +186,7 @@ export default function Browser() {
       return;
     }
     const r=gxRoute(raw);const nextGroup=smart&&id===tab.id&&!split?suggestedGroup(r,group):null;if(nextGroup)setGroup(nextGroup);setTabs(ts=>ts.map(t=>t.id===id?{...t,group:nextGroup||t.group,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
-  function move(delta:number){if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
+  useEffect(() => {\n    if (initialUrl) go(initialUrl);\n    // Browser windows opened by Pixel Game Hub receive their URL through payload.\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [initialUrl]);\n  function move(delta:number){if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
   function bookmark(){if(!displayURL.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(displayURL)?st.bookmarks.filter(u=>u!==displayURL):[...st.bookmarks,displayURL]}));}
   function organize(){const updated=tabs.map(t=>({...t,group:suggestedGroup(current(t),t.group)}));setTabs(updated);setGroup(updated.find(t=>t.id===tab.id)?.group||group);setSplit(null);}
   function moveTab(g:Group){setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,group:g}:t));setGroup(g);setSplit(null);}
