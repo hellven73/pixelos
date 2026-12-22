@@ -252,7 +252,7 @@ export default function PixelTube({payload}:{payload?:string} = {}) {
       {view==="watch" && current && <main className="tube-watch">
         <div className="tube-main">
           <button className="tube-back" onClick={()=>selectView(previousView)}><ArrowLeft size={16}/> Back to {previousView === "shorts" ? "Shorts" : previousView === "saved" ? "watchlist" : previousView === "queue" ? "queue" : "videos"}</button>
-          <div className={"tube-player" + (active?.isShort ? " tube-player-short" : "")}><iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
+          <div className={"tube-player" + (active?.isShort ? " tube-player-short" : "")}><iframe key={current} title="YouTube video player" src={youtubeEmbedUrl(current)} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" loading="lazy" allowFullScreen/></div>
           <h1 className="tube-watch-title">{active?.title || saved.find(v=>v.id===current)?.name || recent.find(v=>v.id===current)?.name || "YouTube video"}</h1>
           {active && <p className="tube-watch-meta">{active.channel} · {dateLabel(active.published)}</p>}
           <div className="tube-actions">
