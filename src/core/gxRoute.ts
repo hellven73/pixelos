@@ -2,6 +2,21 @@ import { githubLaunchUrl } from "./links";
 import { youtubeVideoId } from "./tube";
 
 export type GXRoute = { kind: "home"|"search"|"wiki"|"video"|"tube"|"embed"|"unavailable"; url: string; title: string; value?: string };
+// Curated Pixel Game Hub origins that Pixel GX is allowed to embed.
+// Keeping this explicit prevents arbitrary websites from being framed in the web edition.
+const gamePortHosts = new Set([
+  "v2.fiveplay.lol", "wasmarcade.com", "m1stermo.github.io", "gtavc.projetoescola.com",
+  "rgc.zone", "mcsm-web.pages.dev", "raz0red.github.io", "recompiledgames.com",
+  "digitalcybersoft.github.io", "qwasm.m-h.org.uk", "q3js.com", "wolf3d.wadcmd.com",
+  "gn-math.github.io", "gn-math.dev", "dezm0n.itch.io", "celeste.r58playz.dev",
+  "gd-webport.pages.dev", "vinmannie.github.io", "tws2401.github.io", "olivers.tools",
+  "smash.fun", "gididaf.github.io", "tripplyons.github.io", "web.zquestclassic.com",
+  "yikes.pw", "morrowind.virtastic.app", "d07riv.github.io", "nfs3.xyz", "nfsmw-web.xyz",
+  "nfsu2.xyz", "fifa14.online", "fifastreet.online", "burnout3.online",
+  "tonyhawksunderground2.online", "tekken5.online", "gh3.thediaryofchris.net",
+  "wasm.rip",
+]);
+
 export function gxSearchURL(query: string) {
   return "https://hellven73.github.io/pixelos/?gx-search=" + encodeURIComponent(query);
 }
