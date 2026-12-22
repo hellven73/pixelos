@@ -186,7 +186,12 @@ export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
       return;
     }
     const r=gxRoute(raw);const nextGroup=smart&&id===tab.id&&!split?suggestedGroup(r,group):null;if(nextGroup)setGroup(nextGroup);setTabs(ts=>ts.map(t=>t.id===id?{...t,group:nextGroup||t.group,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
-  useEffect(() => {\n    if (initialUrl) go(initialUrl);\n    // Browser windows opened by Pixel Game Hub receive their URL through payload.\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [initialUrl]);\n  function move(delta:number){if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
+  useEffect(() => {
+    if (initialUrl) go(initialUrl);
+    // Browser windows opened by Pixel Game Hub receive their URL through payload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialUrl]);
+  function move(delta:number){if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
   function bookmark(){if(!displayURL.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(displayURL)?st.bookmarks.filter(u=>u!==displayURL):[...st.bookmarks,displayURL]}));}
   function organize(){const updated=tabs.map(t=>({...t,group:suggestedGroup(current(t),t.group)}));setTabs(updated);setGroup(updated.find(t=>t.id===tab.id)?.group||group);setSplit(null);}
   function moveTab(g:Group){setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,group:g}:t));setGroup(g);setSplit(null);}
