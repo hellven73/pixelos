@@ -126,4 +126,5 @@ export type Settings = {
   iconPack?: "glass" | "mono" | "neon";
   fontPack?: "system" | "editorial" | "mono";
   soundPack?: "ambient" | "minimal" | "arcade";
+  usageTracking?: boolean;
 };
