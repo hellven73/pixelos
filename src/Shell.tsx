@@ -444,7 +444,7 @@ export default function Shell({
     <>
       <div
         ref={root}
-        className={`pixelos theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${!s.settings.motion ? "reduce-motion" : ""} ${focused && !overview ? "has-open-window" : ""}`}
+        className={`pixelos theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} icon-pack-${s.settings.iconPack || "glass"} font-pack-${s.settings.fontPack || "system"} sound-pack-${s.settings.soundPack || "ambient"} ${!s.settings.motion ? "reduce-motion" : ""} ${focused && !overview ? "has-open-window" : ""}`}
         style={style}
         data-testid="desktop"
         data-gx-native={String(
