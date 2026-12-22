@@ -90,7 +90,7 @@ test("Escape skips the cinema without invoking desktop shortcuts", async ({
   await expect(page.getByTestId("desktop")).toBeVisible();
 });
 
-test("cinematic uses the same sculpture artwork when WebGL is unavailable", async ({
+test("cinematic animates the Pixel logo when WebGL is unavailable", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -105,11 +105,12 @@ test("cinematic uses the same sculpture artwork when WebGL is unavailable", asyn
   });
   await page.goto("/?welcome=1");
   await page.getByRole("button", { name: "Skip setup" }).click();
-  const artwork = page.locator(".px-sculpture-fallback img");
-  await expect(artwork).toBeVisible();
-  await expect
-    .poll(() => artwork.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
+  const tile = page.locator(".px-mosaic i").first();
+  await expect(tile).toBeVisible();
+  const transform = () => tile.evaluate((el) => getComputedStyle(el).transform);
+  const start = await transform();
+  await expect.poll(transform).not.toBe(start);
+  await expect(page.locator(".px-word")).toHaveText("PixelOS");
   await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
 });

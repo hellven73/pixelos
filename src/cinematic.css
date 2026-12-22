@@ -1,4 +1,3 @@
-/* MONOLITH — an original optical sequence for PixelOS. */
 .px-cinema {
   position: fixed;
   inset: 0;
@@ -7,137 +6,6 @@
   isolation: isolate;
   font-family: "DM Sans", system-ui, sans-serif;
   color: #eee;
-}
-.px-cinema-curtain {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #000;
-  animation: px-mono-curtain 9.2s linear both;
-}
-.px-cinema-type {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Space Grotesk", "DM Sans", system-ui, sans-serif;
-  font-weight: 650;
-  letter-spacing: -0.055em;
-  line-height: 0.86;
-  white-space: nowrap;
-  text-align: center;
-}
-.px-cinema-type-first {
-  font-size: clamp(70px, 20vw, 295px);
-  color: #efefef;
-  transform-origin: center;
-  animation: px-mono-type 3s cubic-bezier(0.16, 0.8, 0.25, 1) both;
-}
-.px-cinema-type-first span {
-  font-weight: 350;
-  color: transparent;
-  -webkit-text-stroke: 1px #ededed;
-}
-.px-cinema-art {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  animation: px-mono-art 7.1s cubic-bezier(0.22, 0.7, 0.2, 1) 1.65s both;
-  background: radial-gradient(
-    ellipse at center,
-    #131416 0%,
-    #070708 42%,
-    #000 75%
-  );
-}
-.px-sculpture {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-.px-sculpture canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.px-sculpture-fallback {
-  display: none;
-  position: absolute;
-  inset: 0;
-  place-items: center;
-}
-.px-sculpture canvas[data-fallback="true"] + .px-sculpture-fallback {
-  display: grid;
-}
-/* Baked from the same procedural mesh, for browsers with WebGL disabled. */
-.px-sculpture-fallback img {
-  width: min(91vmin, 900px);
-  height: auto;
-  object-fit: contain;
-  animation: px-mono-fallback 6s ease-in-out infinite alternate;
-}
-.px-cinema-focal {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 38%,
-    #eee0 45%,
-    #d4d4d438 50%,
-    transparent 57%
-  );
-  animation: px-mono-scan 1.1s ease-in-out 5.8s both;
-}
-.px-cinema-type-final {
-  display: flex;
-  flex-direction: row;
-  gap: 0;
-  font-size: clamp(48px, 9vw, 120px);
-  color: #f1f1f1;
-  font-weight: 550;
-  letter-spacing: -0.055em;
-  animation: px-mono-final 2.8s cubic-bezier(0.16, 0.8, 0.2, 1) 6s both;
-  pointer-events: none;
-}
-.px-cinema-type-final > span:last-child {
-  font-weight: 300;
-  color: #b8b8b8;
-}
-.px-cinema-logo-frame {
-  display: inline-grid;
-  place-items: center;
-  margin-right: 0.2em;
-  width: 0.8em;
-  height: 0.8em;
-}
-.px-cinema-logo-frame img {
-  width: 100%;
-  height: 100%;
-  filter: grayscale(1) brightness(1.8);
-}
-.px-cinema-line {
-  position: absolute;
-  bottom: 14%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(180px, 35vw);
-  height: 1px;
-  background: #333;
-  opacity: 0;
-  animation: px-mono-line 4s linear 2.2s both;
-}
-.px-cinema-line i {
-  display: block;
-  height: 100%;
-  background: white;
-  transform-origin: left;
-  animation: px-mono-progress 3.5s ease 2.3s both;
 }
 .px-cinema .px-cinema-skip {
   position: absolute;
@@ -153,7 +21,7 @@
   border: 1px solid #ffffff28;
   border-radius: 4px;
   background: #000a;
-  animation: px-mono-skip 9.2s linear both;
+  z-index: 2;
 }
 .px-cinema .px-cinema-skip:hover {
   color: white;
@@ -171,141 +39,132 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@keyframes px-mono-curtain {
-  0%,
-  89% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+
+.px-cinema-curtain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #1c1035, #080711 56%, #030306);
+  animation: px-reveal 4.7s linear both;
 }
-@keyframes px-mono-type {
+.px-arrival {
+  position: relative;
+  width: clamp(86px, 18vmin, 184px);
+  aspect-ratio: 1;
+  animation: px-lift 4.7s ease-in-out both;
+}
+.px-mosaic,
+.px-pulse {
+  position: absolute;
+  inset: 0;
+}
+.px-mosaic i {
+  position: absolute;
+  width: 9.7%;
+  height: 9.7%;
+  border-radius: 12%;
+  background: var(--tone);
+  animation:
+    px-orbit 1.65s var(--delay) both,
+    px-shine 0.85s calc(2.2s + var(--delay) * 0.6) ease-out;
+}
+@keyframes px-orbit {
   0% {
     opacity: 0;
-    transform: scale(0.84);
-    filter: blur(16px);
+    transform: translate(var(--dx), var(--dy)) rotate(-230deg) scale(0.25);
   }
-  22%,
-  48% {
+  20% {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.28);
-    filter: blur(5px);
-  }
-}
-@keyframes px-mono-art {
-  0% {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  17% {
-    opacity: 1;
-    transform: scale(1);
+    box-shadow: 0 0 18px var(--tone);
   }
   55% {
-    opacity: 1;
-    transform: scale(1.18);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.6);
-  }
-  86%,
-  100% {
-    opacity: 0;
-    transform: scale(2.9);
-  }
-}
-@keyframes px-mono-scan {
-  0% {
-    opacity: 0;
-    transform: translateX(-50%);
-  }
-  30% {
-    opacity: 0.4;
+    transform: translate(var(--ax), var(--ay)) rotate(-115deg) scale(0.65);
+    animation-timing-function: cubic-bezier(0.22, 0.78, 0.22, 1);
   }
   100% {
-    opacity: 0;
-    transform: translateX(50%);
-  }
-}
-@keyframes px-mono-final {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.9);
-    filter: blur(8px);
-  }
-  36%,
-  72% {
     opacity: 1;
     transform: none;
-    filter: blur(0);
+    box-shadow: 0 0 1px var(--tone);
+  }
+}
+@keyframes px-shine {
+  40% {
+    background: white;
+    box-shadow: 0 0 16px #c9adff;
+  }
+}
+.px-pulse {
+  border-radius: 50%;
+  border: 1px solid #c7afff;
+  box-shadow:
+    0 0 28px #9d64ff,
+    inset 0 0 24px #864bff;
+  animation: px-ripple 1.25s 2.1s ease-out both;
+}
+@keyframes px-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  15% {
+    opacity: 0.7;
   }
   100% {
     opacity: 0;
-    transform: scale(1.04);
-    filter: blur(3px);
+    transform: scale(4);
   }
 }
-@keyframes px-mono-line {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 0.85;
-  }
+.px-word {
+  position: absolute;
+  top: 118%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  font-size: clamp(32px, 6vmin, 58px);
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  overflow: hidden;
 }
-@keyframes px-mono-progress {
+.px-word span {
+  animation: px-rise 0.6s cubic-bezier(0.18, 0.8, 0.24, 1) both;
+}
+.px-word span:nth-last-child(-n + 2) {
+  font-weight: 400;
+  color: #c2a4ff;
+}
+@keyframes px-rise {
   from {
-    transform: scaleX(0);
+    transform: translateY(110%);
+    opacity: 0;
   }
   to {
-    transform: scaleX(1);
+    transform: none;
+    opacity: 1;
   }
 }
-@keyframes px-mono-skip {
+@keyframes px-lift {
   0%,
-  4% {
+  43% {
+    transform: none;
+  }
+  60%,
+  80% {
+    opacity: 1;
+    transform: translateY(-28%);
+  }
+  100% {
+    transform: translateY(-28%) scale(1.4);
     opacity: 0;
   }
-  9%,
-  91% {
+}
+@keyframes px-reveal {
+  0%,
+  82% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-  }
-}
-@keyframes px-mono-fallback {
-  to {
-    rotate: 70deg;
-    scale: 1.13;
-  }
-}
-@media (max-width: 600px) {
-  .px-cinema-type-first {
-    font-size: 22vw;
-  }
-  .px-cinema-type-final {
-    font-size: 14vw;
-  }
-  .px-cinema .px-cinema-skip {
-    right: 18px;
-    bottom: 20px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .px-cinema * {
-    animation: none !important;
-  }
-  .px-cinema-curtain {
-    display: none;
   }
 }
