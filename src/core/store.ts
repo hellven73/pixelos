@@ -47,6 +47,7 @@ export const defaults: Settings = {
   iconPack: "glass",
   fontPack: "system",
   soundPack: "ambient",
+  usageTracking: false,
 };
 export const seedFiles: VFile[] = [
   {
