@@ -5,6 +5,9 @@ export type Wallpaper = {
   category: string;
   background: string;
   credit?: string;
+  source?: string;
+  resolution?: string;
+  previewBackground?: string;
   remote?: boolean;
 };
 const art = (id: string, name: string, category: string): Wallpaper => ({
@@ -19,6 +22,27 @@ const gradient = (
   category: string,
   background: string,
 ): Wallpaper => ({ id, name, category, background });
+const unsplash = (
+  id: string,
+  name: string,
+  category: string,
+  photo: string,
+): Wallpaper => {
+  const base = `https://images.unsplash.com/${photo}`;
+  const full = `${base}?auto=format&fit=crop&w=3840&q=90`;
+  const preview = `${base}?auto=format&fit=crop&w=900&q=76`;
+  return {
+    id,
+    name,
+    category,
+    background: `#10131d url("${full}") center/cover no-repeat`,
+    previewBackground: `#10131d url("${preview}") center/cover no-repeat`,
+    credit: "Unsplash",
+    source: "https://unsplash.com/",
+    resolution: "4K",
+    remote: true,
+  };
+};
 const nasa = (
   id: string,
   name: string,
@@ -177,6 +201,20 @@ export const wallpapers: Wallpaper[] = [
     "Dark",
     "radial-gradient(ellipse at 55% 30%,#69727c,transparent 35%),linear-gradient(145deg,#191e26,#030407 70%)",
   ),
+  unsplash("lunar-glass", "Lunar Glass", "Space", "photo-1444703686981-a3abbc4d4fe3"),
+  unsplash("blue-nebula", "Blue Nebula", "Space", "photo-1534791547706-5a6f85b56f0a"),
+  unsplash("arctic-silence", "Arctic Silence", "Nature", "photo-1470770841072-f978cf4d019e"),
+  unsplash("neon-rain", "Neon Rain", "Technology", "photo-1519608487953-e999c86e7455"),
+  unsplash("brutalist-light", "Brutalist Light", "Architecture", "photo-1518005020951-eccb494ad742"),
+  unsplash("pink-dune", "Pink Dune", "Nature", "photo-1500530855697-b586d89ba3ee"),
+  unsplash("deep-space", "Deep Space", "Space", "photo-1462331940025-496dfbfc7564"),
+  unsplash("mountain-void", "Mountain Void", "Nature", "photo-1500534623283-312aade485b7"),
+  unsplash("concrete-geometry", "Concrete Geometry", "Architecture", "photo-1487958449943-2429e8be8625"),
+  unsplash("liquid-gradient", "Liquid Gradient", "Abstract", "photo-1557683316-973673baf926"),
+  unsplash("emerald-night", "Emerald Night", "Nature", "photo-1518837695005-2083093ee35b"),
+  unsplash("electric-bloom", "Electric Bloom", "Abstract", "photo-1531058020387-3be344556be6"),
+  unsplash("ocean-glass", "Ocean Glass", "Nature", "photo-1518837695005-2083093ee35b"),
+  unsplash("dark-gallery", "Dark Gallery", "Dark", "photo-1518709268805-4e9042af9f23"),
   nasa(
     "cepheus",
     "Cepheus Clouds",
@@ -204,11 +242,12 @@ export const wallpapers: Wallpaper[] = [
 ];
 export const validWallpaper = (id: unknown) =>
   id === "custom" || wallpapers.some((w) => w.id === id);
-export function wallpaperStyle(id: string, custom = ""): CSSProperties {
+export function wallpaperStyle(id: string, custom = "", preview = false): CSSProperties {
+  const wallpaper = wallpapers.find((w) => w.id === id) || wallpapers[13];
   return {
     background:
       id === "custom" && custom.startsWith("data:image/")
         ? `#12121a url("${custom}") center/cover no-repeat`
-        : (wallpapers.find((w) => w.id === id) || wallpapers[13]).background,
+        : (preview ? wallpaper.previewBackground || wallpaper.background : wallpaper.background),
   };
 }
