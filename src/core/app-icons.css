@@ -71,3 +71,43 @@
 .pixelos .icon-chat img,
 .pixelos .icon-mail img,
 .pixelos .icon-maps img { width:82%; height:82%; object-fit:contain; filter:none; }
+
+/* Final solid icon treatments: each app keeps its own real colour and background. */
+.pixelos .app-icon {
+  background: var(--icon-bg, #484080);
+  border-color: color-mix(in srgb, var(--icon-bg, #484080) 75%, #fff 25%);
+  box-shadow: 0 4px 10px #0004;
+}
+.pixelos .icon-wallpapers { --icon-bg:#235a99; }
+.pixelos .icon-pixelid { --icon-bg:#6943be; }
+.pixelos .icon-files { --icon-bg:#2674d9; }
+.pixelos .icon-browser { --icon-bg:#0b0812; }
+.pixelos .icon-code { --icon-bg:#174fc8; }
+.pixelos .icon-notes { --icon-bg:#f4bf45; }
+.pixelos .icon-terminal { --icon-bg:#11141e; }
+.pixelos .icon-music { --icon-bg:#17252c; }
+.pixelos .icon-photos { --icon-bg:#e14a8c; }
+.pixelos .icon-calendar { --icon-bg:#d4263e; }
+.pixelos .icon-calculator,.pixelos .icon-pixelcalc { --icon-bg:#202331; }
+.pixelos .icon-tasks { --icon-bg:#19846b; }
+.pixelos .icon-settings { --icon-bg:#4b5667; }
+.pixelos .icon-arcade { --icon-bg:#532eb8; }
+.pixelos .icon-console { --icon-bg:#20752b; }
+.pixelos .icon-study { --icon-bg:#16875e; }
+.pixelos .icon-ai { --icon-bg:#000; border-color:#000; box-shadow:none; }
+.pixelos .icon-tube { --icon-bg:#fff; border-color:#fff; box-shadow:none; }
+.pixelos .icon-chat { --icon-bg:#5865F2; border-color:#5865F2; box-shadow:none; }
+.pixelos .icon-mail { --icon-bg:#fff; border-color:#fff; box-shadow:0 2px 8px #0003; }
+.pixelos .icon-maps { --icon-bg:#fff; border-color:#fff; box-shadow:0 2px 8px #0003; }
+.pixelos .icon-trip { --icon-bg:#206ce9; }
+.pixelos .icon-store { --icon-bg:#2458db; }
+.pixelos .icon-welcome { --icon-bg:#7041ce; }
+.pixelos .icon-studio { --icon-bg:#7945c5; }
+.pixelos .icon-clock { --icon-bg:#24242c; }
+.pixelos .icon-websites { --icon-bg:#395dbf; }
+.pixelos .icon-entertainment { --icon-bg:#251a3d; }
+.pixelos .icon-weather { --icon-bg:#316fdb; }
+.pixelos .icon-lens { --icon-bg:#2874bb; }
+.pixelos .icon-wrapped { --icon-bg:#b779d5; }
+.pixelos .icon-pixelchess { --icon-bg:#6e4cae; }
+.pixelos .icon-ai img,.pixelos .icon-tube img,.pixelos .icon-chat img,.pixelos .icon-mail img,.pixelos .icon-maps img { filter:none; }
