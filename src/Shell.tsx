@@ -105,6 +105,14 @@ export default function Shell({
   const unreadCount = s.notices.filter((n) => !n.read).length;
   const wins = s.windows.filter((w) => w.desk === s.desktop);
   const focused = wins.filter((w) => !w.min).sort((a, b) => b.z - a.z)[0];
+  useEffect(() => {
+    if (!s.settings.usageTracking || !focused?.app) return;
+    try {
+      const usage = JSON.parse(localStorage.getItem("pixelos-usage-v1") || "{}") as Record<string, number>;
+      usage[focused.app] = (usage[focused.app] || 0) + 1;
+      localStorage.setItem("pixelos-usage-v1", JSON.stringify(usage));
+    } catch {}
+  }, [focused?.id, s.settings.usageTracking]);
   const desktopApps: AppId[] = [
     "wallpapers",
     "pixelid",
