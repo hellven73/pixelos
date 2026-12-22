@@ -465,6 +465,19 @@ const manifests: AppManifest[] = [
     permissions: ["Open-Meteo weather", "Optional location"],
     version: "3.0",
   },
+  {
+    id: "gamehub",
+    name: "Pixel Game Hub",
+    short: "Games",
+    icon: Gamepad2,
+    color: "#a16cff",
+    category: "Entertainment",
+    description: "A curated launcher for 50 famous browser-playable games from the RGC catalogue and verified web ports.",
+    offline: false,
+    permissions: ["External game project links", "Pixel GX browser"],
+    version: "1.0",
+    mobileCompatible: true,
+  },
 ];
 const services: Partial<
   Record<
