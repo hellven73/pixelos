@@ -120,6 +120,7 @@ export default function Shell({
     "store",
     "tube",
     "gamehub",
+    "lens",
   ];
   const visibleDesktopApps = desktopApps.filter((id) =>
     s.installed.includes(id),
