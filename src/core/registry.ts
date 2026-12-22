@@ -27,6 +27,7 @@ import {
   Sparkles,
   Mail,
   Command,
+  ScanLine,
   type LucideIcon,
 } from "lucide-react";
 import type { AppId } from "./types";
