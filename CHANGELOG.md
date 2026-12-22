@@ -1,5 +1,6 @@
 # 4.1.0 — 22 December 2026
 
+- New cinematic first-run entrance with PixelID registration and sign-in, guest personalisation, accessible reduced-motion transitions and a replay link at `?welcome=1`. Direct app links bypass the entrance; existing local workspaces remain intact.
 - Refined glass desktop chrome, active window and dock states, dock-aware layouts and keyboard tiling.
 - Improved PixelFiles navigation, sorting, selection, previews and recursive trash recovery.
 - Notification centre with unread filtering, read status, date groups and Focus control.

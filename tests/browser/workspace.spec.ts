@@ -10,7 +10,12 @@ test("launch, create files and retain notes and settings after reload", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.getByTestId("desktop")).toBeVisible();
   await page.locator(".boot-screen").waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByPlaceholder("Search your digital world…").fill("welcome");
+  await page.getByPlaceholder("Search your digital world…").press("Enter");
   await page.getByRole("button", { name: "Your files", exact: true }).click();
   await page.getByRole("button", { name: "Folder", exact: true }).click();
   await page.getByLabel("Item name").fill("Persistence test");
@@ -69,6 +74,8 @@ test("launch, create files and retain notes and settings after reload", async ({
 });
 test("search launches calculator with real results", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.getByTestId("desktop")).toBeVisible();
   await page.locator(".boot-screen").waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByPlaceholder("Search your digital world…").fill("calculator");
@@ -82,6 +89,8 @@ test("offline shell reloads and opens a lazy local app", async ({
   context,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.getByTestId("desktop")).toBeVisible();
   await page.locator(".boot-screen").waitFor({ state: "hidden" });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
