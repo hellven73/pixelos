@@ -10,6 +10,7 @@ export type AppId =
   | "weather"
   | "files"
   | "browser"
+  | "gamehub"
   | "code"
   | "notes"
   | "terminal"
