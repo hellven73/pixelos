@@ -48,6 +48,7 @@ import {
   NotificationBanner,
 } from "./core/Notifications";
 import { workArea, tileWindow } from "./core/windowLayout";
+import { PIXELOS_RELEASE, PIXELOS_PATCH_NOTE_BODY } from "./core/release";
 export default function Shell({
   locked,
   onLock,
@@ -188,6 +189,20 @@ export default function Shell({
       removeEventListener("pixelos-update", upd);
     };
   }, []);
+  useEffect(() => {
+    const key = "pixelos-last-release-notified";
+    let seen = "";
+    try { seen = localStorage.getItem(key) || ""; } catch {}
+    if (seen === PIXELOS_RELEASE) return;
+    s.notify(
+      "PixelOS " + PIXELOS_RELEASE + " is here",
+      PIXELOS_PATCH_NOTE_BODY,
+      undefined,
+      "PixelOS Updates",
+    );
+    try { localStorage.setItem(key, PIXELOS_RELEASE); } catch {}
+  }, [s.notify]);
+
   useEffect(() => {
     const storage = () =>
       s.notify(
