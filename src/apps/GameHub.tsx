@@ -89,8 +89,7 @@ export default function GameHub() {
   }
 
   function launch(game: Game) {
-    s.open("browser", game.url, true);
-    useOS.setState((state) => ({ history: [game.url, ...state.history.filter((url) => url !== game.url)].slice(0, 200) }));
+    s.open("browser", "pixel-game:" + encodeURIComponent(game.url), true);
   }
 
   return (
@@ -114,7 +113,7 @@ export default function GameHub() {
         {categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}
       </nav>
 
-      <div className="gamehub-notice"><ShieldCheck size={17} /><span>PixelOS links to the original project pages. Some ports may require original game files and may have their own controls or availability.</span><a href="https://rgc.zone/decomplist/index.html" target="_blank" rel="noreferrer">View RGC catalogue</a></div>
+      <div className="gamehub-notice"><ShieldCheck size={17} /><span>PixelOS links to the original project pages. Some ports may require original game files and may have their own controls or availability.</span><span className="gamehub-source-label">RGC sources included</span></div>
       <section className="gamehub-grid" aria-label="Game library">
         {filtered.map((game, index) => (
           <article className="game-card" key={game.title}>
