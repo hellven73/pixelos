@@ -220,6 +220,8 @@ export const useOS = create<State>()(
         "files",
         "notes",
         "browser",
+        "gamehub",
+        "lens",
         "code",
         "terminal",
         "music",
