@@ -59,3 +59,15 @@
 .pixelos .icon-lens { --icon-top:#7ce7ff; --icon-bottom:#2874bb; --icon-ink:#fff; }
 
 .pixelos .icon-wrapped { --icon-top:#ffe58d; --icon-bottom:#b779d5; --icon-ink:#241c33; }
+
+/* Official brand assets: render the complete logo without the generic Pixel gradient tile. */
+.pixelos .icon-ai { background:#000; border-color:#000; box-shadow:none; }
+.pixelos .icon-ai img { filter:none; }
+.pixelos .icon-tube,
+.pixelos .icon-chat,
+.pixelos .icon-mail,
+.pixelos .icon-maps { background:transparent; border:0; box-shadow:none; }
+.pixelos .icon-tube img,
+.pixelos .icon-chat img,
+.pixelos .icon-mail img,
+.pixelos .icon-maps img { width:82%; height:82%; object-fit:contain; filter:none; }
