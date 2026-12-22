@@ -506,7 +506,8 @@ const manifests: AppManifest[] = [
     version: "1.0",
     mobileCompatible: true,
   },
-];\nconst services: Partial<
+];
+const services: Partial<
   Record<
     AppId,
     { url: string; authentication: string[]; notifications?: boolean }
