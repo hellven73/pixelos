@@ -43,14 +43,19 @@ import { ActivityIsland } from "./core/Activity";
 import { useExperience } from "./core/experience";
 import { NotificationCentre, markRead } from "./core/Notifications";
 import { workArea, tileWindow } from "./core/windowLayout";
-export default function Shell() {
+export default function Shell({
+  locked,
+  onLock,
+}: {
+  locked: boolean;
+  onLock: () => void;
+}) {
   const experience = useExperience();
   const s = useOS();
   const phone = usePhoneLayout();
   const assistantOpen = useAssistant((a) => a.open);
   const [clock, setClock] = useState(new Date());
   const [boot, setBoot] = useState(!sessionStorage.getItem("pixelos-booted"));
-  const [locked, setLocked] = useState(false);
   const [panel, setPanel] = useState<
     | "control"
     | "notifications"
@@ -185,15 +190,17 @@ export default function Shell() {
   }, []);
   useEffect(() => {
     const search = () => {
-      setPanel("search");
-      setLocked(false);
+      if (!locked) setPanel("search");
     };
     const lock = () => {
-      setLocked(true);
+      onLock();
       setPanel(null);
     };
-    const over = () => setOverview((v) => !v);
+    const over = () => {
+      if (!locked) setOverview((v) => !v);
+    };
     const key = (e: KeyboardEvent) => {
+      if (locked) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPanel((p) => (p === "search" ? null : "search"));
@@ -202,11 +209,6 @@ export default function Shell() {
         setPanel(null);
         setContext(null);
         setOverview(false);
-        if (locked) setLocked(false);
-      }
-      if (locked && (e.key === "Enter" || e.key === " ")) {
-        e.preventDefault();
-        setLocked(false);
       }
       if (e.altKey && e.key === "Tab") {
         e.preventDefault();
@@ -407,9 +409,7 @@ export default function Shell() {
             setBoot(false);
             sessionStorage.setItem("pixelos-booted", "1");
           }}
-          locked={locked}
-          lock={() => setLocked(true)}
-          unlock={() => setLocked(false)}
+          lock={onLock}
           update={update}
         />
         <PixelAssistant blocked={locked || boot} />
@@ -813,7 +813,7 @@ export default function Shell() {
             <hr />
             <button
               onClick={() => {
-                setLocked(true);
+                onLock();
                 setPanel(null);
               }}
             >
@@ -1223,47 +1223,6 @@ export default function Shell() {
             >
               <X size={16} />
             </button>
-          </div>
-        )}
-        {locked && (
-          <div
-            className={"lock-screen lock-font-" + experience.lockFont}
-            onPointerDown={(e) => {
-              const start = e.clientY;
-              const el = e.currentTarget;
-              el.setPointerCapture(e.pointerId);
-              const up = (p: globalThis.PointerEvent) => {
-                if (start - p.clientY > 60) setLocked(false);
-                el.removeEventListener("pointerup", up);
-              };
-              el.addEventListener("pointerup", up);
-            }}
-          >
-            <div className="lock-clock">
-              {clock.toLocaleTimeString(undefined, {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-              <p>
-                {clock.toLocaleDateString(undefined, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-            </div>
-            <div className="lock-user">
-              <span>
-                <UserRound size={28} />
-              </span>
-              <h2>{s.settings.name}</h2>
-              <button className="primary" onClick={() => setLocked(false)}>
-                Return to your desktop
-              </button>
-              <small>
-                Visual privacy screen · Press Enter or swipe up to return
-              </small>
-            </div>
           </div>
         )}
         {boot && (

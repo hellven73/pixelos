@@ -11,11 +11,12 @@ import {
   UserRound,
 } from "lucide-react";
 import { useOS } from "./core/store";
+import { LockSettings } from "./core/LockControls";
 import { appById } from "./core/registry";
 import type { Settings } from "./core/types";
 
 export const entranceKey = "pixelos-entrance-v1";
-type Step = "start" | "choose" | "guest" | "account";
+type Step = "start" | "choose" | "guest" | "account" | "security";
 type Destination = "guest" | "account";
 const portal = appById("pixelid").launchUrl!;
 
@@ -31,6 +32,12 @@ export default function Entrance({
   );
   const heading = useRef<HTMLHeadingElement>(null);
   const started = useRef(false);
+  const [securityBusy, setSecurityBusy] = useState(false);
+  const [pending, setPending] = useState<{
+    destination: Destination;
+    personalize: boolean;
+    back: Step;
+  }>({ destination: "guest", personalize: false, back: "guest" });
   const motion = useOS((s) => s.settings.motion);
   useEffect(() => {
     if (step !== "start") heading.current?.focus({ preventScroll: true });
@@ -42,7 +49,12 @@ export default function Entrance({
       useOS.getState().pref({ name: name.trim() || "Guest", theme });
     onEnter(destination);
   }
-  const stepNumber = step === "start" ? 1 : step === "choose" ? 2 : 3;
+  function security(destination: Destination, personalize = false) {
+    setPending({ destination, personalize, back: step });
+    setStep("security");
+  }
+  const stepNumber =
+    step === "start" ? 1 : step === "choose" ? 2 : step === "security" ? 4 : 3;
   return (
     <main
       className={
@@ -57,7 +69,15 @@ export default function Entrance({
         <span className="px-entry-brand">
           <img src={"./icon.svg"} alt="" /> PixelOS
         </span>
-        <button className="px-entry-subtle" onClick={() => enter("guest")}>
+        <button
+          className="px-entry-subtle"
+          disabled={securityBusy}
+          onClick={() =>
+            step === "security"
+              ? enter(pending.destination, pending.personalize)
+              : enter("guest")
+          }
+        >
           Skip setup <ArrowDownRight size={14} />
         </button>
       </header>
@@ -85,15 +105,24 @@ export default function Entrance({
           <div className="px-entry-panel-nav">
             <button
               className="px-entry-subtle"
-              onClick={() => setStep(step === "choose" ? "start" : "choose")}
+              disabled={securityBusy}
+              onClick={() =>
+                setStep(
+                  step === "security"
+                    ? pending.back
+                    : step === "choose"
+                      ? "start"
+                      : "choose",
+                )
+              }
             >
               <ArrowLeft size={16} /> Back
             </button>
             <span
               className="px-entry-steps"
-              aria-label={"Step " + stepNumber + " of 3"}
+              aria-label={"Step " + stepNumber + " of 4"}
             >
-              {[1, 2, 3].map((n) => (
+              {[1, 2, 3, 4].map((n) => (
                 <i key={n} className={n <= stepNumber ? "active" : ""} />
               ))}
             </span>
@@ -138,9 +167,26 @@ export default function Entrance({
               </div>
               <button
                 className="px-entry-text-button"
-                onClick={() => enter("account")}
+                onClick={() => security("account")}
               >
                 Already have a PixelID? Sign in <ArrowRight size={14} />
+              </button>
+            </>
+          ) : step === "security" ? (
+            <>
+              <h1 id="px-entry-heading" ref={heading} tabIndex={-1}>
+                Make it private.
+              </h1>
+              <LockSettings
+                onBusy={setSecurityBusy}
+                onSaved={() => enter(pending.destination, pending.personalize)}
+              />
+              <button
+                className="px-entry-text-button"
+                disabled={securityBusy}
+                onClick={() => enter(pending.destination, pending.personalize)}
+              >
+                Not now — enter PixelOS <ArrowRight size={15} />
               </button>
             </>
           ) : step === "account" ? (
@@ -166,7 +212,7 @@ export default function Entrance({
               </a>
               <button
                 className="px-entry-secondary px-entry-wide"
-                onClick={() => enter("account")}
+                onClick={() => security("account")}
               >
                 Continue to PixelID sign-in <ArrowRight size={17} />
               </button>
@@ -231,7 +277,7 @@ export default function Entrance({
               </div>
               <button
                 className="px-entry-primary px-entry-wide"
-                onClick={() => enter("guest", true)}
+                onClick={() => security("guest", true)}
               >
                 Enter PixelOS <ArrowRight size={18} />
               </button>

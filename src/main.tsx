@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import Shell from "./Shell";
 import Entrance, { entranceKey } from "./Entrance";
 import CinematicBoot from "./CinematicBoot";
+import { readWorkspaceLock, lockStorageKey } from "./core/workspaceLock";
+import { WorkspaceLockScreen } from "./core/LockControls";
 import { initSystemSounds } from "./core/systemSounds";
 import { InstallProvider } from "./install/InstallProvider";
 import { useOS, recoveredCorruptData } from "./core/store";
@@ -23,12 +25,24 @@ async function start() {
     s.open(launch as import("./core/types").AppId);
   const params = new URLSearchParams(location.search);
   // Direct app, install and explicit layout links retain their existing behaviour.
+  const initialLock = readWorkspaceLock();
   const showEntrance =
-    params.get("welcome") === "1" ||
-    (!launch &&
-      !params.has("install") &&
-      !params.has("view") &&
-      !localStorage.getItem(entranceKey));
+    !initialLock &&
+    (params.get("welcome") === "1" ||
+      (!launch &&
+        !params.has("install") &&
+        !params.has("view") &&
+        !localStorage.getItem(entranceKey)));
+  const playMotion = () =>
+    useOS.getState().settings.motion &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Monolith replaces the legacy session-only boot screen on every document load.
+  sessionStorage.setItem("pixelos-booted", "1");
+  if (initialLock && params.get("welcome") === "1") {
+    const url = new URL(location.href);
+    url.searchParams.delete("welcome");
+    history.replaceState(history.state, "", url);
+  }
   if (
     !showEntrance &&
     !useOS.getState().windows.length &&
@@ -39,7 +53,32 @@ async function start() {
   }
   function Workspace() {
     const [entrance, setEntrance] = React.useState(showEntrance);
-    const [cinematic, setCinematic] = React.useState(false);
+    const [cinematic, setCinematic] = React.useState(
+      () => !showEntrance && playMotion(),
+    );
+    const [locked, setLocked] = React.useState(!!initialLock);
+    const [lockEpoch, setLockEpoch] = React.useState(0);
+    const [workspaceMounted, setWorkspaceMounted] = React.useState(
+      !showEntrance && !initialLock,
+    );
+    const lock = () => setLocked(true);
+    React.useEffect(() => {
+      const changed = (e: StorageEvent) => {
+        if (e.key === lockStorageKey) {
+          setLockEpoch((n) => n + 1);
+          if (readWorkspaceLock()) {
+            setEntrance(false);
+            setLocked(true);
+          }
+        }
+      };
+      window.addEventListener("storage", changed);
+      return () => window.removeEventListener("storage", changed);
+    }, []);
+    const unlock = () => {
+      setWorkspaceMounted(true);
+      setLocked(false);
+    };
     return entrance ? (
       <Entrance
         onEnter={(destination) => {
@@ -60,22 +99,32 @@ async function start() {
             if (accountWindow)
               sessionStorage.setItem("pixelos-phone-active", accountWindow.id);
           }
-          setCinematic(
-            useOS.getState().settings.motion &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches,
-          );
+          setCinematic(playMotion());
+          setWorkspaceMounted(true);
           setEntrance(false);
         }}
       />
     ) : (
       <>
-        <div
-          data-testid="workspace-shell"
-          inert={cinematic}
-          aria-hidden={cinematic || undefined}
-        >
-          <Shell />
-        </div>
+        {workspaceMounted && (
+          <div
+            data-testid="workspace-shell"
+            hidden={locked}
+            inert={cinematic || locked}
+            aria-hidden={cinematic || locked || undefined}
+          >
+            <Shell locked={locked} onLock={lock} />
+          </div>
+        )}
+        {locked && (
+          <div inert={cinematic} aria-hidden={cinematic || undefined}>
+            <WorkspaceLockScreen
+              key={lockEpoch}
+              onUnlock={unlock}
+              active={!cinematic}
+            />
+          </div>
+        )}
         {cinematic && <CinematicBoot onFinish={() => setCinematic(false)} />}
       </>
     );

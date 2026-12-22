@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+test.use({ reducedMotion: "no-preference" });
 test("first-run guest setup, preferences and repeat visit", async ({
   page,
 }) => {
@@ -9,9 +10,12 @@ test("first-run guest setup, preferences and repeat visit", async ({
   await page.getByLabel("Display name").fill("Guest test");
   await page.getByRole("button", { name: "Light", exact: true }).click();
   await page.getByRole("button", { name: "Enter PixelOS" }).click();
+  await page.getByRole("button", { name: "Not now — enter PixelOS" }).click();
   await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toHaveClass(/theme-light/);
   await page.reload();
+  await expect(page.getByTestId("cinematic-boot")).toBeVisible();
+  await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toHaveClass(/theme-light/);
   await expect(page.getByRole("main", { name: "PixelOS welcome" })).toHaveCount(
     0,
@@ -29,15 +33,17 @@ test("PixelID registration points to the existing portal and sign-in opens Pixel
   await page
     .getByRole("button", { name: "Continue to PixelID sign-in" })
     .click();
+  await page.getByRole("button", { name: "Not now — enter PixelOS" }).click();
   await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(
     page.getByText("One account. Everything Pixel.", { exact: true }),
   ).toBeVisible();
 });
-test("deep links bypass entrance; welcome replay is optional", async ({
+test("deep links play the animation and bypass setup; welcome replay is optional", async ({
   page,
 }) => {
   await page.goto("/?app=calculator");
+  await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByLabel("Calculation", { exact: true })).toBeVisible();
   await page.goto("/?welcome=1");
   await expect(page.getByRole("heading", { name: "PixelOS" })).toBeVisible();

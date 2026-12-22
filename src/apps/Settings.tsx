@@ -1,5 +1,6 @@
 import { useExperience } from "../core/experience";
 import PixelIDAccount from "./PixelIDAccount";
+import { LockSettings } from "../core/LockControls";
 import { InstallButton } from "../install/InstallProvider";
 import { useState, useEffect, useRef } from "react";
 import { get } from "idb-keyval";
@@ -42,6 +43,7 @@ const sections = [
   { id: "Account", icon: UserRound },
   { id: "Storage", icon: HardDrive },
   { id: "Privacy", icon: Shield },
+  { id: "Screen lock", icon: Shield },
   { id: "Applications", icon: Package },
   { id: "Gestures", icon: Accessibility },
   { id: "Shortcuts", icon: Keyboard },
@@ -439,29 +441,51 @@ export default function Settings({ initial }: { initial?: string }) {
         {section === "Sound" && (
           <>
             <div className="settings-group">
-              {toggle("Ambient sound", s.settings.ambientSounds,
+              {toggle(
+                "Ambient sound",
+                s.settings.ambientSounds,
                 () => s.pref({ ambientSounds: !s.settings.ambientSounds }),
-                "A soft, evolving synth pad while PixelOS is visible.")}
-              {range("Ambient volume", s.settings.ambientVolume, 0, 100,
-                (v) => s.pref({ ambientVolume: v }))}
-              {toggle("Keyboard sounds", s.settings.keyboardSounds,
+                "A soft, evolving synth pad while PixelOS is visible.",
+              )}
+              {range("Ambient volume", s.settings.ambientVolume, 0, 100, (v) =>
+                s.pref({ ambientVolume: v }),
+              )}
+              {toggle(
+                "Keyboard sounds",
+                s.settings.keyboardSounds,
                 () => s.pref({ keyboardSounds: !s.settings.keyboardSounds }),
-                "Soft mechanical clicks when you type in PixelOS.")}
-              {range("Keyboard volume", s.settings.keyboardVolume, 0, 100,
-                (v) => s.pref({ keyboardVolume: v }))}
+                "Soft mechanical clicks when you type in PixelOS.",
+              )}
+              {range(
+                "Keyboard volume",
+                s.settings.keyboardVolume,
+                0,
+                100,
+                (v) => s.pref({ keyboardVolume: v }),
+              )}
               <div className="setting-row">
                 <div>
                   <strong>Try the keyboard</strong>
                   <small>Preview the sound at your selected volume.</small>
                 </div>
-                <button onClick={() => void previewKeyboard()}>Play sample</button>
+                <button onClick={() => void previewKeyboard()}>
+                  Play sample
+                </button>
               </div>
               <label className="setting-row">
                 <strong>Typing test</strong>
-                <input type="text" placeholder="Type something…" aria-label="Typing sound test" />
+                <input
+                  type="text"
+                  placeholder="Type something…"
+                  aria-label="Typing sound test"
+                />
               </label>
             </div>
-            <p className="muted">Sounds are generated locally, pause when this tab is hidden, and do not play in external embedded sites. PixelMusic has its own volume control.</p>
+            <p className="muted">
+              Sounds are generated locally, pause when this tab is hidden, and
+              do not play in external embedded sites. PixelMusic has its own
+              volume control.
+            </p>
           </>
         )}
         {section === "Notifications" && (
@@ -685,6 +709,7 @@ export default function Settings({ initial }: { initial?: string }) {
             </p>
           </>
         )}
+        {section === "Screen lock" && <LockSettings />}
         {section === "Privacy" && (
           <div className="privacy-copy">
             <Shield size={34} />
@@ -701,8 +726,8 @@ export default function Settings({ initial }: { initial?: string }) {
             </p>
             <p>
               Code previews run inside a sandbox without access to the PixelOS
-              origin, storage or network. The visual lock screen does not
-              provide encryption or account security.
+              origin, storage or network. The optional local screen lock gates
+              the interface but does not provide encryption or account security.
             </p>
             <p>
               Guest workspaces are shared by people using the same browser
@@ -751,10 +776,7 @@ export default function Settings({ initial }: { initial?: string }) {
               ["Swipe up a recent app card", "Close that app"],
               ["Swipe down a panel’s top handle", "Dismiss the panel"],
               ["Swipe right from the left edge in an app", "Return home"],
-              [
-                "Swipe up on the lock screen",
-                "Unlock the visual privacy screen",
-              ],
+              ["Swipe up on the lock screen", "Unlock the local screen lock"],
             ].map(([gesture, result]) => (
               <div className="setting-row" key={gesture}>
                 <div>

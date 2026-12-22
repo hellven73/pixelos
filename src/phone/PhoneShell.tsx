@@ -51,9 +51,7 @@ type Props = {
   battery: number | null;
   boot: boolean;
   finishBoot: () => void;
-  locked: boolean;
   lock: () => void;
-  unlock: () => void;
   update: ServiceWorker | null;
 };
 export default function PhoneShell({
@@ -62,9 +60,7 @@ export default function PhoneShell({
   battery,
   boot,
   finishBoot,
-  locked,
   lock,
-  unlock,
   update,
 }: Props) {
   const s = useOS();
@@ -110,7 +106,6 @@ export default function PhoneShell({
   );
   const statusGesture = useRef({ x: 0, y: 0 });
   const edgeGesture = useRef({ x: 0, y: 0 });
-  const lockGesture = useRef({ x: 0, y: 0 });
   const navGesture = useRef({ y: 0, swiped: false });
   const current = s.windows.find((w) => w.id === active);
   const sorted = [...s.windows].sort((a, b) => b.z - a.z);
@@ -566,7 +561,10 @@ export default function PhoneShell({
       {s.windows.map((win) => (
         <section
           key={win.id}
-          className={"phone-application" + (win.app === "maps" ? " phone-maps-window" : "")}
+          className={
+            "phone-application" +
+            (win.app === "maps" ? " phone-maps-window" : "")
+          }
           inert={!!panel}
           hidden={win.id !== active || panel === "recent"}
           aria-label={appById(win.app).name + " window"}
@@ -577,7 +575,18 @@ export default function PhoneShell({
               <span>Home</span>
             </button>
             <span className="phone-app-title">{appById(win.app).name}</span>
-            {win.app === "maps" && <a className="phone-maps-external" href="https://hellven73.github.io/pixelmaps/" target="_blank" rel="noopener noreferrer" aria-label="Open PixelMaps standalone" title="Open PixelMaps standalone"><ExternalLink size={18} /></a>}
+            {win.app === "maps" && (
+              <a
+                className="phone-maps-external"
+                href="https://hellven73.github.io/pixelmaps/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open PixelMaps standalone"
+                title="Open PixelMaps standalone"
+              >
+                <ExternalLink size={18} />
+              </a>
+            )}
             <button
               aria-label={"Close " + appById(win.app).name}
               onClick={() => {
@@ -792,7 +801,15 @@ export default function PhoneShell({
           </header>
           <InstallButton className="phone-install-banner" />
           <AssistantTrigger control onOpen={() => setPanel(null)} />
-          {s.installed.includes("pixelid") && <button className="phone-control-row" onClick={() => open("pixelid")}><UserRound size={18} /> PixelID · private workspace backup <ChevronLeft size={14} /></button>}
+          {s.installed.includes("pixelid") && (
+            <button
+              className="phone-control-row"
+              onClick={() => open("pixelid")}
+            >
+              <UserRound size={18} /> PixelID · private workspace backup{" "}
+              <ChevronLeft size={14} />
+            </button>
+          )}
           <div className="phone-control-grid">
             <button
               className={s.settings.theme === "light" ? "on" : ""}
@@ -1005,47 +1022,6 @@ export default function PhoneShell({
           />
         </button>
       )}
-      {locked && (
-        <div
-          className={"phone-lock lock-font-" + experience.lockFont}
-          onPointerDown={(e) => {
-            lockGesture.current = { x: e.clientX, y: e.clientY };
-          }}
-          onPointerUp={(e) => {
-            if (
-              swipeDirection(
-                lockGesture.current,
-                { x: e.clientX, y: e.clientY },
-                55,
-              ) === "up"
-            )
-              unlock();
-          }}
-        >
-          <span className="phone-lock-date">
-            {clock.toLocaleDateString(undefined, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </span>
-          <strong>
-            {clock.toLocaleTimeString(undefined, {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            })}
-          </strong>
-          <Lock size={22} />
-          <button onClick={unlock} className="phone-unlock">
-            <span />
-            <span>Swipe up to open your world</span>
-          </button>
-          <small>
-            Visual privacy screen · guest data stays in this browser
-          </small>
-        </div>
-      )}
       {boot && (
         <button
           className="boot-screen"
@@ -1070,4 +1046,3 @@ export default function PhoneShell({
     </div>
   );
 }
-

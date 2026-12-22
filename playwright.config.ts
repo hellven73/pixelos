@@ -5,6 +5,7 @@ export default defineConfig({
   timeout: 20000,
   use: {
     baseURL: "http://127.0.0.1:4173",
+    reducedMotion: "reduce",
     screenshot: "only-on-failure",
     trace: { mode: "retain-on-failure", screenshots: false, snapshots: true },
   },
