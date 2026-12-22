@@ -1,4 +1,3 @@
-import { PixelGlyph } from "./PixelGlyph";
 import { useEffect, useState } from "react";
 import { appById } from "./registry";
 import type { AppId } from "./types";
@@ -49,11 +48,10 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
       ) : id === "maps" ? (
         <img src={publicAsset("brand-googlemaps.svg")} alt="Google Maps logo" width={size * 0.72} height={size * 0.72} />
       ) : (
-        <PixelGlyph
-          id={id}
-          fallback={
-            <app.icon size={size * 0.62} strokeWidth={2.5} aria-hidden="true" />
-          }
+        <app.icon
+          size={size * 0.62}
+          strokeWidth={2.35}
+          aria-hidden="true"
         />
       )}
     </span>
