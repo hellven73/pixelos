@@ -1,3 +1,9 @@
+# 4.1.1 — 22 December 2026
+
+- Pixel Game Hub game ports now open as supported embeds inside Pixel GX.
+- Added fullscreen, pointer lock and popup support for compatible browser games.
+- PixelOS now shows release patch notes as a notification once per version.
+
 # 4.1.0 — 22 December 2026
 
 - Added PixelWallpapers with 38 curated designs, original local art, credited online NASA images, favourites, category search, random previews, imports and independent desktop/lock-screen selection.
