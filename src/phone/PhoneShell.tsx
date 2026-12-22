@@ -222,7 +222,7 @@ export default function PhoneShell({
   return (
     <div
       data-testid="desktop"
-      className={`pixelos phone-os theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} ${current ? "phone-in-app" : ""} ${current?.app === "maps" && !panel ? "phone-maps-active" : ""} ${!s.settings.motion ? "reduce-motion" : ""} ${viewport.keyboard ? "keyboard-open" : ""} ${viewport.height < 640 ? "compact-home" : ""}`}
+      className={`pixelos phone-os theme-${s.settings.theme} wallpaper-${s.settings.wallpaper} icon-pack-${s.settings.iconPack || "glass"} font-pack-${s.settings.fontPack || "system"} sound-pack-${s.settings.soundPack || "ambient"} ${current ? "phone-in-app" : ""} ${current?.app === "maps" && !panel ? "phone-maps-active" : ""} ${!s.settings.motion ? "reduce-motion" : ""} ${viewport.keyboard ? "keyboard-open" : ""} ${viewport.height < 640 ? "compact-home" : ""}`}
       style={rootStyle}
     >
       <div
