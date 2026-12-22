@@ -742,6 +742,14 @@ export default function Settings({ initial }: { initial?: string }) {
         {section === "Screen lock" && <LockSettings />}
         {section === "Privacy" && (
           <div className="privacy-copy">
+            <div className="settings-group">
+              {toggle(
+                "Pixel Wrapped usage tracking",
+                !!s.settings.usageTracking,
+                () => s.pref({ usageTracking: !s.settings.usageTracking }),
+                "Optional and local-only. Nothing is uploaded or shared.",
+              )}
+            </div>
             <Shield size={34} />
             <h3>Your workspace, explained.</h3>
             <p>
