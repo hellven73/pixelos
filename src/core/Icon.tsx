@@ -20,6 +20,12 @@ const appAssets: Partial<Record<AppId, string>> = {
   entertainment: "app-entertainment.svg",
   websites: "app-websites.svg",
   gamehub: "app-gamehub.svg",
+  code: "app-code.svg",
+  terminal: "app-terminal.svg",
+  arcade: "app-arcade.svg",
+  console: "app-console.svg",
+  lens: "app-lens.svg",
+  clock: "app-clock.svg",
 };
 export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
   const [unread, setUnread] = useState(0);
