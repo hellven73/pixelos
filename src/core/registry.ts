@@ -285,16 +285,16 @@ const manifests: AppManifest[] = [
   },
   {
     id: "ai",
-    name: "PixelAI",
+    name: "PixelAI 2.0",
     short: "AI",
     icon: Sparkles,
     color: "#b2a0fb",
     category: "Internet",
     description:
-      "The original PixelAI interface and models. Availability is managed by PixelArcade.",
+      "ChatGPT-style PixelAI with voice conversations, system awareness and app control.",
     offline: false,
     permissions: ["hellven73.github.io/pixel-arcade"],
-    version: "1.0",
+    version: "2.0",
   },
   {
     id: "mail",
