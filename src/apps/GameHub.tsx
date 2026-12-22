@@ -40,7 +40,6 @@ const games: Game[] = [
   ["Celeste", "https://celeste.r58playz.dev/", "Action"],
   ["Geometry Dash", "https://gd-webport.pages.dev/", "Classic"],
   ["Undertale", "https://gn-math.github.io/web-port/undertale/", "Classic"],
-  ["Deltatraveler", "https://gn-math.github.io/web-port/deltatraveler/", "Classic"],
   ["OMORI", "https://gn-math.github.io/web-port/omori-fixed/", "Classic"],
   ["Sonic the Hedgehog", "https://vinmannie.github.io/Sonic-1-WASM/", "Classic"],
   ["Sonic CD", "https://tws2401.github.io/Sonic-CD-WASM/", "Classic"],
