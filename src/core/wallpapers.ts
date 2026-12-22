@@ -9,6 +9,8 @@ export type Wallpaper = {
   resolution?: string;
   previewBackground?: string;
   remote?: boolean;
+  video?: string;
+  poster?: string;
 };
 const art = (id: string, name: string, category: string): Wallpaper => ({
   id,
@@ -56,6 +58,25 @@ const nasa = (
   credit,
   remote: true,
 });
+const videoWallpaper = (
+  id: string,
+  name: string,
+  video: string,
+  poster: string,
+): Wallpaper => ({
+  id,
+  name,
+  category: "Motion",
+  background: `#07101d url("${poster}") center/cover no-repeat`,
+  previewBackground: `#07101d url("${poster}") center/cover no-repeat`,
+  credit: "NASA",
+  source: "https://svs.gsfc.nasa.gov/",
+  resolution: "4K video",
+  remote: true,
+  video,
+  poster,
+});
+
 export const wallpapers: Wallpaper[] = [
   gradient(
     "monolith",
@@ -215,6 +236,30 @@ export const wallpapers: Wallpaper[] = [
   unsplash("electric-bloom", "Electric Bloom", "Abstract", "photo-1531058020387-3be344556be6"),
   unsplash("ocean-glass", "Ocean Glass", "Nature", "photo-1518837695005-2083093ee35b"),
   unsplash("dark-gallery", "Dark Gallery", "Dark", "photo-1518709268805-4e9042af9f23"),
+  videoWallpaper(
+    "jwst-pan",
+    "JWST Pan",
+    "https://svs.gsfc.nasa.gov/vis/a020000/a020300/a020352/JWST_Top_Pan_Cam_h264_4K.mp4",
+    "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014800/a014866/CepheusC_CepheusB_Spitzer_desktop.png",
+  ),
+  videoWallpaper(
+    "jwst-flyby",
+    "Webb Flyby",
+    "https://svs.gsfc.nasa.gov/vis/a020000/a020300/a020352/Webb_Flyby_V3_h264_4K.mp4",
+    "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014800/a014866/RosetteNebula_WISE_desktop.png",
+  ),
+  videoWallpaper(
+    "earth-orbit",
+    "Earth From Orbit",
+    "https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030771/ISS_View_of_Planet_Earth_2160p.mp4",
+    "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014800/a014866/W39_Spitzer_WISE_desktop.png",
+  ),
+  videoWallpaper(
+    "nircam-drift",
+    "NIRCam Drift",
+    "https://svs.gsfc.nasa.gov/vis/a020000/a020300/a020352/NIRCAM_tt_h264_4K.mp4",
+    "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014800/a014866/M81andM82_Wallpaper_desktop.png",
+  ),
   nasa(
     "cepheus",
     "Cepheus Clouds",
