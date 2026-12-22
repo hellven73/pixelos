@@ -21,6 +21,7 @@ const categories = [
   "Nature",
   "Technology",
   "Architecture",
+  "Motion",
 ];
 export default function WallpaperGallery() {
   const s = useOS(),
@@ -132,7 +133,7 @@ export default function WallpaperGallery() {
           </button>
           <div
             className="px-wall-detail-image"
-            style={wallpaperStyle(selected.id, custom)}
+            style={wallpaperStyle(selected.id, custom, true)}
           />
           <div className="px-wall-detail-info">
             <div>
@@ -145,12 +146,12 @@ export default function WallpaperGallery() {
                     : "PixelOS original collection")}{" "}
                 {selected.remote && (
                   <a
-                    href="https://science.nasa.gov/svs/cosmic-desktop-and-phone-wallpapers/"
+                    href={selected.source || "https://svs.gsfc.nasa.gov/"}
                     target="_blank"
                     rel="noreferrer"
                   >
                     {" "}
-                    · NASA source · Online image
+                    · {selected.credit || "Online source"} · {selected.resolution || "Online media"}
                   </a>
                 )}
               </p>
@@ -244,10 +245,11 @@ export default function WallpaperGallery() {
               <article key={w.id}>
                 <button
                   className="px-wall-thumb"
-                  style={wallpaperStyle(w.id)}
+                  style={wallpaperStyle(w.id, "", true)}
                   aria-label={"Preview " + w.name}
                   onClick={() => preview(w)}
                 >
+                  {w.video && <span className="px-wall-motion">● LIVE WALLPAPER</span>}
                   {s.settings.wallpaper === w.id && (
                     <span className="px-wall-applied">
                       <Check size={12} /> Desktop
@@ -259,7 +261,7 @@ export default function WallpaperGallery() {
                     <strong>{w.name}</strong>
                     <small>
                       {w.category}
-                      {w.remote ? " · NASA" : ""}
+                      {w.resolution ? " · " + w.resolution : w.remote ? " · NASA" : ""}
                     </small>
                   </button>
                   <button
