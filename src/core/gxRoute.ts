@@ -57,6 +57,8 @@ export function gxRoute(raw: string): GXRoute {
   if (host === "maps.google.com" || (["google.com","www.google.com"].includes(host) && u.pathname.startsWith("/maps")))
     return gxRoute("https://hellven73.github.io/pixelmaps/");
   // Only documented embed endpoints; do not attempt to frame arbitrary websites.
+  // Pixel Game Hub ports are explicitly approved for in-app embedding.
+  if (gamePortHosts.has(host)) return {kind:"embed",url:u.href,title:"Pixel Game Hub",value:"game"};
   if (host === "scratch.mit.edu") {
     const project=u.pathname.match(/^\/projects\/(\d{1,12})(?:\/embed)?\/?$/);
     if(project) return {kind:"embed",url:`https://scratch.mit.edu/projects/${project[1]}/embed`,title:"Scratch project",value:"scratch"};
