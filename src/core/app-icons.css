@@ -154,3 +154,10 @@
   object-fit: contain;
   display: block;
 }
+
+.pixelos .icon-code { --icon-bg:#24292f; border-color:#24292f; }
+.pixelos .icon-terminal { --icon-bg:#1f2937; border-color:#1f2937; }
+.pixelos .icon-arcade { --icon-bg:#ffffff; border-color:#ffffff; }
+.pixelos .icon-console { --icon-bg:#003791; border-color:#003791; }
+.pixelos .icon-lens { --icon-bg:#4285f4; border-color:#4285f4; }
+.pixelos .icon-clock { --icon-bg:#ffffff; border-color:#ffffff; }
