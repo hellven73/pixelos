@@ -3,7 +3,7 @@ import { appById } from "./registry";
 import type { AppId } from "./types";
 import "./app-icons.css";
 
-const publicAsset = (name: string) => `${import.meta.env.BASE_URL}${name}`;
+const publicAsset = (name: string) => new URL(name, document.baseURI).toString();
 export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
