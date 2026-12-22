@@ -230,3 +230,23 @@
     white-space: nowrap;
   }
 }
+
+.px-wall-motion {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #111827b8;
+  color: #d8f7ff;
+  border: 1px solid #ffffff30;
+  backdrop-filter: blur(12px);
+  font-size: 8px;
+  letter-spacing: .08em;
+  font-weight: 700;
+}
+.px-wall-thumb {
+  position: relative;
+  overflow: hidden;
+}
