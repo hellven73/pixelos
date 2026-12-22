@@ -1,3 +1,12 @@
+# 4.2.0 — 22 December 2026
+
+- Added recognisable app-specific icons and Liquid Glass, Mono and Neon icon packs.
+- Added Pixel Lens for image uploads, camera scanning, local text extraction, QR/barcode detection and translation.
+- Added Pixel Memory named workspace snapshots and restore points.
+- Added Pixel Wrapped with private, opt-in local usage tracking and yearly recap cards.
+- Added Pixel Themes controls for fonts and interaction sound packs.
+- Pixel Game Hub ports now open directly inside Pixel GX with fullscreen and pointer-lock support.
+
 # 4.1.1 — 22 December 2026
 
 - Pixel Game Hub game ports now open as supported embeds inside Pixel GX.
