@@ -177,6 +177,12 @@ export function PixelGlyph({
         <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
       </>
     ),
+    wrapped: (
+      <>
+        <path d="M4 19V9m5 10V5m6 14v-7m5 7V3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+        <path d="M4 7c5-4 10 3 16-2" stroke="#fff" strokeWidth="1.4" fill="none"/>
+      </>
+    ),
     lens: (
       <>
         <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" strokeWidth="1.8"/>
