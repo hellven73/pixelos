@@ -112,3 +112,24 @@
 .pixelos .icon-pixelchess { --icon-bg:#6e4cae; }
 .pixelos .icon-gamehub { --icon-bg:#6d35c9; }
 .pixelos .icon-ai img,.pixelos .icon-tube img,.pixelos .icon-chat img,.pixelos .icon-mail img,.pixelos .icon-maps img { filter:none; }
+
+
+/* Brand tiles: the logo assets are complete marks, never blank placeholders. */
+.pixelos .app-icon img {
+  display: block;
+  flex: 0 0 auto;
+}
+.pixelos .icon-ai { background: #000; border-color: #000; }
+.pixelos .icon-tube { background: #fff; border-color: #fff; }
+.pixelos .icon-chat { background: #5865f2; border-color: #5865f2; }
+.pixelos .icon-mail, .pixelos .icon-maps { background: #fff; border-color: #fff; }
+.pixelos .icon-ai img,
+.pixelos .icon-tube img,
+.pixelos .icon-chat img,
+.pixelos .icon-mail img,
+.pixelos .icon-maps img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  display: block;
+}
