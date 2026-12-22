@@ -48,3 +48,10 @@
 .pixelos .icon-pixelchess{--icon-top:#c09bed;--icon-bottom:#6e4cae}
 .pixelos .icon-pixelcalc{--icon-top:#42485d;--icon-bottom:#202331;--icon-ink:#c5a6ff}
 .pixelos .icon-browser{background:#0b0812}
+
+.pixelos.icon-pack-mono .app-icon { border-radius: 14%; box-shadow: none; filter: saturate(.15); }
+.pixelos.icon-pack-mono .app-icon svg { filter: none; }
+.pixelos.icon-pack-neon .app-icon { border-radius: 30%; box-shadow: 0 0 16px color-mix(in srgb, var(--icon-top) 55%, transparent), inset 0 0 12px #fff2; }
+.pixelos.font-pack-editorial { font-family: Georgia, "Times New Roman", serif; }
+.pixelos.font-pack-mono { font-family: "SFMono-Regular", Consolas, monospace; }
+.pixelos.font-pack-editorial button, .pixelos.font-pack-editorial input, .pixelos.font-pack-editorial select { font-family: inherit; }
