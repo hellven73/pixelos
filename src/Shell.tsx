@@ -735,7 +735,7 @@ export default function Shell({
             }}
           >
             <Window win={w} overview={false} focused={w.id === focused?.id}>
-              {w.desk === s.desktop && !w.min ? <Application win={w} /> : null}
+              {w.id === focused?.id && w.desk === s.desktop && !w.min ? <Application win={w} /> : null}
             </Window>
           </div>
         ))}
