@@ -3,9 +3,7 @@ test("first-run guest setup, preferences and repeat visit", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Make it yours." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PixelOS" })).toBeVisible();
   await page.getByRole("button", { name: "Get started" }).click();
   await page.getByRole("button", { name: "Continue as guest" }).click();
   await page.getByLabel("Display name").fill("Guest test");
@@ -42,9 +40,7 @@ test("deep links bypass entrance; welcome replay is optional", async ({
   await page.goto("/?app=calculator");
   await expect(page.getByLabel("Calculation", { exact: true })).toBeVisible();
   await page.goto("/?welcome=1");
-  await expect(
-    page.getByRole("heading", { name: "Make it yours." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PixelOS" })).toBeVisible();
   await page.getByRole("button", { name: "Skip setup" }).click();
   await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
@@ -85,5 +81,29 @@ test("Escape skips the cinema without invoking desktop shortcuts", async ({
   await expect(page.getByTestId("cinematic-boot")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("cinematic-boot")).toHaveCount(0);
+  await expect(page.getByTestId("desktop")).toBeVisible();
+});
+
+test("cinematic uses the same sculpture artwork when WebGL is unavailable", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      type: string,
+      ...args: unknown[]
+    ) {
+      if (type === "webgl" || type === "webgl2") return null;
+      return Reflect.apply(getContext, this, [type, ...args]);
+    } as typeof getContext;
+  });
+  await page.goto("/?welcome=1");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  const artwork = page.locator(".px-sculpture-fallback img");
+  await expect(artwork).toBeVisible();
+  await expect
+    .poll(() => artwork.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Skip animation" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
 });

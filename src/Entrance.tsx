@@ -52,10 +52,6 @@ export default function Entrance({
     >
       <div className="px-entry-scene" aria-hidden="true">
         <div className="px-entry-glow" />
-        <div className="px-entry-orbit px-entry-orbit-a" />
-        <div className="px-entry-orbit px-entry-orbit-b" />
-        <div className="px-entry-orbit px-entry-orbit-c" />
-        <div className="px-entry-grid" />
       </div>
       <header className="px-entry-top">
         <span className="px-entry-brand">
@@ -67,13 +63,11 @@ export default function Entrance({
       </header>
       {step === "start" ? (
         <section className="px-entry-hero">
-          <div className="px-entry-mark">
-            <img src={"./icon.svg"} alt="" />
-          </div>
-          <h1 ref={heading} tabIndex={-1}>
-            Make it <span>yours.</span>
+          <h1 ref={heading} tabIndex={-1} aria-label="PixelOS">
+            PIXEL<span>OS</span>
           </h1>
-          <p>One workspace for your entire Pixel world.</p>
+          <div className="px-entry-baseline" aria-hidden="true" />
+          <p>Make it yours.</p>
           <button
             className="px-entry-primary"
             autoFocus
