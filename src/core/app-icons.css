@@ -74,8 +74,8 @@
 
 /* Final solid icon treatments: each app keeps its own real colour and background. */
 .pixelos .app-icon {
-  background: var(--icon-bg, #484080);
-  border-color: color-mix(in srgb, var(--icon-bg, #484080) 75%, #fff 25%);
+  background: var(--icon-bg, var(--icon-color, #484080));
+  border-color: color-mix(in srgb, var(--icon-bg, var(--icon-color, #484080)) 75%, #fff 25%);
   box-shadow: 0 4px 10px #0004;
 }
 .pixelos .icon-wallpapers { --icon-bg:#235a99; }
@@ -110,4 +110,5 @@
 .pixelos .icon-lens { --icon-bg:#2874bb; }
 .pixelos .icon-wrapped { --icon-bg:#b779d5; }
 .pixelos .icon-pixelchess { --icon-bg:#6e4cae; }
+.pixelos .icon-gamehub { --icon-bg:#6d35c9; }
 .pixelos .icon-ai img,.pixelos .icon-tube img,.pixelos .icon-chat img,.pixelos .icon-mail img,.pixelos .icon-maps img { filter:none; }
