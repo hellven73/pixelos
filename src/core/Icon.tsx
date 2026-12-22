@@ -4,6 +4,23 @@ import type { AppId } from "./types";
 import "./app-icons.css";
 
 const publicAsset = (name: string) => new URL(name, document.baseURI).toString();
+
+const appAssets: Partial<Record<AppId, string>> = {
+  wallpapers: "app-wallpapers.svg",
+  pixelchess: "app-pixelchess.svg",
+  files: "app-files.svg",
+  notes: "app-notes.svg",
+  music: "app-music.svg",
+  photos: "app-photos.svg",
+  calendar: "app-calendar.svg",
+  tasks: "app-tasks.svg",
+  study: "app-study.svg",
+  store: "app-store.svg",
+  studio: "app-studio.svg",
+  entertainment: "app-entertainment.svg",
+  websites: "app-websites.svg",
+  gamehub: "app-gamehub.svg",
+};
 export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -30,7 +47,9 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
           {unread > 99 ? "99+" : unread}
         </span>
       )}
-      {id === "browser" ? (
+      {appAssets[id] ? (
+        <img src={publicAsset(appAssets[id]!)} alt="" width={size * 0.68} height={size * 0.68} />
+      ) : id === "browser" ? (
         <img
           src={publicAsset("gx-icon.svg")}
           alt=""
