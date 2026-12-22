@@ -17,3 +17,13 @@ export const pixelID = createClient(
     },
   },
 );
+
+export const pixelBrowserOwnerOnly = env.VITE_PIXELBROWSER_OWNER_ONLY === "true";
+export const pixelBrowserOwnerEmail = (env.VITE_PIXELBROWSER_OWNER_EMAIL || "").trim().toLowerCase();
+
+export async function isPixelBrowserOwner() {
+  if (!pixelBrowserOwnerOnly) return true;
+  if (!pixelBrowserOwnerEmail) return false;
+  const { data } = await pixelID.auth.getUser();
+  return (data.user?.email || "").toLowerCase() === pixelBrowserOwnerEmail;
+}
