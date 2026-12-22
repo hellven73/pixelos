@@ -58,7 +58,7 @@ export default function Shell({
   const experience = useExperience();
   const s = useOS();
   const phone = usePhoneLayout();
-  const assistantOpen = useAssistant((a) => a.open);
+  const assistantOpen = useAssistant((a) => a.open);\n  useEffect(() => {\n    if (!s.installed.includes("gamehub")) s.install("gamehub", true);\n  }, [s.installed, s.install]);
   const [clock, setClock] = useState(new Date());
   const [boot, setBoot] = useState(!sessionStorage.getItem("pixelos-booted"));
   const [panel, setPanel] = useState<
@@ -115,6 +115,7 @@ export default function Shell({
     "maps",
     "store",
     "tube",
+    "gamehub",
   ];
   const visibleDesktopApps = desktopApps.filter((id) =>
     s.installed.includes(id),
