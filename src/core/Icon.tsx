@@ -36,6 +36,13 @@ export function AppIcon({ id, size = 46 }: { id: AppId; size?: number }) {
           width={size * 0.85}
           height={size * 0.85}
         />
+      ) : id === "ai" ? (
+        <img
+          src="./openai-logo.svg"
+          alt="OpenAI logo"
+          width={size * 0.68}
+          height={size * 0.68}
+        />
       ) : (
         <PixelGlyph
           id={id}
