@@ -13,6 +13,12 @@ import "./gx.css";
 
 
 const DESKTOP_RELEASES = "https://github.com/hellven73/pixelos/releases";
+const GAME_LAUNCH_PREFIX = "pixel-game:";
+const decodeGameLaunch = (value: string) => {
+  if (!value.startsWith(GAME_LAUNCH_PREFIX)) return null;
+  try { return decodeURIComponent(value.slice(GAME_LAUNCH_PREFIX.length)); }
+  catch { return null; }
+};
 const shortcuts = [
   {name:"PixelArcade", url:"https://hellven73.github.io/pixel-arcade/", icon:Gamepad2, text:"Play your favourite games", color:"#a78bfa"},
   {name:"PixelTube", url:"https://www.youtube.com/", icon:Play, text:"Discover videos", color:"#ff527c"},
@@ -147,7 +153,7 @@ function Page({route,go,input,setInput,active,rev,bookmarks}:{route:GXRoute;go:(
   if(route.kind==="tube")return <Videos key={route.url+rev} query={route.value||""} go={go}/>;
   if(route.kind==="unavailable"&&nativeAvailable&&route.url.startsWith("https://")&&!failed)return <section className="gx-empty"><Globe size={43}/><h2>Open in native Pixel GX</h2><p>Use the desktop Chromium viewer for this website. Normal device, network and website restrictions apply.</p><small>{route.url}</small><button className="gx-primary" onClick={openNative}>Open website</button>{desktopError&&<p role="status">This address could not be opened by the desktop viewer.</p>}<button onClick={()=>go("")}>Return to dashboard</button></section>;
   if(route.kind==="unavailable"||failed)return <section className="gx-empty"><Shield size={43}/><h2>Unavailable inside Pixel GX</h2><p>This website does not have an approved internal integration, or its embed did not load. Pixel GX respects website and device restrictions.</p><small>{route.url}</small><button className="gx-primary" onClick={()=>go("")}>Return to dashboard</button></section>;
-  return <div className="gx-embed"><div className="gx-embed-bar"><Shield size={14}/><span>{route.kind==="video"?"Official YouTube player":route.value==="scratch"?"Official Scratch project player":route.value==="osm"?"OpenStreetMap official embed":route.value==="game"?"Pixel Game Hub port":"Supported Pixel app"}</span><button onClick={()=>setFailed(true)}>Not loading?</button></div><iframe key={rev} title={route.kind==="video"?"YouTube video player":route.value==="game"?"Pixel Game Hub game":"Embedded website"} src={route.kind==="video"?youtubeEmbedUrl(route.value!):route.url} sandbox={route.kind==="video"?"allow-scripts allow-same-origin allow-presentation":route.value==="osm"?"allow-scripts":route.value==="scratch"?"allow-scripts allow-same-origin":"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox"} allow="fullscreen; encrypted-media; picture-in-picture; pointer-lock; autoplay" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>;
+  return <div className="gx-embed"><div className="gx-embed-bar"><Shield size={14}/><span>{route.kind==="video"?"Official YouTube player":route.value==="scratch"?"Official Scratch project player":route.value==="osm"?"OpenStreetMap official embed":route.value==="game"?"Pixel Game Hub port":"Supported Pixel app"}</span><button onClick={()=>setFailed(true)}>Not loading?</button></div><iframe key={rev} title={route.kind==="video"?"YouTube video player":route.value==="game"?"Pixel Game Hub game":"Embedded website"} src={route.kind==="video"?youtubeEmbedUrl(route.value!):route.url} sandbox={route.kind==="video"?"allow-scripts allow-same-origin allow-presentation":route.value==="osm"?"allow-scripts":route.value==="scratch"?"allow-scripts allow-same-origin":route.value==="game"?"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-presentation":"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox"} allow="fullscreen; encrypted-media; picture-in-picture; pointer-lock; autoplay" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>;
 }
 export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
   const s=useOS();
@@ -164,18 +170,20 @@ export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
   const [motion,setMotion]=useLocal("pixelgx-motion",true,isBool);
   const [smart,setSmart]=useLocal("pixelgx-smart-groups",false,isBool);
   const [ownerAllowed,setOwnerAllowed]=useState(!pixelBrowserOwnerOnly);
+  const [gameLocked,setGameLocked]=useState(false);
   useEffect(()=>{ if (pixelBrowserOwnerOnly) void isPixelBrowserOwner().then(setOwnerAllowed).catch(()=>setOwnerAllowed(false)); },[]);
   const tab=tabs.find(t=>t.id===selected)||tabs[0];
   const route=current(tab);
   const native=isNative(tab)?nativeStates[nativeKey(tab)]:undefined;
-  const displayURL=native?.url||route.url;
+  const displayURL=gameLocked ? "Pixel Game Hub · Locked game" : (native?.url||route.url);
   useEffect(()=>{setInput(displayURL);},[displayURL,tab.id]);
   const groupTabs=tabs.filter(t=>t.group===group);
   const activate=(t:Tab)=>{setSelected(t.id);setInput(current(t).url);setPanel(null);setSplit(old=>old===t.id?tab.id:old);};
-  function add(g=group){const t=newTab(g);setTabs(ts=>[...ts,t]);activate(t);return t;}
+  function add(g=group){if(gameLocked)return tab;const t=newTab(g);setTabs(ts=>[...ts,t]);activate(t);return t;}
   function switchGroup(g:Group){setGroup(g);setSplit(null);const t=tabs.find(t=>t.group===g);if(t)activate(t);else add(g);}
   function close(id:string){const rest=tabs.filter(t=>t.id!==id);if(split===id)setSplit(null);if(tab.id===id){setSplit(null);let next=rest.find(t=>t.group===group);if(!next){next=newTab(group);rest.push(next);}activate(next);}setTabs(rest);}
   function go(raw:string,id=tab.id){
+    if(gameLocked)return;
     const target=gxAppTarget(raw);
     if(target){
       const state=useOS.getState();
@@ -190,25 +198,39 @@ export default function Browser({ initialUrl = "" }: { initialUrl?: string }) {
     }
     const r=gxRoute(raw);const nextGroup=smart&&id===tab.id&&!split?suggestedGroup(r,group):null;if(nextGroup)setGroup(nextGroup);setTabs(ts=>ts.map(t=>t.id===id?{...t,group:nextGroup||t.group,stack:[...t.stack.slice(0,t.index+1),r],index:t.index+1,rev:t.rev+1}:t));if(id===tab.id){setInput(r.url);setPanel(null);}if(r.url.startsWith("https://"))useOS.setState(st=>({history:[r.url,...st.history.filter(u=>u!==r.url)].slice(0,200)}));}
   useEffect(() => {
-    if (initialUrl) go(initialUrl);
-    // Browser windows opened by Pixel Game Hub receive their URL through payload.
+    if (!initialUrl) return;
+    const gameUrl = decodeGameLaunch(initialUrl);
+    if (gameUrl) {
+      const gameRoute = gxRoute(gameUrl);
+      if (gameRoute.kind === "embed" && gameRoute.value === "game") {
+        setGameLocked(true);
+        setTabs(ts => ts.map(t => t.id === tab.id
+          ? { ...t, stack: [gameRoute], index: 0, rev: t.rev + 1 }
+          : t));
+        setInput("Pixel Game Hub · Locked game");
+        setPanel(null);
+        return;
+      }
+    }
+    go(initialUrl);
+    // Browser windows opened by Pixel Game Hub receive a locked game payload.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialUrl]);
-  function move(delta:number){if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
+  function move(delta:number){if(gameLocked)return;if(native&&(delta<0?native.back:native.forward)){void window.pixelGXDesktop?.command?.(nativeKey(tab),delta<0?"back":"forward");return;}const index=tab.index+delta;if(index<0||index>=tab.stack.length)return;setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,index}:t));setInput(tab.stack[index].url);setPanel(null);}
   function bookmark(){if(!displayURL.startsWith("https://"))return;useOS.setState(st=>({bookmarks:st.bookmarks.includes(displayURL)?st.bookmarks.filter(u=>u!==displayURL):[...st.bookmarks,displayURL]}));}
   function organize(){const updated=tabs.map(t=>({...t,group:suggestedGroup(current(t),t.group)}));setTabs(updated);setGroup(updated.find(t=>t.id===tab.id)?.group||group);setSplit(null);}
   function moveTab(g:Group){setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,group:g}:t));setGroup(g);setSplit(null);}
-  function toggleSplit(){if(split){setSplit(null);return;}const other=groupTabs.find(t=>t.id!==tab.id);if(other)setSplit(other.id);else{const t=newTab(group);setTabs(ts=>[...ts,t]);setSplit(t.id);}}
+  function toggleSplit(){if(gameLocked)return;if(split){setSplit(null);return;}const other=groupTabs.find(t=>t.id!==tab.id);if(other)setSplit(other.id);else{const t=newTab(group);setTabs(ts=>[...ts,t]);setSplit(t.id);}}
   const flip=(v:typeof panel)=>setPanel(p=>p===v?null:v);
   const visibleIds=[tab.id,...(split?[split]:[])];
   const mounted=tabs.filter(t=>!saver||visibleIds.includes(t.id));
-  const shortcut=(e:FormEvent)=>{e.preventDefault();go(input);};
+  const shortcut=(e:FormEvent)=>{e.preventDefault();if(!gameLocked)go(input);};
   if (!ownerAllowed) return <div className="gx-owner-gate"><Shield size={46}/><h1>PixelBrowser is private</h1><p>This browser is reserved for the PixelOS owner. Sign in with the authorised PixelID account to continue.</p><button className="gx-primary" onClick={()=>s.open("pixelid")}>Open PixelID</button></div>;
   return <div className={"gx-app "+(!motion||saver?"gx-quiet":"")} style={{"--gx-accent":accent} as CSSProperties}>
     <aside className="gx-rail"><div className="gx-logo" title="Pixel GX"><img src="./gx-icon.svg" alt="" width="32" height="32"/></div><button title="Dashboard" aria-label="Dashboard" onClick={()=>go("")}><LayoutGrid/></button>{shortcuts.map(a=><button key={a.name} title={a.name} aria-label={"Open "+a.name+" in GX"} onClick={()=>go(a.url)}><a.icon/></button>)}<div className="gx-grow"/><button title="Bookmarks" aria-label="Bookmarks" onClick={()=>flip("bookmarks")} aria-pressed={panel==="bookmarks"}><Bookmark/></button><button title="History" aria-label="History" onClick={()=>flip("history")} aria-pressed={panel==="history"}><History/></button><button title="Pixel Control" aria-label="Pixel Control" onClick={()=>flip("control")} aria-pressed={panel==="control"}><Settings2/></button></aside>
     <main className="gx-main"><div className="gx-workspaces"><strong>PIXEL<span>GX</span></strong><div className="gx-group-list">{groups.map(g=><button key={g} aria-pressed={g===group} onClick={()=>switchGroup(g)}>{g}</button>)}</div><span className="gx-indicator" title={saver?"Background tabs unloaded":"Background tabs kept mounted"}><Zap size={13}/>{saver?" Saver on":" Saver off"}</span></div>
-    <div className="gx-tabs">{groupTabs.map(t=><div key={t.id} className={"gx-tab "+(t.id===tab.id?"active":"")}><button onClick={()=>activate(t)} title={nativeStates[nativeKey(t)]?.title||current(t).title}><Globe size={14}/><span>{nativeStates[nativeKey(t)]?.title||current(t).title}</span></button><button aria-label={"Close "+current(t).title+" tab"} onClick={()=>close(t.id)}><X size={13}/></button></div>)}<button className="gx-new" aria-label="New tab" onClick={()=>add()}><Plus size={18}/></button></div>
-    <form className="gx-address" onSubmit={shortcut}><button type="button" aria-label="Back" disabled={!tab.index&&!native?.back} onClick={()=>move(-1)}><ArrowLeft size={18}/></button><button type="button" aria-label="Forward" disabled={tab.index===tab.stack.length-1&&!native?.forward} onClick={()=>move(1)}><ArrowRight size={18}/></button><button type="button" aria-label="Refresh page" onClick={()=>{if(isNative(tab)){void window.pixelGXDesktop?.command?.(nativeKey(tab),"reload");}else setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,rev:t.rev+1}:t));}}><RotateCw size={17}/></button><div className="gx-address-input"><Shield size={15}/><input aria-label="Address bar" placeholder="Search or enter address" value={input} onChange={e=>setInput(e.target.value)}/><button type="button" title="Bookmark page" aria-label="Bookmark page" aria-pressed={s.bookmarks.includes(displayURL)} disabled={!displayURL.startsWith("https://")} onClick={bookmark}><Bookmark size={17} fill={s.bookmarks.includes(displayURL)?"currentColor":"none"}/></button></div><button type="submit" aria-label="Go"><Search size={17}/></button><button type="button" aria-label="Split screen" aria-pressed={!!split} onClick={toggleSplit}><SplitSquareHorizontal size={18}/></button></form>
+    <div className="gx-tabs">{groupTabs.map(t=><div key={t.id} className={"gx-tab "+(t.id===tab.id?"active":"")}><button onClick={()=>activate(t)} title={nativeStates[nativeKey(t)]?.title||current(t).title}><Globe size={14}/><span>{nativeStates[nativeKey(t)]?.title||current(t).title}</span></button><button aria-label={"Close "+current(t).title+" tab"} onClick={()=>close(t.id)}><X size={13}/></button></div>)}<button className="gx-new" aria-label="New tab" disabled={gameLocked} onClick={()=>add()}><Plus size={18}/></button></div>
+    <form className="gx-address" onSubmit={shortcut}><button type="button" aria-label="Back" disabled={gameLocked||(!tab.index&&!native?.back)} onClick={()=>move(-1)}><ArrowLeft size={18}/></button><button type="button" aria-label="Forward" disabled={gameLocked||(tab.index===tab.stack.length-1&&!native?.forward)} onClick={()=>move(1)}><ArrowRight size={18}/></button><button type="button" aria-label="Refresh page" onClick={()=>{if(isNative(tab)){void window.pixelGXDesktop?.command?.(nativeKey(tab),"reload");}else setTabs(ts=>ts.map(t=>t.id===tab.id?{...t,rev:t.rev+1}:t));}}><RotateCw size={17}/></button><div className="gx-address-input"><Shield size={15}/><input aria-label="Address bar" placeholder="Search or enter address" value={gameLocked ? "Pixel Game Hub · Locked game" : input} readOnly={gameLocked} onChange={e=>{if(!gameLocked)setInput(e.target.value);}}/><button type="button" title="Bookmark page" aria-label="Bookmark page" aria-pressed={s.bookmarks.includes(displayURL)} disabled={!displayURL.startsWith("https://")} onClick={bookmark}><Bookmark size={17} fill={s.bookmarks.includes(displayURL)?"currentColor":"none"}/></button></div><button type="submit" aria-label="Go" disabled={gameLocked}><Search size={17}/></button><button type="button" aria-label="Split screen" aria-pressed={!!split} disabled={gameLocked} onClick={toggleSplit}><SplitSquareHorizontal size={18}/></button></form>
     <div className="gx-content">{panel&&<aside className="gx-panel"><div className="gx-panel-head"><h2>{panel==="control"?"Pixel Control":panel==="history"?"History":"Bookmarks"}</h2><button aria-label="Close panel" onClick={()=>setPanel(null)}><X size={19}/></button></div>
     {panel==="control"?<><h3>RGB accent</h3><div className="gx-colors">{["#a970ff","#ff477e","#2ee6d6","#67a8ff","#ffc65c"].map(c=><button key={c} title={c} aria-label={"Accent "+c} aria-pressed={accent===c} style={{background:c}} onClick={()=>setAccent(c)}/>)}<input aria-label="Custom accent" type="color" value={accent} onChange={e=>setAccent(e.target.value)}/></div><h3>Smart tabs</h3><label><input type="checkbox" checked={smart} onChange={e=>setSmart(e.target.checked)}/> Automatically group supported pages</label><button className="gx-primary" onClick={organize}>Organise open tabs</button><label>Move current tab<select aria-label="Move current tab" value={tab.group} onChange={e=>moveTab(e.target.value as Group)}>{groups.map(g=><option key={g}>{g}</option>)}</select></label><h3>Performance</h3><label><input type="checkbox" checked={saver} onChange={e=>setSaver(e.target.checked)}/> Unload background tabs</label><small>{mounted.length} mounted tab(s) · {tabs.length-mounted.length} unloaded. This does not cap system RAM or CPU.</small><label><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)}/> Animations (paused in saver)</label><h3><Volume2 size={16}/> PixelOS sounds</h3><label><input type="checkbox" checked={s.settings.keyboardSounds} onChange={e=>s.pref({keyboardSounds:e.target.checked})}/> Keyboard sounds</label><label><input type="checkbox" checked={s.settings.ambientSounds} onChange={e=>s.pref({ambientSounds:e.target.checked})}/> Ambient sounds</label></>:<>{panel==="history"&&<button className="gx-primary" onClick={()=>useOS.setState({history:[]})}>Clear history</button>}{panel==="bookmarks"&&<GXBookmarkSync/>}{(panel==="history"?s.history:s.bookmarks).map(u=><div className="gx-list-row" key={u}><button onClick={()=>go(u)}><strong>{gxRoute(u).title}</strong><small>{u}</small></button>{panel==="bookmarks"&&<button aria-label={"Remove "+u} onClick={()=>useOS.setState(st=>({bookmarks:st.bookmarks.filter(x=>x!==u)}))}><X size={14}/></button>}</div>)}</>}
     </aside>}
