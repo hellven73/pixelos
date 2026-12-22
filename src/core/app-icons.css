@@ -55,3 +55,5 @@
 .pixelos.font-pack-editorial { font-family: Georgia, "Times New Roman", serif; }
 .pixelos.font-pack-mono { font-family: "SFMono-Regular", Consolas, monospace; }
 .pixelos.font-pack-editorial button, .pixelos.font-pack-editorial input, .pixelos.font-pack-editorial select { font-family: inherit; }
+
+.pixelos .icon-lens { --icon-top:#7ce7ff; --icon-bottom:#2874bb; --icon-ink:#fff; }
