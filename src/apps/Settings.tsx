@@ -273,6 +273,24 @@ export default function Settings({ initial }: { initial?: string }) {
                 </button>
               ))}
             </div>
+            <h3>Pixel Themes</h3>
+            <div className="settings-group theme-pack-grid">
+              <label className="setting-row"><span><strong>Icon pack</strong><small>Choose your app icon style.</small></span>
+                <select aria-label="Icon pack" value={s.settings.iconPack || "glass"} onChange={(e) => s.pref({ iconPack: e.target.value as "glass" | "mono" | "neon" })}>
+                  <option value="glass">Liquid glass</option><option value="mono">Mono system</option><option value="neon">Neon arcade</option>
+                </select>
+              </label>
+              <label className="setting-row"><span><strong>Font pack</strong><small>Change the PixelOS typography.</small></span>
+                <select aria-label="Font pack" value={s.settings.fontPack || "system"} onChange={(e) => s.pref({ fontPack: e.target.value as "system" | "editorial" | "mono" })}>
+                  <option value="system">System</option><option value="editorial">Editorial</option><option value="mono">Mono</option>
+                </select>
+              </label>
+              <label className="setting-row"><span><strong>Sound pack</strong><small>Set the interaction sound personality.</small></span>
+                <select aria-label="Sound pack" value={s.settings.soundPack || "ambient"} onChange={(e) => s.pref({ soundPack: e.target.value as "ambient" | "minimal" | "arcade" })}>
+                  <option value="ambient">Ambient glass</option><option value="minimal">Minimal</option><option value="arcade">Arcade</option>
+                </select>
+              </label>
+            </div>
             <h3>Your signature colour</h3>
             <div className="accent-choices">
               {[
