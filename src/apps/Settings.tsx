@@ -33,6 +33,7 @@ import { useOS, defaults, download } from "../core/store";
 import { apps } from "../core/registry";
 import { parseBackup } from "../core/backup";
 import { previewKeyboard } from "../core/systemSounds";
+import PixelMemory from "../core/PixelMemory";
 const sections = [
   { id: "Appearance", icon: Palette },
   { id: "Wallpapers", icon: Image },
@@ -47,6 +48,7 @@ const sections = [
   { id: "Screen lock", icon: Shield },
   { id: "Applications", icon: Package },
   { id: "Gestures", icon: Accessibility },
+  { id: "Memory", icon: HardDrive },
   { id: "Shortcuts", icon: Keyboard },
 ];
 export default function Settings({ initial }: { initial?: string }) {
@@ -506,6 +508,14 @@ export default function Settings({ initial }: { initial?: string }) {
               do not play in external embedded sites. PixelMusic has its own
               volume control.
             </p>
+          </>
+        )}
+        {section === "Memory" && (
+          <>
+            <div className="eyebrow">PIXEL MEMORY</div>
+            <h2>Restore your workspace</h2>
+            <p className="settings-intro">Save named snapshots of your PixelOS setup and jump back to them whenever you need.</p>
+            <PixelMemory />
           </>
         )}
         {section === "Notifications" && (
