@@ -16,6 +16,7 @@ const Notes = lazy(() => import("./Notes"));
 const Code = lazy(() => import("./Code"));
 const Settings = lazy(() => import("./Settings"));
 const Browser = lazy(() => import("./Browser"));
+const GameHub = lazy(() => import("./GameHub"));
 const Terminal = lazy(() => import("./Terminal"));
 const PixelChess = lazy(() => import("./PixelChess"));
 const PixelCalc = lazy(() => import("./PixelCalc"));
@@ -69,7 +70,9 @@ export function Application({ win }: { win: Win }) {
         ) : app === "settings" ? (
           <Settings initial={win.payload} />
         ) : app === "browser" ? (
-          <Browser />
+          <Browser initialUrl={win.payload} />
+        ) : app === "gamehub" ? (
+          <GameHub />
         ) : app === "terminal" ? (
           <Terminal />
         ) : app === "pixelchess" ? (
