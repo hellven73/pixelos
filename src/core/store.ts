@@ -44,6 +44,9 @@ export const defaults: Settings = {
   keyboardVolume: 35,
   name: "Guest",
   widgets: true,
+  iconPack: "glass",
+  fontPack: "system",
+  soundPack: "ambient",
 };
 export const seedFiles: VFile[] = [
   {
