@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 export type WidgetKind =
-  "clock" | "calendar" | "tasks" | "notes" | "photo" | "system" | "assistant" | "custom";
+  "clock" | "calendar" | "weather" | "tasks" | "notes" | "photo" | "system" | "assistant" | "custom";
 export type DesktopWidget = {
   id: string;
   kind: WidgetKind;
@@ -34,26 +34,9 @@ export type ExperienceData = {
 };
 const seed: ExperienceData = {
   widgets: [
-    {
-      id: "time",
-      kind: "clock",
-      title: "Local time",
-      x: 24,
-      y: 86,
-      w: 280,
-      h: 172,
-      desk: 0,
-    },
-    {
-      id: "agenda",
-      kind: "calendar",
-      title: "Your day",
-      x: 24,
-      y: 274,
-      w: 280,
-      h: 212,
-      desk: 0,
-    },
+    { id: "agenda", kind: "calendar", title: "Calendar", x: 24, y: 72, w: 204, h: 204, desk: 0 },
+    { id: "weather-default", kind: "weather", title: "Weather", x: 240, y: 72, w: 204, h: 204, desk: 0 },
+    { id: "photo-default", kind: "photo", title: "Photos", x: 24, y: 288, w: 420, h: 170, desk: 0 },
   ],
   websites: [],
   brightness: 100,
@@ -95,6 +78,7 @@ export function validateExperience(value: unknown): ExperienceData {
               [
                 "clock",
                 "calendar",
+                "weather",
                 "tasks",
                 "notes",
                 "photo",
@@ -198,6 +182,19 @@ export const useExperience = create<
           }
         },
       })),
+      version: 1,
+      migrate: (p) => {
+        const data = validateExperience(p);
+        // Only upgrade the untouched legacy default; keep user-arranged widgets.
+        const time = data.widgets.find(w => w.id === "time");
+        const agenda = data.widgets.find(w => w.id === "agenda");
+        if (data.widgets.length === 2 && time?.kind === "clock" && agenda?.kind === "calendar" &&
+            time.x === 24 && time.y === 86 && time.w === 280 && time.h === 172 && time.desk === 0 &&
+            agenda.x === 24 && agenda.y === 274 && agenda.w === 280 && agenda.h === 212 && agenda.desk === 0) {
+          return { ...data, widgets: seed.widgets };
+        }
+        return data;
+      },
       merge: (p, current) => ({ ...current, ...validateExperience(p) }),
     },
   ),

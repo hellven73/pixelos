@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readWeatherCity, saveWeatherCity } from "../core/WeatherWidget";
 import { Search, Navigation, CloudSun } from "lucide-react";
 type City = {
   name: string;
@@ -67,6 +68,7 @@ export default function Weather() {
       setStatus("Weather is unavailable. Check your connection and try again.");
     }
   }
+  useEffect(() => { void load(readWeatherCity()); }, []);
   return (
     <div className="weather-app premium-app">
       <header>
@@ -136,7 +138,7 @@ export default function Weather() {
         {status}
       </p>
       {cities.map((c, i) => (
-        <button className="city-result" key={i} onClick={() => void load(c)}>
+        <button className="city-result" key={i} onClick={() => { saveWeatherCity(c); void load(c); }}>
           {c.name}
           <span>{c.country}</span>
         </button>

@@ -5,6 +5,7 @@ import {
   validateExperience,
   websiteUrl,
   sandboxDocument,
+  useExperience,
 } from "../src/core/experience";
 import { parseBackup } from "../src/core/backup";
 import { useOS } from "../src/core/store";
@@ -116,4 +117,21 @@ it("keeps uninstalled optional apps removed after the version-three migration", 
     current,
   ) as typeof current;
   expect(returning.installed).not.toContain("clock");
+});
+
+it("keeps weather widgets in imported and persisted layouts", () => {
+  const weather = { id: "weather-test", kind: "weather", title: "Weather", x: 240, y: 72, w: 204, h: 204, desk: 0 };
+  expect(validateExperience({ widgets: [weather] }).widgets[0]).toMatchObject(weather);
+  expect(validateExperience({}).widgets.map(w => w.kind)).toEqual(["calendar", "weather", "photo"]);
+});
+
+it("upgrades only the untouched legacy widget layout", async () => {
+  const old = [
+    { id: "time", kind: "clock", title: "Local time", x: 24, y: 86, w: 280, h: 172, desk: 0 },
+    { id: "agenda", kind: "calendar", title: "Your day", x: 24, y: 274, w: 280, h: 212, desk: 0 },
+  ];
+  const migrate = useExperience.persist.getOptions().migrate!;
+  expect((await migrate({widgets: old}, 0)).widgets.map(w => w.kind)).toEqual(["calendar", "weather", "photo"]);
+  const arranged = [{ ...old[0], x: 80 }, old[1]];
+  expect((await migrate({widgets: arranged}, 0)).widgets[0].x).toBe(80);
 });

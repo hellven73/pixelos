@@ -2073,3 +2073,46 @@
   animation: none;
   transform: none;
 }
+
+/* Compact desktop widgets: calendar, weather and local photo library. */
+.desktop-widget.widget-calendar,
+.desktop-widget.widget-weather,
+.desktop-widget.widget-photo {
+  color: #f5fbff;
+  border-color: #bbf6fa36;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px #0003, inset 0 1px 0 #ffffff1b;
+}
+.desktop-widget.widget-calendar,.desktop-widget.widget-photo { background: linear-gradient(145deg,#153d42d9,#092229b8); }
+.desktop-widget.widget-weather { background: radial-gradient(ellipse at 85% 35%, #73bbdf44, transparent 65%), linear-gradient(155deg,#194c6edc,#17364edc 62%,#0e2840dc); }
+.desktop-widget.widget-calendar > header,.desktop-widget.widget-weather > header,.desktop-widget.widget-photo > header { height: 24px; color: #d7f7ff9f; padding: 3px 12px; letter-spacing: .04em; }
+.widget-month { display:flex; flex-direction:column; width:100%; height:100%; justify-content:flex-start; align-items:stretch; text-align:left; padding: 0 14px 10px; gap:6px; }
+.widget-month > strong { text-transform:uppercase; font-size:11px; letter-spacing:.045em; }
+.widget-month-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;align-items:center; font-size:11px;}
+.widget-month-grid small { color:#d3ebefc7;font-size:10px;font-weight:600; }
+.widget-month-grid > span { position:relative; display:grid; place-items:center; min-height:18px; border-radius:50%;font-variant-numeric:tabular-nums; }
+.widget-month-grid > .is-today { background:#2ae1bf;color:#073d37;font-weight:750; }
+.widget-month-grid > .has-event:after { content:"";width:3px;height:3px;background:#9bfff1;border-radius:50%;position:absolute;bottom:0; }
+.widget-weather-content { display:flex;flex-direction:column;height:100%;min-height:0; }
+.widget-weather-main { display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;flex:1;padding:0 15px 3px;gap:2px;min-height:0;width:100%; }
+.weather-place { font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.widget-weather-reading { display:flex;align-items:center;justify-content:space-between;width:100%;gap:3px; }
+.widget-weather-reading > span { font-size:49px;line-height:1;letter-spacing:-.06em;font-weight:300;color:white; }
+.widget-weather-icon { color:#f6e8a5;flex-shrink:0;filter:drop-shadow(0 2px 7px #b8e8ff50); }
+.weather-desc {font-size:12px;font-weight:550;}
+.widget-weather-main > small {font-size:11px;color:#dcebf5; }
+.widget-weather-empty {display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:12px;color:#d9edfa;margin-top:7px; }
+.widget-weather-footer {display:flex;justify-content:space-between;align-items:center;padding:0 10px 7px 15px;gap:4px;min-height:21px; }
+.widget-weather-footer > small {font-size:9px;color:#d4eaf193; }
+.widget-weather-footer button {padding:3px;min-height:0; }
+.widget-photo-stack { display:flex;align-items:center;text-align:left;justify-content:flex-start;gap:18px;height:100%;width:100%;padding:6px 18px 14px; }
+.widget-photo-cards { width:100px;height:92px;position:relative;flex-shrink:0; }
+.photo-card {position:absolute;display:grid;place-items:center;left:5px;top:4px;width:76px;height:79px;border-radius:10px;border:1px solid #b9f8f8a0;object-fit:cover;background:linear-gradient(140deg,#729ab7,#17465b);box-shadow:0 6px 15px #0004; }
+.photo-card.card-0 {transform:rotate(-11deg);left:0;top:5px; }
+.photo-card.card-1 {transform:rotate(5deg);left:15px;top:7px;background:linear-gradient(150deg,#357d92,#18414f);}
+.photo-card.card-2 {transform:rotate(9deg);left:25px;top:9px;background:linear-gradient(140deg,#8dc7db,#275e77 55%,#0e3442); }
+.widget-photo-copy {display:flex;flex-direction:column;gap:6px;min-width:0; }
+.widget-photo-copy > strong {font-size:16px; }
+.widget-photo-copy > span {font-size:12px;color:#d4e7ea;}
+.widget-photo-copy > small {display:flex;align-items:center;gap:3px;font-size:10px;color:#c5eef0a0; }
+.low-power .desktop-widget.widget-weather .widget-weather-icon {filter:none;}

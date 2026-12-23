@@ -1,12 +1,12 @@
 import { openAssistant, useAssistant, micLabel } from "./assistantState";
 import { Sparkles } from "lucide-react";
+import { WeatherWidget } from "./WeatherWidget";
 import { memo, useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   Plus,
   X,
   GripHorizontal,
   ArrowUpRight,
-  CalendarDays,
   Check,
   Image,
   Cpu,
@@ -34,6 +34,7 @@ function WidgetBody({ w, now }: { w: DesktopWidget; now: Date }) {
         srcDoc={doc}
       />
     );
+  if (w.kind === "weather") return <WeatherWidget onOpen={() => s.open("weather")} />;
   if (w.kind === "clock")
     return (
       <button className="widget-clock" onClick={() => s.open("clock")}>
@@ -54,42 +55,20 @@ function WidgetBody({ w, now }: { w: DesktopWidget; now: Date }) {
       </button>
     );
   if (w.kind === "calendar") {
-    const today = now.toLocaleDateString("en-CA");
-    const events = s.events
-      .filter((e) => e.date >= today)
-      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
-      .slice(0, 3);
+    const year = now.getFullYear(), month = now.getMonth(), day = now.getDate();
+    const first = (new Date(year, month, 1).getDay() + 6) % 7;
+    const count = new Date(year, month + 1, 0).getDate();
+    const dateKey = (n: number) => year + "-" + String(month + 1).padStart(2, "0") + "-" + String(n).padStart(2, "0");
+    const scheduled = new Set(s.events.map(e => e.date));
     return (
-      <div className="widget-agenda">
-        <div className="widget-date">
-          <b>{now.getDate()}</b>
-          <span>
-            {now.toLocaleDateString([], { weekday: "long" })}
-            <small>
-              {now.toLocaleDateString([], { month: "long", year: "numeric" })}
-            </small>
-          </span>
+      <button className="widget-month" onClick={() => s.open("calendar")} aria-label="Open calendar">
+        <strong>{now.toLocaleDateString([], { month: "long", year: "numeric" })}</strong>
+        <div className="widget-month-grid">
+          {["M", "T", "W", "T", "F", "S", "S"].map((label, i) => <small key={"label" + i}>{label}</small>)}
+          {Array.from({length: first}, (_, i) => <span key={"empty" + i} />)}
+          {Array.from({length: count}, (_, i) => <span key={i + 1} className={(i + 1 === day ? "is-today " : "") + (scheduled.has(dateKey(i + 1)) ? "has-event" : "")}>{i + 1}</span>)}
         </div>
-        {events.length ? (
-          events.map((e) => (
-            <button key={e.id} onClick={() => s.open("calendar")}>
-              <span className="event-mark" style={{ background: e.color }} />
-              <span>
-                {e.title}
-                <small>{e.date === today ? e.time || "All day" : e.date}</small>
-              </span>
-            </button>
-          ))
-        ) : (
-          <button className="widget-empty" onClick={() => s.open("calendar")}>
-            <CalendarDays size={18} />
-            <span>
-              A little space in your day.<small>Add a calendar event</small>
-            </span>
-            <ArrowUpRight size={14} />
-          </button>
-        )}
-      </div>
+      </button>
     );
   }
   if (w.kind === "tasks")
@@ -137,17 +116,13 @@ function WidgetBody({ w, now }: { w: DesktopWidget; now: Date }) {
       </div>
     );
   if (w.kind === "photo") {
-    const file = s.files.find((f) => !f.trash && f.mime.startsWith("image/"));
+    const photos = s.files.filter(f => !f.trash && f.mime.startsWith("image/"));
     return (
-      <button className="widget-photo" onClick={() => s.open("photos")}>
-        {file ? (
-          <img src={file.content} alt={file.name} />
-        ) : (
-          <>
-            <Image size={26} />
-            <span>Import a photo in PixelPhotos</span>
-          </>
-        )}
+      <button className="widget-photo-stack" onClick={() => s.open("photos")}>
+        <div className="widget-photo-cards">
+          {photos.length ? photos.slice(0, 3).map((file, i) => <img key={file.id} className={"photo-card card-" + i} src={file.content} alt={file.name} />) : <><div className="photo-card card-0" /><div className="photo-card card-1" /><div className="photo-card card-2"><Image size={28} /></div></>}
+        </div>
+        <div className="widget-photo-copy"><strong>PixelPhotos</strong><span>{photos.length ? photos.length + (photos.length === 1 ? " photo" : " photos") + " in your library" : "Import your first photo"}</span><small>Open photo library <ArrowUpRight size={12} /></small></div>
       </button>
     );
   }
@@ -169,7 +144,7 @@ export const DesktopWidgets = memo(function DesktopWidgets() {
   const [now, setNow] = useState(new Date());
   const [adding, setAdding] = useState(false);
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
+    const t = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(t);
   }, []);
   function move(e: PointerEvent, w: DesktopWidget, resize = false) {
@@ -352,6 +327,7 @@ export const DesktopWidgets = memo(function DesktopWidgets() {
             [
               "clock",
               "calendar",
+              "weather",
               "tasks",
               "notes",
               "photo",
@@ -369,10 +345,10 @@ export const DesktopWidgets = memo(function DesktopWidgets() {
                       id: uid(),
                       kind,
                       title: kind === "assistant" ? "PixelAI" : kind[0].toUpperCase() + kind.slice(1),
-                      x: 480,
+                      x: Math.max(24, Math.min(480, innerWidth - 300)),
                       y: 86,
-                      w: 280,
-                      h: kind === "calendar" ? 212 : 190,
+                      w: kind === "photo" ? 420 : kind === "calendar" || kind === "weather" ? 204 : 280,
+                      h: kind === "calendar" || kind === "weather" ? 204 : kind === "photo" ? 170 : 190,
                       desk: s.desktop,
                     },
                   ],
