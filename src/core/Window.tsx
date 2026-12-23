@@ -4,6 +4,7 @@ import {
   useState,
   type PointerEvent,
   type ReactNode,
+  memo,
 } from "react";
 import {
   Minus,
@@ -17,7 +18,7 @@ import { useOS } from "./store";
 import { appById } from "./registry";
 import type { Win } from "./types";
 import { tileWindow, workArea } from "./windowLayout";
-export function Window({
+export const Window = memo(function Window({
   win,
   children,
   overview,
@@ -28,7 +29,10 @@ export function Window({
   overview: boolean;
   focused: boolean;
 }) {
-  const s = useOS();
+  const settings = useOS((s) => settings);
+  const focus = useOS((s) => focus);
+  const patchWindow = useOS((s) => patchWindow);
+  const close = useOS((s) => close);
   const ref = useRef<HTMLElement>(null);
   const [snap, setSnap] = useState<"left" | "right" | "max" | null>(null);
   const a = appById(win.app);
@@ -49,9 +53,9 @@ export function Window({
     );
   }, [win.x, win.y, win.w, win.h, win.max, win.min, win.app]);
   if (!a) return null;
-  const area = workArea(innerWidth, innerHeight, s.settings);
+  const area = workArea(innerWidth, innerHeight, settings);
   const tile = (side: "left" | "right" | "max") =>
-    tileWindow(side, innerWidth, innerHeight, s.settings);
+    tileWindow(side, innerWidth, innerHeight, settings);
   function pointer(e: PointerEvent, edge = "move") {
     if (e.button !== 0) return;
     if (matchMedia("(max-width:700px)").matches) {
@@ -59,7 +63,7 @@ export function Window({
       const y = e.clientY;
       el.setPointerCapture(e.pointerId);
       const end = (p: globalThis.PointerEvent) => {
-        if (p.clientY - y > 70) s.patchWindow(win.id, { min: true });
+        if (p.clientY - y > 70) patchWindow(win.id, { min: true });
         el.removeEventListener("pointerup", end);
       };
       el.addEventListener("pointerup", end);
@@ -67,7 +71,7 @@ export function Window({
     }
     if (win.max) return;
     e.preventDefault();
-    s.focus(win.id);
+    focus(win.id);
     const el = ref.current!;
     const start = { px: e.clientX, py: e.clientY };
     const handle = e.currentTarget as HTMLElement;
@@ -116,9 +120,9 @@ export function Window({
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);
       handle.removeEventListener("pointercancel", up);
-      if (target === "max") s.patchWindow(win.id, { ...patch, max: true });
-      else if (target) s.patchWindow(win.id, tile(target));
-      else s.patchWindow(win.id, patch);
+      if (target === "max") patchWindow(win.id, { ...patch, max: true });
+      else if (target) patchWindow(win.id, tile(target));
+      else patchWindow(win.id, patch);
       el.style.transition = "";
       setSnap(null);
     };
@@ -156,7 +160,7 @@ export function Window({
           height: win.h,
           zIndex: win.z + 10,
         }}
-        onPointerDown={() => s.focus(win.id)}
+        onPointerDown={() => focus(win.id)}
         aria-label={a.name + " window"}
         data-window={win.id}
       >
@@ -167,7 +171,7 @@ export function Window({
           }}
           onDoubleClick={(e) => {
             if (!(e.target as HTMLElement).closest("button"))
-              s.patchWindow(win.id, { max: !win.max });
+              patchWindow(win.id, { max: !win.max });
           }}
         >
           <div className="window-app">
@@ -179,14 +183,14 @@ export function Window({
               <button
                 title="Snap left"
                 aria-label={"Snap " + a.name + " left"}
-                onClick={() => s.patchWindow(win.id, tile("left"))}
+                onClick={() => patchWindow(win.id, tile("left"))}
               >
                 <PanelLeftClose size={13} />
               </button>
               <button
                 title="Snap right"
                 aria-label={"Snap " + a.name + " right"}
-                onClick={() => s.patchWindow(win.id, tile("right"))}
+                onClick={() => patchWindow(win.id, tile("right"))}
               >
                 <PanelRightClose size={13} />
               </button>
@@ -195,14 +199,14 @@ export function Window({
               <button
                 title="Minimise"
                 aria-label={"Minimise " + a.name}
-                onClick={() => s.patchWindow(win.id, { min: true })}
+                onClick={() => patchWindow(win.id, { min: true })}
               >
                 <Minus size={15} />
               </button>
               <button
                 title={win.max ? "Restore" : "Maximise"}
                 aria-label={"Maximise " + a.name}
-                onClick={() => s.patchWindow(win.id, { max: !win.max })}
+                onClick={() => patchWindow(win.id, { max: !win.max })}
               >
                 {win.max ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
               </button>
@@ -210,7 +214,7 @@ export function Window({
                 title="Close"
                 className="close"
                 aria-label={"Close " + a.name}
-                onClick={() => s.close(win.id)}
+                onClick={() => close(win.id)}
               >
                 <X size={16} />
               </button>
@@ -221,7 +225,7 @@ export function Window({
         <button
           className="mobile-home"
           aria-label="Return to desktop"
-          onClick={() => s.patchWindow(win.id, { min: true })}
+          onClick={() => patchWindow(win.id, { min: true })}
         >
           <span />
         </button>
@@ -236,4 +240,4 @@ export function Window({
       </section>
     </>
   );
-}
+}, (prev, next) => prev.win === next.win && prev.overview === next.overview && prev.focused === next.focused);
