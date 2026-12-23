@@ -516,6 +516,11 @@ export default function Settings({ initial }: { initial?: string }) {
             <h2>Restore your workspace</h2>
             <p className="settings-intro">Save named snapshots of your PixelOS setup and jump back to them whenever you need.</p>
             <PixelMemory />
+            <div className="settings-group performance-settings">
+              {toggle("Memory Saver", s.settings.memorySaver !== false, () => s.pref({ memorySaver: s.settings.memorySaver === false }), "Suspends background app content while you work in another window.")}
+              {toggle("Low Power Mode", !!s.settings.lowPowerMode, () => s.pref({ lowPowerMode: !s.settings.lowPowerMode }), "Stops motion wallpapers and reduces visual effects.")}
+              <button onClick={() => s.hibernate()}>Hibernate all open apps</button>
+            </div>
           </>
         )}
         {section === "Notifications" && (
