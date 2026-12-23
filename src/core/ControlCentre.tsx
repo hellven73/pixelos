@@ -114,7 +114,7 @@ export default function ControlCentre({
 
         <label className="pixel-control-slider">
           <Sun size={17} />
-          <input aria-label="Brightness" type="range" min="35" max="100" value={experience.brightness} onChange={e => experience.patch({ brightness: Number(e.target.value) })} />
+          <input aria-label="Interface brightness" type="range" min="35" max="100" value={experience.brightness} onChange={e => experience.patch({ brightness: Number(e.target.value) })} />
         </label>
         <label className="pixel-control-slider">
           <Volume2 size={17} />
@@ -122,6 +122,10 @@ export default function ControlCentre({
         </label>
 
         <div className="pixel-control-actions">
+          <button onClick={() => s.pref({ theme: s.settings.theme === "light" ? "dark" : "light" })} aria-label="Appearance">
+            {s.settings.theme === "light" ? <Sun /> : <Moon />}
+            <span><strong>Appearance</strong><small>{s.settings.theme === "light" ? "Light" : "Dark"}</small></span>
+          </button>
           <button className={s.settings.dnd ? "active purple" : ""} onClick={() => s.pref({ dnd: !s.settings.dnd })}>
             <Focus /><span><strong>Focus</strong><small>{s.settings.dnd ? "On" : "Off"}</small></span>
           </button>
