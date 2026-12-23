@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, memo } from "react";
 import type { Win } from "../core/types";
 import { ErrorBoundary } from "../core/ErrorBoundary";
 const WallpaperGallery = lazy(() => import("./WallpaperGallery"));
@@ -28,7 +28,7 @@ const Calendar = lazy(() => import("./Calendar"));
 const Media = lazy(() => import("./Media"));
 const Store = lazy(() => import("./Store"));
 const Ecosystem = lazy(() => import("./Ecosystem"));
-export function Application({ win }: { win: Win }) {
+export const Application = memo(function Application({ win }: { win: Win }) {
   const app = win.app;
   return (
     <ErrorBoundary>
@@ -101,4 +101,4 @@ export function Application({ win }: { win: Win }) {
       </Suspense>
     </ErrorBoundary>
   );
-}
+}, (prev, next) => prev.win === next.win);
