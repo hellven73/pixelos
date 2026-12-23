@@ -907,6 +907,7 @@ export default function Shell({
             <small>Visual privacy screen · guest session</small>
           </div>
         )}
+        {panel === "control" && (
         <ControlCentre
           close={() => setPanel(null)}
           onOpenApp={(app) => s.open(app)}
@@ -915,6 +916,7 @@ export default function Shell({
           update={update}
           online={online}
         />
+        )}
         {panel === "today" && <TodayPanel close={() => setPanel(null)} />}
         {panel === "notifications" && (
           <NotificationCentre close={() => setPanel(null)} />
