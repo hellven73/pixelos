@@ -562,6 +562,12 @@ export const useOS = create<State>()(
           flowAdded: true,
           bookmarks: safe.bookmarks.map(githubLaunchUrl),
           windows,
+          workspaces: Array.isArray(p.workspaces)
+            ? p.workspaces
+                .filter((w) => w && typeof w.id === "string" && typeof w.name === "string" && Array.isArray(w.windows))
+                .slice(0, 8)
+                .map((w) => ({ ...w, name: w.name.slice(0, 40), createdAt: Number.isFinite(w.createdAt) ? w.createdAt : Date.now() })) as WorkspaceSnapshot[]
+            : [],
           desktop: Number.isInteger(p.desktop)
             ? Math.max(0, Math.min(3, p.desktop!))
             : 0,
