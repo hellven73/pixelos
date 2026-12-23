@@ -55,6 +55,7 @@ import {
 import { workArea, tileWindow } from "./core/windowLayout";
 import { PIXELOS_RELEASE, PIXELOS_PATCH_NOTE_BODY } from "./core/release";
 import TodayPanel from "./core/TodayPanel";
+import ControlCentre from "./core/ControlCentre";
 export default function Shell({
   locked,
   onLock,
@@ -906,151 +907,13 @@ export default function Shell({
             <small>Visual privacy screen · guest session</small>
           </div>
         )}
-        {panel === "control" && (
-          <section
-            className="control-centre floating-panel"
-            aria-label="Control centre"
-          >
-            <div className="panel-title">
-              <strong>Control centre</strong>
-              <span className="eyebrow">YOUR SPACE</span>
-            </div>
-            <AssistantTrigger control onOpen={() => setPanel(null)} />
-            {s.installed.includes("pixelid") && (
-              <button
-                className="control-row"
-                onClick={() => {
-                  s.open("pixelid");
-                  setPanel(null);
-                }}
-              >
-                <UserRound size={17} /> PixelID · private workspace backup{" "}
-                <ChevronRight size={14} />
-              </button>
-            )}
-            <div className="control-grid">
-              <button
-                className={s.settings.theme === "light" ? "on" : ""}
-                onClick={() =>
-                  s.pref({
-                    theme: s.settings.theme === "light" ? "dark" : "light",
-                  })
-                }
-              >
-                {s.settings.theme === "light" ? <Sun /> : <Moon />}
-                <strong>Appearance</strong>
-                <small>{s.settings.theme === "light" ? "Light" : "Dark"}</small>
-              </button>
-              <button
-                className={s.settings.dnd ? "on" : ""}
-                onClick={() => s.pref({ dnd: !s.settings.dnd })}
-              >
-                <Focus />
-                <strong>Focus</strong>
-                <small>{s.settings.dnd ? "On" : "Off"}</small>
-              </button>
-              <button
-                onClick={() => {
-                  if (document.fullscreenElement) document.exitFullscreen?.();
-                  else
-                    root.current
-                      ?.requestFullscreen?.()
-                      .catch(() =>
-                        s.notify(
-                          "Fullscreen unavailable",
-                          "Use your browser’s fullscreen menu.",
-                        ),
-                      );
-                }}
-              >
-                <Expand />
-                <strong>Fullscreen</strong>
-                <small>Workspace display</small>
-              </button>
-              <button
-                className={s.settings.motion ? "on" : ""}
-                onClick={() => s.pref({ motion: !s.settings.motion })}
-              >
-                <Layers />
-                <strong>Motion</strong>
-                <small>{s.settings.motion ? "Fluid" : "Reduced"}</small>
-              </button>
-              <button
-                className={s.settings.lowPowerMode ? "on" : ""}
-                onClick={() => s.pref({ lowPowerMode: !s.settings.lowPowerMode })}
-              >
-                <MemoryStick />
-                <strong>Low power</strong>
-                <small>{s.settings.lowPowerMode ? "On" : "Off"}</small>
-              </button>
-            </div>
-            <label className="volume-control">
-              <Sun size={18} />
-              <span>Interface brightness</span>
-              <input
-                aria-label="Interface brightness"
-                type="range"
-                min="35"
-                max="100"
-                value={experience.brightness}
-                onChange={(e) =>
-                  experience.patch({ brightness: Number(e.target.value) })
-                }
-              />
-            </label>
-            <label className="volume-control">
-              <Volume2 size={18} />
-              <span>PixelMusic volume</span>
-              <input
-                aria-label="PixelMusic volume"
-                type="range"
-                min="0"
-                max="1"
-                step=".01"
-                value={s.settings.volume}
-                onChange={(e) => s.pref({ volume: Number(e.target.value) })}
-              />
-            </label>
-            <button
-              className="control-row"
-              onClick={() =>
-                s.pref({ notifications: !s.settings.notifications })
-              }
-            >
-              <Bell size={17} />
-              Notification banners
-              <span
-                className={
-                  "mini-switch " + (s.settings.notifications ? "on" : "")
-                }
-              />
-            </button>
-            <div className="performance-card">
-              <div><strong><MemoryStick size={16} /> Performance</strong><small>{s.settings.memorySaver === false ? "Full power" : "Memory saver active"} · {s.windows.length} window{s.windows.length === 1 ? "" : "s"}</small></div>
-              <button className={s.settings.memorySaver === false ? "" : "active"} onClick={() => s.pref({ memorySaver: s.settings.memorySaver === false })}>Saver</button>
-              <button onClick={() => s.hibernate()}><Power size={14} /> Hibernate</button>
-            </div>
-            <div className="workspace-card">
-              <div><strong>Workspaces</strong><small>Save your apps, windows and dock layout.</small></div>
-              <div className="workspace-save"><input aria-label="Workspace name" placeholder="e.g. School" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} /><button disabled={!workspaceName.trim()} onClick={() => { s.saveWorkspace(workspaceName); setWorkspaceName(""); }}><Save size={14} /> Save</button></div>
-              {s.workspaces.slice(0, 4).map((w) => <div className="workspace-row" key={w.id}><span>{w.name}<small>{w.windows.length} apps · Desktop {w.desktop + 1}</small></span><button onClick={() => s.restoreWorkspace(w.id)}>Open</button><button aria-label={"Delete " + w.name} onClick={() => s.deleteWorkspace(w.id)}><Trash2 size={14} /></button></div>)}
-            </div>
-            <div className="system-status">
-              {online ? <Wifi size={16} /> : <WifiOff size={16} />} Browser{" "}
-              {online ? "online" : "offline"}
-              <span className="spacer" />
-              <HardDrive size={15} /> Local storage
-            </div>
-            <button
-              className="plain-link"
-              onClick={() => {
-                s.open("settings");
-                setPanel(null);
-              }}
-            >
-              Open all settings <ChevronRight size={14} />
-            </button>
-          </section>
+        <ControlCentre
+          close={() => setPanel(null)}
+          onOpenApp={(app) => s.open(app)}
+          lock={onLock}
+          root={root}
+          update={update}
+          online={online}
         )}
         {panel === "today" && <TodayPanel close={() => setPanel(null)} />}
         {panel === "notifications" && (
