@@ -47,6 +47,7 @@ import { spring, cancelMotion, swipeDestination } from "./motion";
 import "./phone.css";
 import { swipeDirection } from "./gestures";
 import { SheetGrabber, SwipeCard } from "./GestureSurfaces";
+import ControlCentre from "../core/ControlCentre";
 type Props = {
   clock: Date;
   online: boolean;
@@ -779,147 +780,14 @@ export default function PhoneShell({
           </button>
         </section>
       )}
-      {panel === "control" && (
-        <section
-          className="phone-sheet phone-control"
-          aria-label="Phone control centre"
-        >
-          <SheetGrabber dismiss={() => setPanel(null)} />
-          <header>
-            <div>
-              <span className="eyebrow">A LITTLE MORE YOU</span>
-              <h2>Control centre</h2>
-            </div>
-            <button
-              aria-label="Close control centre"
-              onClick={() => setPanel(null)}
-            >
-              <X size={20} />
-            </button>
-          </header>
-          <InstallButton className="phone-install-banner" />
-          <AssistantTrigger control onOpen={() => setPanel(null)} />
-          {s.installed.includes("pixelid") && (
-            <button
-              className="phone-control-row"
-              onClick={() => open("pixelid")}
-            >
-              <UserRound size={18} /> PixelID · private workspace backup{" "}
-              <ChevronLeft size={14} />
-            </button>
-          )}
-          <div className="phone-control-grid">
-            <button
-              className={s.settings.theme === "light" ? "on" : ""}
-              onClick={() =>
-                s.pref({
-                  theme: s.settings.theme === "light" ? "dark" : "light",
-                })
-              }
-            >
-              {s.settings.theme === "light" ? (
-                <Sun size={25} />
-              ) : (
-                <Moon size={25} />
-              )}
-              <strong>Appearance</strong>
-              <small>{s.settings.theme === "light" ? "Light" : "Dark"}</small>
-            </button>
-            <button
-              className={s.settings.dnd ? "on" : ""}
-              onClick={() => s.pref({ dnd: !s.settings.dnd })}
-            >
-              <Focus size={25} />
-              <strong>Focus</strong>
-              <small>{s.settings.dnd ? "On" : "Off"}</small>
-            </button>
-            <button
-              className={s.settings.notifications ? "on" : ""}
-              onClick={() =>
-                s.pref({ notifications: !s.settings.notifications })
-              }
-            >
-              <Bell size={25} />
-              <strong>Notifications</strong>
-              <small>
-                {s.settings.notifications ? "Banners on" : "Banners off"}
-              </small>
-            </button>
-            <button
-              className={s.settings.motion ? "on" : ""}
-              onClick={() => s.pref({ motion: !s.settings.motion })}
-            >
-              <Layers size={25} />
-              <strong>Motion</strong>
-              <small>{s.settings.motion ? "Fluid" : "Reduced"}</small>
-            </button>
-          </div>
-          <label className="phone-volume">
-            <Sun size={19} />
-            <span>Interface brightness</span>
-            <input
-              aria-label="Interface brightness"
-              type="range"
-              min="35"
-              max="100"
-              value={experience.brightness}
-              onChange={(e) =>
-                experience.patch({ brightness: Number(e.target.value) })
-              }
-            />
-          </label>
-          <label className="phone-volume">
-            <Volume2 size={19} />
-            <span>PixelMusic volume</span>
-            <input
-              type="range"
-              aria-label="PixelMusic volume"
-              min="0"
-              max="1"
-              step=".01"
-              value={s.settings.volume}
-              onChange={(e) => s.pref({ volume: Number(e.target.value) })}
-            />
-          </label>
-          <button
-            className="phone-control-row"
-            onClick={() => open("settings")}
-          >
-            <Settings size={19} />
-            All settings
-            <ChevronLeft size={16} />
-          </button>
-          <button
-            className="phone-control-row"
-            onClick={() => {
-              lock();
-              setPanel(null);
-            }}
-          >
-            <Lock size={19} />
-            Lock workspace
-          </button>
-          {update && (
-            <button
-              className="phone-control-row"
-              onClick={() => {
-                navigator.serviceWorker.addEventListener(
-                  "controllerchange",
-                  () => location.reload(),
-                  { once: true },
-                );
-                update.postMessage("SKIP_WAITING");
-              }}
-            >
-              <RefreshCw size={19} />
-              Apply available update
-            </button>
-          )}
-          <p className="phone-connection">
-            Browser {online ? "online" : "offline"} · Local guest workspace
-          </p>
-        </section>
-      )}
+      <ControlCentre
+        close={() => setPanel(null)}
+        onOpenApp={(app) => open(app)}
+        lock={lock}
+        update={update}
+        mobile
+        online={online}
+      />}
       {panel === "notifications" && (
         <section
           className="phone-sheet phone-notices"
