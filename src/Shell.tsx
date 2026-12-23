@@ -116,6 +116,11 @@ export default function Shell({
   const wins = s.windows.filter((w) => w.desk === s.desktop);
   const focused = wins.filter((w) => !w.min).sort((a, b) => b.z - a.z)[0];
   useEffect(() => {
+    if (s.settings.memorySaver === false || !focused) return;
+    const stale = s.windows.some((w) => w.desk === s.desktop && !w.min && w.id !== focused.id);
+    if (stale) useOS.setState({ windows: s.windows.map((w) => w.desk === s.desktop && w.id !== focused.id ? { ...w, min: true } : w) });
+  }, [focused?.id, s.settings.memorySaver, s.desktop, s.windows]);
+  useEffect(() => {
     if (!s.settings.usageTracking || !focused?.app) return;
     try {
       const usage = JSON.parse(localStorage.getItem("pixelos-usage-v1") || "{}") as Record<string, number>;
@@ -763,7 +768,7 @@ export default function Shell({
             }}
           >
             <Window win={w} overview={false} focused={w.id === focused?.id}>
-              {(s.settings.memorySaver === false || w.id === focused?.id) && w.desk === s.desktop && !w.min ? <Application win={w} /> : null}
+              {w.desk === s.desktop && !w.min ? <Application win={w} /> : null}
             </Window>
           </div>
         ))}
