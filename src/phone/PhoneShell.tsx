@@ -780,14 +780,16 @@ export default function PhoneShell({
           </button>
         </section>
       )}
-      <ControlCentre
-        close={() => setPanel(null)}
-        onOpenApp={(app) => open(app)}
-        lock={lock}
-        update={update}
-        mobile
-        online={online}
-      />}
+      {panel === "control" && (
+        <ControlCentre
+          close={() => setPanel(null)}
+          onOpenApp={(app) => open(app)}
+          lock={lock}
+          update={update}
+          mobile
+          online={online}
+        />
+      )}
       {panel === "notifications" && (
         <section
           className="phone-sheet phone-notices"
