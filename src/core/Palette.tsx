@@ -10,6 +10,9 @@ import {
   Lock,
   Layers,
   Calculator,
+  MemoryStick,
+  Power,
+  CalendarDays,
 } from "lucide-react";
 import { apps } from "./registry";
 import { useOS } from "./store";
@@ -119,6 +122,27 @@ export function Palette({ close }: { close: () => void }) {
         action: () => s.open("settings", t),
       })),
     ...[
+      {
+        key: "today",
+        title: "Open Today",
+        sub: "Calendar, tasks and recent files",
+        icon: <CalendarDays />,
+        action: () => dispatchEvent(new CustomEvent("pixelos-today")),
+      },
+      {
+        key: "memory",
+        title: "Toggle Memory Saver",
+        sub: s.settings.memorySaver === false ? "Use full power" : "Suspend background apps",
+        icon: <MemoryStick />,
+        action: () => s.pref({ memorySaver: s.settings.memorySaver === false }),
+      },
+      {
+        key: "hibernate",
+        title: "Hibernate all windows",
+        sub: "Suspend every open app",
+        icon: <Power />,
+        action: () => s.hibernate(),
+      },
       {
         key: "lock",
         title: "Lock workspace",
