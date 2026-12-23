@@ -763,7 +763,7 @@ export default function Shell({
             }}
           >
             <Window win={w} overview={false} focused={w.id === focused?.id}>
-              {w.id === focused?.id && w.desk === s.desktop && !w.min ? <Application win={w} /> : null}
+              {(s.settings.memorySaver === false || w.id === focused?.id) && w.desk === s.desktop && !w.min ? <Application win={w} /> : null}
             </Window>
           </div>
         ))}
