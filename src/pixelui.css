@@ -2067,3 +2067,9 @@
   .liquid-glass .desktop-icon,
   .liquid-glass .window-controls button { transition: none; }
 }
+
+/* Keep snapped geometry deterministic while preserving the glass transition surfaces. */
+.liquid-glass .os-window:not(.minimised) {
+  animation: none;
+  transform: none;
+}
