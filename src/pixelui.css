@@ -1977,3 +1977,93 @@
 @keyframes control-in { from { opacity:0; transform:translateY(-10px) scale(.97); } to { opacity:1; transform:none; } }
 
 .notification-count { display:inline-flex; margin-left:7px; padding:3px 6px; border-radius:999px; color:var(--accent); background:color-mix(in srgb,var(--accent) 15%,transparent); font-size:9px; font-weight:500; vertical-align:middle; }
+
+/* Liquid Glass desktop system pass */
+.liquid-glass {
+  --glass-highlight: #ffffff20;
+  --glass-shadow: #00000065;
+}
+.liquid-glass .menubar {
+  background: color-mix(in srgb, var(--panel) 58%, transparent);
+  border-bottom-color: var(--glass-highlight);
+  box-shadow: 0 1px 0 #ffffff08, 0 8px 30px #00000012;
+  backdrop-filter: blur(28px) saturate(1.65);
+}
+.liquid-glass .menubar button,
+.liquid-glass .menubar .network,
+.liquid-glass .menubar .battery {
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.liquid-glass .menubar button:hover {
+  background: #ffffff12;
+  border-radius: 8px;
+}
+.liquid-glass .os-window {
+  border-color: #ffffff2b;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  box-shadow: 0 35px 110px var(--glass-shadow), 0 1px 0 #ffffff18 inset, 0 0 0 1px #00000012;
+  backdrop-filter: blur(28px) saturate(1.35);
+}
+.liquid-glass .window-title {
+  background: color-mix(in srgb, var(--panel) 52%, transparent);
+  border-bottom: 1px solid #ffffff0d;
+  backdrop-filter: blur(30px) saturate(1.5);
+}
+.liquid-glass .window-controls button {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  transition: transform .18s ease, background .18s ease;
+}
+.liquid-glass .window-controls button:hover { transform: scale(1.08); background: #ffffff18; }
+.liquid-glass .window-controls .close:hover { background: #ff625c; }
+.liquid-glass .dock-region { filter: drop-shadow(0 20px 30px #0003); }
+.liquid-glass .dock {
+  padding: 9px 12px;
+  gap: 8px;
+  background: color-mix(in srgb, var(--panel) 57%, transparent);
+  border-color: #ffffff2b;
+  box-shadow: 0 18px 55px #0005, 0 1px 0 #ffffff2b inset;
+  backdrop-filter: blur(34px) saturate(1.65);
+}
+.liquid-glass .dock-item {
+  border-radius: 18px;
+  transition: transform .34s cubic-bezier(.2,.9,.25,1.35), filter .2s ease;
+}
+.liquid-glass .dock-item:hover {
+  filter: drop-shadow(0 8px 13px #0005);
+}
+.liquid-glass .dock-item.running:after {
+  box-shadow: 0 0 7px currentColor;
+}
+.liquid-glass .desktop-icon {
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), filter .24s ease;
+}
+.liquid-glass .desktop-icon:hover {
+  filter: drop-shadow(0 12px 18px #0005);
+  transform: translateY(-3px);
+}
+.liquid-glass .floating-panel,
+.liquid-glass .pixel-control-centre {
+  border-color: #ffffff2b;
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
+  box-shadow: 0 30px 90px #0007, 0 1px 0 #ffffff20 inset;
+  backdrop-filter: blur(34px) saturate(1.6);
+}
+.liquid-glass .overview-backdrop {
+  background: color-mix(in srgb, #0d0d12 62%, transparent);
+  backdrop-filter: blur(24px) saturate(1.25);
+}
+.liquid-glass .workspace-mini,
+.liquid-glass .workspace-choices button,
+.liquid-glass .overview-list button {
+  border-color: #ffffff22;
+  background: #ffffff0b;
+  box-shadow: 0 1px 0 #ffffff10 inset;
+  backdrop-filter: blur(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass .dock-item,
+  .liquid-glass .desktop-icon,
+  .liquid-glass .window-controls button { transition: none; }
+}
