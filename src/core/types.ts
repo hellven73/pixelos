@@ -100,6 +100,15 @@ export type Notice = {
   action?: AppId;
   read?: boolean;
 };
+export type WorkspaceSnapshot = {
+  id: string;
+  name: string;
+  desktop: number;
+  windows: Win[];
+  icons: Record<string, { x: number; y: number }>;
+  dock: AppId[];
+  createdAt: number;
+};
 export type Settings = {
   theme: "dark" | "light" | "oled" | "glass";
   accent: string;
@@ -128,4 +137,6 @@ export type Settings = {
   fontPack?: "system" | "editorial" | "mono";
   soundPack?: "ambient" | "minimal" | "arcade";
   usageTracking?: boolean;
+  lowPowerMode?: boolean;
+  memorySaver?: boolean;
 };
