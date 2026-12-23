@@ -1,6 +1,6 @@
 import { openAssistant, useAssistant, micLabel } from "./assistantState";
 import { Sparkles } from "lucide-react";
-import { useEffect, useMemo, useState, type PointerEvent } from "react";
+import { memo, useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   Plus,
   X,
@@ -163,7 +163,7 @@ function WidgetBody({ w, now }: { w: DesktopWidget; now: Date }) {
     </div>
   );
 }
-export function DesktopWidgets() {
+export const DesktopWidgets = memo(function DesktopWidgets() {
   const x = useExperience();
   const s = useOS();
   const [now, setNow] = useState(new Date());
@@ -398,5 +398,4 @@ export function DesktopWidgets() {
       )}
     </>
   );
-}
-
+});
