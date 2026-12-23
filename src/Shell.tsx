@@ -914,7 +914,7 @@ export default function Shell({
           root={root}
           update={update}
           online={online}
-        )}
+        />
         {panel === "today" && <TodayPanel close={() => setPanel(null)} />}
         {panel === "notifications" && (
           <NotificationCentre close={() => setPanel(null)} />
