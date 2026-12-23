@@ -953,6 +953,14 @@ export default function Shell({
                 <strong>Motion</strong>
                 <small>{s.settings.motion ? "Fluid" : "Reduced"}</small>
               </button>
+              <button
+                className={s.settings.lowPowerMode ? "on" : ""}
+                onClick={() => s.pref({ lowPowerMode: !s.settings.lowPowerMode })}
+              >
+                <MemoryStick />
+                <strong>Low power</strong>
+                <small>{s.settings.lowPowerMode ? "On" : "Off"}</small>
+              </button>
             </div>
             <label className="volume-control">
               <Sun size={18} />
