@@ -91,8 +91,17 @@ export function NotificationCentre({ close }: { close: () => void }) {
           items.length > 0 && (
             <div className="notification-group" key={label}>
               <h3>{label}</h3>
-              {items.map((n) => (
-                <article className={!n.read ? "unread" : ""} key={n.id}>
+              {Array.from(
+                items.reduce((map, n) => {
+                  const group = map.get(n.app);
+                  if (group) group.count += 1;
+                  else map.set(n.app, { notice: n, count: 1 });
+                  return map;
+                }, new Map<string, { notice: Notice; count: number }>()),
+              ).map(([key, group]) => {
+                const n = group.notice;
+                return (
+                <article className={!n.read ? "unread" : ""} key={key}>
                   <div className="notification-meta">
                     {n.action ? (
                       <AppIcon id={n.action} size={24} />
@@ -120,8 +129,15 @@ export function NotificationCentre({ close }: { close: () => void }) {
                       <X size={14} />
                     </button>
                   </div>
-                  <strong>{n.title}</strong>
-                  <p>{n.body}</p>
+                  <strong>
+                    {n.title}
+                    {group.count > 1 && (
+                      <span className="notification-count">
+                        +{group.count - 1} more from {n.app}
+                      </span>
+                    )}
+                  </strong>
+                  <p>{n.body}{group.count > 1 ? ` · ${group.count} notifications grouped` : ""}</p>
                   <div className="notification-actions">
                     {n.action && (
                       <button
@@ -141,7 +157,8 @@ export function NotificationCentre({ close }: { close: () => void }) {
                     )}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ),
       )}
