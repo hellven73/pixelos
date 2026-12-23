@@ -243,6 +243,9 @@ export default function Shell({
     const over = () => {
       if (!locked) setOverview((v) => !v);
     };
+    const today = () => {
+      if (!locked) setPanel("today");
+    };
     const key = (e: KeyboardEvent) => {
       if (locked) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -303,11 +306,13 @@ export default function Shell({
     addEventListener("pixelos-search", search);
     addEventListener("pixelos-lock", lock);
     addEventListener("pixelos-overview", over);
+    addEventListener("pixelos-today", today);
     addEventListener("keydown", key);
     return () => {
       removeEventListener("pixelos-search", search);
       removeEventListener("pixelos-lock", lock);
       removeEventListener("pixelos-overview", over);
+      removeEventListener("pixelos-today", today);
       removeEventListener("keydown", key);
     };
   }, [wins, s.desktop, locked, phone, focused, s.settings]);
