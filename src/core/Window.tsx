@@ -29,10 +29,10 @@ export const Window = memo(function Window({
   overview: boolean;
   focused: boolean;
 }) {
-  const settings = useOS((s) => settings);
-  const focus = useOS((s) => focus);
-  const patchWindow = useOS((s) => patchWindow);
-  const close = useOS((s) => close);
+  const settings = useOS((s) => s.settings);
+  const focus = useOS((s) => s.focus);
+  const patchWindow = useOS((s) => s.patchWindow);
+  const close = useOS((s) => s.close);
   const ref = useRef<HTMLElement>(null);
   const [snap, setSnap] = useState<"left" | "right" | "max" | null>(null);
   const a = appById(win.app);
