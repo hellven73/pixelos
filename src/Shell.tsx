@@ -27,6 +27,11 @@ import {
   Battery,
   HardDrive,
   Globe,
+  CalendarDays,
+  MemoryStick,
+  Power,
+  Save,
+  Trash2,
 } from "lucide-react";
 import { useOS, uid } from "./core/store";
 import { apps, appById } from "./core/registry";
@@ -49,6 +54,7 @@ import {
 } from "./core/Notifications";
 import { workArea, tileWindow } from "./core/windowLayout";
 import { PIXELOS_RELEASE, PIXELOS_PATCH_NOTE_BODY } from "./core/release";
+import TodayPanel from "./core/TodayPanel";
 export default function Shell({
   locked,
   onLock,
@@ -72,6 +78,7 @@ export default function Shell({
     | "launcher"
     | "search"
     | "menu"
+    | "today"
     | "windows"
     | null
   >(null);
@@ -92,6 +99,7 @@ export default function Shell({
   const [selected, setSelected] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [launcherQ, setLauncherQ] = useState("");
+  const [workspaceName, setWorkspaceName] = useState("");
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
   const dragDock = useRef<AppId | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -534,6 +542,9 @@ export default function Shell({
           </div>
           <div className="menu-right">
             <AssistantTrigger />
+            <button aria-label="Open Today" className={panel === "today" ? "active" : ""} onClick={() => toggle("today")}>
+              <CalendarDays size={16} />
+            </button>
             <button aria-label="Search" onClick={() => toggle("search")}>
               <Search size={16} />
             </button>
@@ -984,6 +995,16 @@ export default function Shell({
                 }
               />
             </button>
+            <div className="performance-card">
+              <div><strong><MemoryStick size={16} /> Performance</strong><small>{s.settings.memorySaver === false ? "Full power" : "Memory saver active"} · {s.windows.length} window{s.windows.length === 1 ? "" : "s"}</small></div>
+              <button className={s.settings.memorySaver === false ? "" : "active"} onClick={() => s.pref({ memorySaver: s.settings.memorySaver === false })}>Saver</button>
+              <button onClick={() => s.hibernate()}><Power size={14} /> Hibernate</button>
+            </div>
+            <div className="workspace-card">
+              <div><strong>Workspaces</strong><small>Save your apps, windows and dock layout.</small></div>
+              <div className="workspace-save"><input aria-label="Workspace name" placeholder="e.g. School" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} /><button disabled={!workspaceName.trim()} onClick={() => { s.saveWorkspace(workspaceName); setWorkspaceName(""); }}><Save size={14} /> Save</button></div>
+              {s.workspaces.slice(0, 4).map((w) => <div className="workspace-row" key={w.id}><span>{w.name}<small>{w.windows.length} apps · Desktop {w.desktop + 1}</small></span><button onClick={() => s.restoreWorkspace(w.id)}>Open</button><button aria-label={"Delete " + w.name} onClick={() => s.deleteWorkspace(w.id)}><Trash2 size={14} /></button></div>)}
+            </div>
             <div className="system-status">
               {online ? <Wifi size={16} /> : <WifiOff size={16} />} Browser{" "}
               {online ? "online" : "offline"}
@@ -1001,6 +1022,7 @@ export default function Shell({
             </button>
           </section>
         )}
+        {panel === "today" && <TodayPanel close={() => setPanel(null)} />}
         {panel === "notifications" && (
           <NotificationCentre close={() => setPanel(null)} />
         )}
