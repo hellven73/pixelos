@@ -18,6 +18,7 @@ import type {
   CalEvent,
   Notice,
   Settings,
+  WorkspaceSnapshot,
 } from "./types";
 export const uid = () => crypto.randomUUID();
 export const defaults: Settings = {
@@ -48,6 +49,8 @@ export const defaults: Settings = {
   fontPack: "system",
   soundPack: "ambient",
   usageTracking: false,
+  lowPowerMode: false,
+  memorySaver: true,
 };
 export const seedFiles: VFile[] = [
   {
@@ -115,6 +118,11 @@ export type State = {
   history: string[];
   code: Record<string, string>;
   calcHistory: string[];
+  workspaces: WorkspaceSnapshot[];
+  saveWorkspace: (name: string) => void;
+  restoreWorkspace: (id: string) => void;
+  deleteWorkspace: (id: string) => void;
+  hibernate: () => void;
   open: (app: AppId, payload?: string, newInstance?: boolean) => void;
   patchWindow: (id: string, patch: Partial<Win>) => void;
   focus: (id: string) => void;
@@ -263,6 +271,30 @@ export const useOS = create<State>()(
           'function hello() {\n  console.log("Hello from PixelOS!");\n  document.querySelector("h1").textContent = "You made this.";\n}',
       },
       calcHistory: [],
+      workspaces: [],
+      saveWorkspace: (name) => {
+        const s = read();
+        const clean = name.trim().slice(0, 40);
+        if (!clean) return;
+        const snapshot: WorkspaceSnapshot = {
+          id: uid(), name: clean, desktop: s.desktop,
+          windows: s.windows.map((w) => ({ ...w })),
+          icons: { ...s.icons }, dock: [...s.dock], createdAt: Date.now(),
+        };
+        put({ workspaces: [snapshot, ...s.workspaces].slice(0, 8) });
+      },
+      restoreWorkspace: (id) => {
+        const snapshot = read().workspaces.find((w) => w.id === id);
+        if (!snapshot) return;
+        put({
+          desktop: snapshot.desktop,
+          windows: snapshot.windows.map((w) => ({ ...w, min: false })),
+          icons: { ...snapshot.icons },
+          dock: [...snapshot.dock],
+        });
+      },
+      deleteWorkspace: (id) => put((s) => ({ workspaces: s.workspaces.filter((w) => w.id !== id) })),
+      hibernate: () => put((s) => ({ windows: s.windows.map((w) => ({ ...w, min: true })) })),
       open: (app, payload, newInstance = false) => {
         const s = read();
         if (!s.installed.includes(app)) return;
