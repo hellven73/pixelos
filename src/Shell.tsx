@@ -117,8 +117,8 @@ export default function Shell({
   const focused = wins.filter((w) => !w.min).sort((a, b) => b.z - a.z)[0];
   useEffect(() => {
     if (s.settings.memorySaver === false || !focused) return;
-    const stale = s.windows.some((w) => w.desk === s.desktop && !w.min && w.id !== focused.id);
-    if (stale) useOS.setState({ windows: s.windows.map((w) => w.desk === s.desktop && w.id !== focused.id ? { ...w, min: true } : w) });
+    const stale = s.windows.some((w) => w.desk === s.desktop && !w.min && w.id !== focused.id && w.app !== "welcome");
+    if (stale) useOS.setState({ windows: s.windows.map((w) => w.desk === s.desktop && w.id !== focused.id && w.app !== "welcome" ? { ...w, min: true } : w) });
   }, [focused?.id, s.settings.memorySaver, s.desktop, s.windows]);
   useEffect(() => {
     if (!s.settings.usageTracking || !focused?.app) return;
