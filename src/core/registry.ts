@@ -285,7 +285,7 @@ const manifests: AppManifest[] = [
   },
   {
     id: "ai",
-    name: "PixelAI 2.0",
+    name: "PixelAI",
     short: "AI",
     icon: Sparkles,
     color: "#b2a0fb",
