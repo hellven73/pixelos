@@ -328,27 +328,25 @@ export const useOS = create<State>()(
           640,
           typeof innerHeight === "undefined" ? 640 : innerHeight - 150,
         );
-        startPixelTransition(() => {
-          put({
-            windows: [
-              ...s.windows,
-              {
-                id,
-                app,
-                x: Math.max(12, (innerWidth - width) / 2 + (count % 4) * 22 - 30),
-                y: Math.max(50, 70 + (count % 4) * 24),
-                w: width,
-                h: height,
-                z: Math.max(0, ...s.windows.map((w) => w.z)) + 1,
-                min: false,
-                max: false,
-                desk: s.desktop,
-                payload,
-              },
-            ],
-          });
-          dispatchEvent(new CustomEvent("pixelos-activate", { detail: id }));
+        put({
+          windows: [
+            ...s.windows,
+            {
+              id,
+              app,
+              x: Math.max(12, (innerWidth - width) / 2 + (count % 4) * 22 - 30),
+              y: Math.max(50, 70 + (count % 4) * 24),
+              w: width,
+              h: height,
+              z: Math.max(0, ...s.windows.map((w) => w.z)) + 1,
+              min: false,
+              max: false,
+              desk: s.desktop,
+              payload,
+            },
+          ],
         });
+        dispatchEvent(new CustomEvent("pixelos-activate", { detail: id }));
       },
       patchWindow: (id, patch) =>
         put((s) => ({
