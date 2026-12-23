@@ -103,6 +103,7 @@ export default function Shell({
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
   const dragDock = useRef<AppId | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const wallpaperVideo = useRef<HTMLVideoElement>(null);
   const knownNotices = useRef(new Set(s.notices.map((n) => n.id)));
   const [viewport, setViewport] = useState({ w: innerWidth, h: innerHeight });
   useEffect(() => {
@@ -168,6 +169,16 @@ export default function Shell({
     "--dock-size": s.settings.dockSize + "px",
     "--desktop-size": s.settings.iconSize + "px",
   } as React.CSSProperties;
+  useEffect(() => {
+    const syncWallpaperVideo = () => {
+      const video = wallpaperVideo.current;
+      if (!video) return;
+      if (document.hidden || s.settings.lowPowerMode || !s.settings.motion) video.pause();
+      else video.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", syncWallpaperVideo);
+    return () => document.removeEventListener("visibilitychange", syncWallpaperVideo);
+  }, [s.settings.lowPowerMode, s.settings.motion, activeWallpaper?.video]);
   useEffect(() => {
     const t = setInterval(() => setClock(new Date()), 1000);
     return () => clearInterval(t);
@@ -491,6 +502,7 @@ export default function Shell({
         >
           {s.settings.motion && !s.settings.lowPowerMode && activeWallpaper?.video && (
             <video
+              ref={wallpaperVideo}
               className="wallpaper-video"
               autoPlay
               muted
