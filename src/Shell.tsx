@@ -869,6 +869,10 @@ export default function Shell({
               <Command size={16} />
               About this workspace
             </button>
+            <button onClick={() => window.location.assign(location.pathname)}>
+              <Layers size={16} />
+              PixelOS Desktop
+            </button>
             <button
               onClick={() => {
                 s.open("settings");

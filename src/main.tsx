@@ -14,6 +14,7 @@ import "./style.css";
 import "./pixelui.css";
 import "./desktop41.css";
 import "./entrance.css";
+const Desktop = React.lazy(() => import("./desktop/Desktop"));
 async function start() {
   await useOS.persist.rehydrate();
   initSystemSounds();
@@ -26,7 +27,8 @@ async function start() {
   const params = new URLSearchParams(location.search);
   // Direct app, install and explicit layout links retain their existing behaviour.
   const initialLock = readWorkspaceLock();
-  const showEntrance =
+  const desktop = !launch && !params.has("install") && !params.has("view") && !params.has("welcome");
+  const showEntrance = !desktop &&
     !initialLock &&
     (params.get("welcome") === "1" ||
       (!launch &&
@@ -44,7 +46,7 @@ async function start() {
     history.replaceState(history.state, "", url);
   }
   if (
-    !showEntrance &&
+    !desktop && !showEntrance &&
     !useOS.getState().windows.length &&
     !localStorage.getItem("pixelos-welcomed")
   ) {
@@ -54,7 +56,7 @@ async function start() {
   function Workspace() {
     const [entrance, setEntrance] = React.useState(showEntrance);
     const [cinematic, setCinematic] = React.useState(
-      () => !showEntrance && playMotion(),
+      () => !desktop && !showEntrance && playMotion(),
     );
     const [locked, setLocked] = React.useState(!!initialLock);
     const [lockEpoch, setLockEpoch] = React.useState(0);
@@ -113,7 +115,11 @@ async function start() {
             inert={cinematic || locked}
             aria-hidden={cinematic || locked || undefined}
           >
-            <Shell locked={locked} onLock={lock} />
+            {desktop ? (
+              <React.Suspense fallback={<div role="status">Loading PixelOS…</div>}>
+                <Desktop />
+              </React.Suspense>
+            ) : <Shell locked={locked} onLock={lock} />}
           </div>
         )}
         {locked && (
