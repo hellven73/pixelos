@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 test("launch, create files and retain notes and settings after reload", async ({
   page,
 }) => {
-  await page.goto("/?view=classic");
+  await page.goto("/");
   await page.getByRole("button", { name: "Skip setup" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
   await page.locator(".boot-screen").waitFor({ state: "hidden" });
@@ -73,7 +73,7 @@ test("launch, create files and retain notes and settings after reload", async ({
   await expect(page.getByTestId("desktop")).toHaveClass(/theme-light/);
 });
 test("search launches calculator with real results", async ({ page }) => {
-  await page.goto("/?view=classic");
+  await page.goto("/");
   await page.getByRole("button", { name: "Skip setup" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
   await page.locator(".boot-screen").waitFor({ state: "hidden" });
@@ -88,7 +88,7 @@ test("offline shell reloads and opens a lazy local app", async ({
   page,
   context,
 }) => {
-  await page.goto("/?view=classic");
+  await page.goto("/");
   await page.getByRole("button", { name: "Skip setup" }).click();
   await expect(page.getByTestId("desktop")).toBeVisible();
   await page.locator(".boot-screen").waitFor({ state: "hidden" });

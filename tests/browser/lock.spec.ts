@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 async function setupGuest(page: import("@playwright/test").Page) {
-  await page.goto("/?view=classic");
+  await page.goto("/");
   await page.getByRole("button", { name: "Get started" }).click();
   await page.getByRole("button", { name: "Continue as guest" }).click();
   await page
@@ -25,9 +25,6 @@ test("PIN setup gates reloads, direct app links, and incorrect credentials", asy
   expect(saved.hash).toMatch(/^[a-f0-9]{64}$/);
   expect(saved.salt).toMatch(/^[a-f0-9]{32}$/);
   expect(saved.hash).not.toBe("735192");
-  await page.goto("/");
-  await expect(page.getByRole("main", { name: "PixelOS lock screen" })).toBeVisible();
-  await expect(page.locator('iframe[title="PixelOS Desktop"]')).toHaveCount(0);
   await page.goto("/?app=calculator");
   await expect(
     page.getByRole("main", { name: "PixelOS lock screen" }),

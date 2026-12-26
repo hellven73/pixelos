@@ -14,7 +14,6 @@ import "./style.css";
 import "./pixelui.css";
 import "./desktop41.css";
 import "./entrance.css";
-const Desktop = React.lazy(() => import("./desktop/Desktop"));
 async function start() {
   await useOS.persist.rehydrate();
   initSystemSounds();
@@ -27,13 +26,12 @@ async function start() {
   const params = new URLSearchParams(location.search);
   // Direct app, install and explicit layout links retain their existing behaviour.
   const initialLock = readWorkspaceLock();
-  const desktop = !launch && !params.has("install") && !params.has("view") && !params.has("welcome");
-  const showEntrance = !desktop &&
+  const showEntrance =
     !initialLock &&
     (params.get("welcome") === "1" ||
       (!launch &&
         !params.has("install") &&
-        (!params.has("view") || params.get("view") === "classic") &&
+        !params.has("view") &&
         !localStorage.getItem(entranceKey)));
   const playMotion = () =>
     useOS.getState().settings.motion &&
@@ -46,7 +44,7 @@ async function start() {
     history.replaceState(history.state, "", url);
   }
   if (
-    !desktop && !showEntrance &&
+    !showEntrance &&
     !useOS.getState().windows.length &&
     !localStorage.getItem("pixelos-welcomed")
   ) {
@@ -56,7 +54,7 @@ async function start() {
   function Workspace() {
     const [entrance, setEntrance] = React.useState(showEntrance);
     const [cinematic, setCinematic] = React.useState(
-      () => !desktop && !showEntrance && playMotion(),
+      () => !showEntrance && playMotion(),
     );
     const [locked, setLocked] = React.useState(!!initialLock);
     const [lockEpoch, setLockEpoch] = React.useState(0);
@@ -74,15 +72,8 @@ async function start() {
           }
         }
       };
-      const lockDesktop = () => {
-        if (desktop && readWorkspaceLock()) setLocked(true);
-      };
-      window.addEventListener("pixelos-lock", lockDesktop);
       window.addEventListener("storage", changed);
-      return () => {
-        window.removeEventListener("storage", changed);
-        window.removeEventListener("pixelos-lock", lockDesktop);
-      };
+      return () => window.removeEventListener("storage", changed);
     }, []);
     const unlock = () => {
       setWorkspaceMounted(true);
@@ -122,11 +113,7 @@ async function start() {
             inert={cinematic || locked}
             aria-hidden={cinematic || locked || undefined}
           >
-            {desktop ? (
-              <React.Suspense fallback={<div role="status">Loading PixelOS…</div>}>
-                <Desktop />
-              </React.Suspense>
-            ) : <Shell locked={locked} onLock={lock} />}
+            <Shell locked={locked} onLock={lock} />
           </div>
         )}
         {locked && (
