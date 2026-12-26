@@ -33,7 +33,7 @@ async function start() {
     (params.get("welcome") === "1" ||
       (!launch &&
         !params.has("install") &&
-        !params.has("view") &&
+        (!params.has("view") || params.get("view") === "classic") &&
         !localStorage.getItem(entranceKey)));
   const playMotion = () =>
     useOS.getState().settings.motion &&
@@ -74,8 +74,15 @@ async function start() {
           }
         }
       };
+      const lockDesktop = () => {
+        if (desktop && readWorkspaceLock()) setLocked(true);
+      };
+      window.addEventListener("pixelos-lock", lockDesktop);
       window.addEventListener("storage", changed);
-      return () => window.removeEventListener("storage", changed);
+      return () => {
+        window.removeEventListener("storage", changed);
+        window.removeEventListener("pixelos-lock", lockDesktop);
+      };
     }, []);
     const unlock = () => {
       setWorkspaceMounted(true);

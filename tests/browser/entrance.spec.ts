@@ -3,7 +3,7 @@ test.use({ reducedMotion: "no-preference" });
 test("first-run guest setup, preferences and repeat visit", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=classic");
   await expect(page.getByRole("heading", { name: "PixelOS" })).toBeVisible();
   await page.getByRole("button", { name: "Get started" }).click();
   await page.getByRole("button", { name: "Continue as guest" }).click();
@@ -24,7 +24,7 @@ test("first-run guest setup, preferences and repeat visit", async ({
 test("PixelID registration points to the existing portal and sign-in opens PixelID", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=classic");
   await page.getByRole("button", { name: "Get started" }).click();
   await page.getByRole("button", { name: "Create a PixelID" }).click();
   await expect(
